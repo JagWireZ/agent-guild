@@ -1,0 +1,127 @@
+# CI contract
+
+**This template vendors no pipeline.** Pipelines are provider-specific — GitHub
+Actions, GitLab CI, Azure DevOps, AWS CodePipeline/CodeBuild, Jenkins, Buildkite,
+TeamCity — and any file we committed would be wrong for most adopters and dead
+weight for the rest.
+
+What the template owns is the *contract*: the command a pipeline must run and the
+exit status it must trust. Providers are adapters, written in an instantiated
+project, never here.
+
+## The contract
+
+A pipeline is compliant when it does all of the following:
+
+1. Runs `bash ./scripts/verify.sh` from the repository root, on a **clean
+   checkout**. Use `bash` explicitly: the executable bit does not survive zip
+   exports, Windows checkouts, or some artifact stores.
+2. Treats the **exit status as the gate**: `0` passes, anything else fails the
+   build. Never parse prose.
+3. Is **non-interactive**: no TTY, no prompts, no pagers, no editor launch. A
+   check that waits for input is a hung pipeline.
+4. Writes a **human-readable summary** to stdout that names each check and its
+   outcome, so a red build is diagnosable from the log alone.
+5. Requires **no secrets**. If a check needs credentials it must report
+   `skipped` explicitly — a skip is not a pass, and the log must say so.
+6. Assumes a **Linux x86_64 agent** with `bash` and standard POSIX tools. Windows
+   agents need Git Bash or WSL; document that in the instantiated project rather
+   than rewriting the script.
+
+Nine of ten stacks are covered by these rules without a single line of
+provider-specific YAML.
+
+## Strict mode
+
+`scripts/verify.sh` exits `0` when a repository has no tooling configured, so a
+fresh copy passes out of the box. In a pipeline that becomes a green check that
+proves nothing.
+
+Planned, not implemented: `REQUIRE_TOOLING=1 ./scripts/verify.sh` exits non-zero
+when zero checks ran. A pipeline should set it as soon as the project has a stack.
+Tracked in `TEMP-CHECKLIST.md`.
+
+## Adapters (illustrative — do not commit to this repo)
+
+**GitHub Actions** — `.github/workflows/verify.yml`
+
+```yaml
+on: { pull_request: {}, push: { branches: [main] } }
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash ./scripts/verify.sh
+```
+
+**GitLab CI** — `.gitlab-ci.yml`
+
+```yaml
+verify:
+  image: ubuntu:24.04
+  script:
+    - bash ./scripts/verify.sh
+```
+
+**Azure DevOps** — `azure-pipelines.yml`
+
+```yaml
+pool:
+  vmImage: ubuntu-24.04
+steps:
+  - bash: bash ./scripts/verify.sh
+    displayName: verify
+```
+
+**AWS CodePipeline** — the build stage is CodeBuild, so the adapter is a
+`buildspec.yml`; CodePipeline only orchestrates stages around it.
+
+```yaml
+version: 0.2
+phases:
+  build:
+    commands:
+      - bash ./scripts/verify.sh
+```
+
+**Jenkins** — `Jenkinsfile`
+
+```groovy
+pipeline {
+  agent { label 'linux' }
+  stages {
+    stage('verify') { steps { sh 'bash ./scripts/verify.sh' } }
+  }
+}
+```
+
+## Enforcement lives in the branch policy, not the YAML
+
+A workflow file does not block a merge. Each provider has its own name for the
+same thing — required status check, branch protection, required pipeline, branch
+policy. Until that gate is on, the guardrail is *Documented*, not *Enforced*:
+
+> The `verify` job must be a **required** check on the default branch, and direct
+> pushes to the default branch must be denied.
+
+## Decisions the adopter makes, per project
+
+Keep these out of the template; record the choice in `docs/decisions/`:
+
+- Runtime version pinning and tool installation steps.
+- Dependency caching.
+- OS/arch matrix — only when the product genuinely supports multiple.
+- Artifacts, coverage thresholds, test reporting.
+- Separate jobs for secrets scanning, dependency review, or doc link checks.
+- Timeouts, concurrency, and cost controls.
+
+## Rules for agents
+
+- **Never add provider-specific CI config to this template.**
+- In an instantiated project, put the adapter in the path the provider expects,
+  keep it thin — checkout, then `bash ./scripts/verify.sh` — and add the branch
+  policy requirement to the project's own docs.
+- Never re-implement tool discovery in YAML. If a check needs to run, `verify.sh`
+  learns how to run it and every provider gets it for free.
+- If a provider cannot run bash at all, say so and stop; do not fork the checks.
