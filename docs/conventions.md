@@ -30,7 +30,8 @@ chosen; delete what does not apply rather than leaving contradictions.
 
 ## Commits
 
-Conventional Commits, imperative mood, one logical change per commit:
+**One line, no authorship.** A commit message is a single Conventional Commits
+subject and nothing else:
 
 ```
 feat: add request validation for the upload endpoint
@@ -38,7 +39,11 @@ fix: retry transient storage errors
 docs: record the decision to use SQLite
 ```
 
-The body says why. If the change touches a guardrail, say which one and why.
+- No body. Rationale lives in the diff, the docs it changes, or the PR text.
+- No footers or attribution: no `Co-Authored-By`, no "Generated with", no
+  `Signed-off-by`, no trailers of any kind.
+- Imperative mood, no trailing period, one logical change per commit.
+- If the change touches a guardrail, name it in the PR text, not the message.
 
 ## Platforms and integrations
 

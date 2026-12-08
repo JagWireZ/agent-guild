@@ -128,8 +128,10 @@ Full model and enforcement levels: `docs/guardrails.md`.
 
 - Prefer editing existing files; keep the tree flat until a module needs its own
   directory.
-- Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`),
-  imperative mood, one logical change per commit, message says *why*.
+- **One-line commits, no authorship.** `type: imperative summary` and nothing
+  else: no body, no footers, no `Co-Authored-By`, no "Generated with" trailer.
+  Rationale belongs in the diff, the docs it changes, and the PR text.
+  Prefixes: `feat:`, `fix:`, `docs:`, `chore:`, `test:`, `refactor:`.
 - Do not commit generated artifacts, build output, dependencies, or local env files.
 - `.editorconfig` is authoritative for whitespace.
 
