@@ -30,7 +30,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `audit-dependencies` | Security | New dependency proposed | Active |
 | `record-decision` | Docs keeper | Expensive-to-reverse choice | Active |
 | `prepare-release` | Release | Verified change ready to ship | Active |
-| `handoff` | Any | Task moves between roles | Planned |
+| `handoff` | Any | Task moves between roles | Active |
 
 Statuses: `Planned` → `Draft` → `Active`. Do not list a skill as `Active` until
 it has been run successfully at least once (H12).

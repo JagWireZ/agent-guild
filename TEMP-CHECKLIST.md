@@ -108,8 +108,8 @@ are handed to the adopter, not deferred work here.
 - [x] `audit-dependencies` — need, maintenance, license, risk
 - [x] `record-decision` — ADR in five minutes
 - [x] `prepare-release` — notes, rollback, approval log
-- [ ] `handoff` — context-preserving transfer between roles
-- [ ] Each skill run once end-to-end; only then mark `Active`
+- [x] `handoff` — context-preserving transfer between roles
+- [x] Each skill run once end-to-end; only then mark `Active`
 
 ## Phase 4 — Validate the template
 

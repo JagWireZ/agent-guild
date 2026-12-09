@@ -1,0 +1,34 @@
+# Hand off a task
+
+Scope: transfer a task between roles so the next agent continues with no chat
+history. Not in scope: redoing the work, summarizing the conversation, or leaving
+notes the repository has to carry.
+Owner role: any, at the end of its part.
+
+## Inputs
+
+- The task's scope, current state, artifact produced, and the next check to run.
+
+## Steps
+
+1. Answer four questions, in this order, nothing else:
+
+   - **Scope** — what is in this task and what is deliberately out. One line each.
+   - **State** — what is done, what is not, with commit hashes for anything landed
+     and paths for anything half-done.
+   - **Artifact** — the plan, diff, test report or review notes, by path (H9).
+   - **Next check** — the exact command to run next and the result it must
+     produce.
+
+2. Put skipped checks in the State line. "Not run" is a fact about the state, and
+   omitting it is how the next agent inherits a false assumption.
+
+3. Send it as the closing message rather than writing a file, unless a workflow
+   names the file to write. Nothing extra is committed for the handoff.
+
+## Done when
+
+- The message, on its own, lets a fresh agent run the next command without asking
+  a single question.
+- It names the exact command and the expected result, not "run the tests".
+- Anything not run, not verified, or assumed is stated.
