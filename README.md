@@ -32,6 +32,27 @@ Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
 | `scripts/` | `verify.sh` plus opt-in hook, diff-scope, and license checks |
 | `TEMP-CHECKLIST.md` | **Temporary** readiness checklist; delete once complete |
 
+## What this is not
+
+Stated plainly, because each of these gets assumed:
+
+- **Not an application.** No product code, no domain model, no features. `src/`
+  and `tests/` are empty on purpose; the value is the contract around them.
+- **Not a stack choice.** No runtime, framework, datastore or build tool is
+  vendored, and none is recommended by default. `decisions/0005` records
+  TypeScript on Node with Vitest as one first project's answer, not this
+  template's.
+- **Not a CI provider's template.** No `.github/`, `.gitlab-ci.yml`,
+  `Jenkinsfile` or equivalent. A pipeline is checkout plus
+  `bash ./scripts/verify.sh`, on whatever host you already use.
+- **Not a scaffolder or CLI.** Nothing to install, no version to upgrade in
+  place: you copy the tree (`decisions/0006`).
+- **Not autonomy.** Deploy, push to a shared branch, publish, spend, and
+  migrations against real data stay with a human, and nothing here performs
+  them.
+- **Not a guarantee of correct code.** It makes agents predictable and
+  checkable, not right. Reviewer independence only holds if you staff it.
+
 ## How the team is structured
 
 ```
@@ -75,7 +96,8 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 
 ## Status
 
-Foundation and guardrail automation. Strict mode, the opt-in pre-commit hook,
-diff scope, secret scanning, and the license allow-list are wired into
-`scripts/verify.sh`; the skills library and the remaining checklist items are
-still being built out.
+Foundation, guardrails and the skills library, validated by an end-to-end dry
+run (Phase 4 of `TEMP-CHECKLIST.md`). Strict mode, the opt-in pre-commit hook,
+diff scope, secret scanning and the license allow-list are wired into
+`scripts/verify.sh`. Publishing is what remains: changelog, upgrade guide, and
+the `v0.1.0` tag.

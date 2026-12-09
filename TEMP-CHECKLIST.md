@@ -126,5 +126,5 @@ run once in order.
 - [ ] Version the template (`CHANGELOG.md`, tags) so adopters can diff upgrades
 - [ ] Write an upgrade guide for projects already copied from an older version
 - [ ] Remove template-only docs from generated projects automatically
-- [ ] Add a short "what this is not" section (no app code, no vendored stack)
+- [x] Add a short "what this is not" section (no app code, no vendored stack)
 - [ ] Tick everything, delete this file, add a line to `docs/decisions/` recording why
