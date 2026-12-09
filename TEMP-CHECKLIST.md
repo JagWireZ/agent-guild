@@ -101,7 +101,7 @@ are handed to the adopter, not deferred work here.
 - [x] `bootstrap-project` — turn this template into a working project
 - [x] `choose-stack` — record stack choice as an ADR
 - [x] `wire-verify` — teach `verify.sh` a new toolchain
-- [ ] `add-feature` — scoped implementation loop with a check
+- [x] `add-feature` — scoped implementation loop with a check
 - [ ] `fix-bug` — reproduce → fix → regression test
 - [ ] `add-test` — cover existing behavior
 - [ ] `review-diff` — cold read checklist
