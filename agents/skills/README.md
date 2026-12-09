@@ -29,7 +29,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `review-diff` | Reviewer | Before any merge | Active |
 | `audit-dependencies` | Security | New dependency proposed | Active |
 | `record-decision` | Docs keeper | Expensive-to-reverse choice | Active |
-| `prepare-release` | Release | Verified change ready to ship | Planned |
+| `prepare-release` | Release | Verified change ready to ship | Active |
 | `handoff` | Any | Task moves between roles | Planned |
 
 Statuses: `Planned` → `Draft` → `Active`. Do not list a skill as `Active` until
