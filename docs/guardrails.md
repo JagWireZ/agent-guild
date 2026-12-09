@@ -25,8 +25,9 @@ leave a rule labelled "enforced" after its check is removed.
   third-party service requires the human to approve it, including cost. — *Documented*
 - **Changes stay inside the task's declared paths.** The agent proposes the path
   set, the human approves it, and a file outside it is scope creep even when the
-  change is an improvement. — *Documented. Planned check: opt-in via
-  `SCOPE_PATHS`, blocking when set (H5)*
+  change is an improvement. — *Opt-in enforced (H5): `SCOPE_PATHS="src/ tests/"
+  ./scripts/verify.sh` fails and names every changed file outside the list. Not
+  labelled Enforced, because leaving the variable unset disables the check.*
 
 ### 2. Blast radius
 
@@ -138,8 +139,8 @@ The following are accepted gaps in the baseline. Each is tracked in
   (`decisions/0003`) but nothing enforces it.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend
   ceiling is enforced here, and no command can verify one.
-- No automated review for diff scope: designed as an opt-in `SCOPE_PATHS` check,
-  not implemented.
+- Diff scope is opt-in by design (H5): with `SCOPE_PATHS` unset, `verify.sh`
+  checks no paths at all, so the guardrail holds only when the task sets it.
 
 ## Changing a guardrail
 
