@@ -104,7 +104,7 @@ are handed to the adopter, not deferred work here.
 - [x] `add-feature` — scoped implementation loop with a check
 - [x] `fix-bug` — reproduce → fix → regression test
 - [x] `add-test` — cover existing behavior
-- [ ] `review-diff` — cold read checklist
+- [x] `review-diff` — cold read checklist
 - [ ] `audit-dependencies` — need, maintenance, licence, risk
 - [ ] `record-decision` — ADR in five minutes
 - [ ] `prepare-release` — notes, rollback, approval log

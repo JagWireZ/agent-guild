@@ -26,7 +26,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `add-feature` | Implementer | Scoped feature request | Active |
 | `fix-bug` | Implementer + Tester | Reproducible defect | Active |
 | `add-test` | Tester | Behavior exists without coverage | Active |
-| `review-diff` | Reviewer | Before any merge | Planned |
+| `review-diff` | Reviewer | Before any merge | Active |
 | `audit-dependencies` | Security | New dependency proposed | Planned |
 | `record-decision` | Docs keeper | Expensive-to-reverse choice | Planned |
 | `prepare-release` | Release | Verified change ready to ship | Planned |
