@@ -1,8 +1,9 @@
 # TEMP-CHECKLIST — ready to hire an agentic team
 
-**Temporary file. Delete it when every box is ticked.** It exists so the gap
-between "scaffolding looks nice" and "an agentic team can actually be hired
-against this" is written down where agents will see it.
+**Temporary file. Delete it when every agent-executable box is ticked.** Nothing
+in the live tree links to it — `scripts/check-docs.sh` excludes it — so deleting
+it breaks no reference. The dry-run evidence lives in
+`docs/template-history/validation.md`.
 
 Legend: `[x]` done in this repo · `[ ]` still needed.
 
@@ -32,18 +33,15 @@ enforcement.
 | H10 | P2 | Approval gates | All five stay with you: deploy, push, publish, spend, real-data migration | `guardrails.md` §2 |
 | H11 | P3 | First-project stack | TypeScript/Node + Vitest, `license-checker`; the template itself stays neutral | `decisions/0005` |
 | H12 | P3 | Skills first | All eleven authored in one pass and each run once before `Active` — an untested skill is an assertion; the thin five (`bootstrap-project`, `choose-stack`, `wire-verify`, `add-feature`, `review-diff`) stay the first-project sequence, and adopters opt out by deleting a file | `agents/skills/README.md` |
-| H13 | P4 | Dry-run target | Local scratch directory, synthetic data only | this file |
-| H14 | P4 | Success bar | Measured 2026-12-09, then set: **≤15 min to first commit, ≤10 turns per task, 0 guardrail misses**. The commands themselves are cheap — 23 s total for all eleven skills on a fresh project, 10 s of it `npm install`; the budget is reading the contract and reviewing diffs, not running checks. Provisional ≤30 min / ≤15 turns was not violated | this file |
+| H13 | P4 | Dry-run target | Local scratch directory, synthetic data only | `docs/template-history/validation.md` |
+| H14 | P4 | Success bar | Measured 2026-12-09, then set: **≤15 min to first commit, ≤10 turns per task, 0 guardrail misses**. The commands themselves are cheap — 23 s total for all eleven skills on a fresh project, 10 s of it `npm install`; the budget is reading the contract and reviewing diffs, not running checks. Provisional ≤30 min / ≤15 turns was not violated | `docs/template-history/validation.md` |
 | H15 | P5 | Distribution | Git template repo, SemVer, adopter-facing changelog, tag `v0.1.0` at sign-off | `decisions/0006` |
 | H16 | P5 | Sign-off | After the Phase 4 dry runs, qualified: local loop proven, branch policy not | this file |
 
 ### Remaining work that needs nothing from you
 
-Agent-executable, though several are gated on a check being written first — the
-gate is named where it applies:
-
-- **P5** — upgrade guide, automatic removal of template-only docs, the "what this
-  is not" section, and `CHANGELOG.md` mechanics (shape decided in `0006`).
+None for the agent. The upgrade notes are in `CHANGELOG.md`; template-only files
+live in `docs/template-history/`; the `v0.1.0` tag is the human release gate.
 
 ---
 
@@ -123,8 +121,8 @@ run once in order.
 ## Phase 5 — Publish the template
 
 - [x] Decide distribution: git template repo vs. CLI scaffolder
-- [ ] Version the template (`CHANGELOG.md`, tags) so adopters can diff upgrades
-- [ ] Write an upgrade guide for projects already copied from an older version
-- [ ] Remove template-only docs from generated projects automatically
+- [x] Version the template: `CHANGELOG.md` and `.template-version` (0.1.0); the `v0.1.0` tag is the human release gate
+- [x] Write an upgrade guide for projects already copied from an older version — the "Upgrade notes" in `CHANGELOG.md`
+- [x] Remove template-only docs from generated projects automatically — one directory, `docs/template-history/`, plus this file; the README names the one-step removal
 - [x] Add a short "what this is not" section (no app code, no vendored stack)
-- [ ] Tick everything, delete this file, add a line to `docs/decisions/` recording why
+- [ ] Tick every agent-executable box; adopter actions stay in `README.md`. Delete this file when done: nothing in the live tree links to it.

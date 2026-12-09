@@ -21,9 +21,10 @@ Owner role: Release.
    ```
 
    Copy the result line from that output, character for character — including the
-   check count. `All 4 check(s)` from an earlier run is not this run's result: the
-   count moves with whether `SCOPE_PATHS` is set. A release note that quotes a run
-   nobody did is the exact failure this skill exists to prevent.
+   counts. `passed 3, skipped 1, failed 0` from an earlier run is not this run's
+   result: the counts move with whether `SCOPE_PATHS` is set and which scanners
+   are installed. A release note that quotes a run nobody did is the exact failure
+   this skill exists to prevent.
 
    The test count and the commit hash below are copied the same way, from a
    command you ran in this task. A count that came from the last project, the
@@ -51,16 +52,16 @@ Owner role: Release.
 
    ```bash
    ./scripts/verify.sh 2>&1 | tail -1
-   NO_COLOR=1 npm run --silent test 2>&1 | grep -E 'Tests +[0-9]+ passed'
-   grep -nE 'check\(s\) passed|Tests +[0-9]+ passed' docs/releases/<version>.md
+   ./scripts/verify.sh --only test 2>&1 | tail -1
+   grep -nE 'passed [0-9]+, skipped [0-9]+, failed [0-9]+' docs/releases/<version>.md
    ```
 
-   The numbers in the third command's output must match the first two lines. If
-   they do not, the note is quoting a different run; fix the note, not the memory
-   of it. `NO_COLOR=1` is not decoration: many runners colorize the summary when
-   they think a terminal is attached, which puts escape codes between `Tests` and
-   the digit and makes the grep match nothing — an empty quote that then reads as
-   a finished note.
+   The gate line in the third command's output must match the first. If it does
+   not, the note is quoting a different run; fix the note, not the memory of it.
+   For a suite count, use the parsing command for the stack in
+   `agents/skills/stacks/`; a runner that colorizes its summary puts escape codes
+   between the label and the number, which makes the grep match nothing — an
+   empty quote that then reads as a finished note.
 
 5. Stop at the gate. Tag, push, publish and deploy happen after approval, and the
    approval is a human's, not the release notes' implication.

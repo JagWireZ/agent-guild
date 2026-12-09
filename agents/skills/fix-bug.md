@@ -17,7 +17,7 @@ Owner role: Implementer, with the Tester for the reproduction.
 1. Reproduce before touching the fix, at the mirrored test path:
 
    ```bash
-   npm run --silent test; echo "exit=$?"
+   ./scripts/verify.sh --only test; echo "exit=$?"
    ```
 
    Quote the failure. A defect you cannot reproduce is a suspicion: stop, hand it
@@ -35,7 +35,7 @@ Owner role: Implementer, with the Tester for the reproduction.
 
    ```bash
    git stash -- src/            # or: git checkout <unfixed-commit> -- src/<file>.ts
-   npm run --silent test; echo "exit=$?"   # 1
+   ./scripts/verify.sh --only test; echo "exit=$?"   # 1
    git stash pop
    ```
 

@@ -1,5 +1,8 @@
 # Make the guardrails enforced, not aspirational
 
+> Template-construction history, not an adopter task. `H<n>` references point at
+> the retired `TEMP-CHECKLIST.md` decision log and are kept as provenance.
+
 Scope: Phase 1 of `TEMP-CHECKLIST.md` — give each guardrail row that is currently
 `Documented` or `Planned` either a check that fails or an honest label. Not in
 scope: choosing a product stack, writing product code, vendoring any CI provider,

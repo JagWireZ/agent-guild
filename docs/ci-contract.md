@@ -46,8 +46,10 @@ REQUIRE_TOOLING=1 bash ./scripts/verify.sh
 ```
 
 A skipped optional scanner does not satisfy strict mode: a scan that reported
-`skipped` because its binary is absent is not a project check. Leaving
-`REQUIRE_TOOLING` unset preserves the fresh-copy behavior (`0` with zero checks).
+`skipped` because its binary is absent is not a project check. Strict mode also
+requires at least one **test** check: lint and typecheck alone can be green in a
+project where nothing works. Leaving `REQUIRE_TOOLING` unset preserves the
+fresh-copy behavior (`0` with zero project checks).
 
 ## Adapters (illustrative — do not commit to this repo)
 

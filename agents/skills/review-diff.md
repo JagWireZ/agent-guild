@@ -55,4 +55,5 @@ Owner role: Reviewer.
 - A diff with a planted defect draws a `blocking:` finding naming that file and
   line, and is not approved.
 - The same diff with the defect removed draws no blocking findings.
-- The review is written as a handoff artifact, not spoken (H9).
+- The review is written as a handoff artifact, not spoken
+  (`docs/guardrails.md` §6).

@@ -33,5 +33,5 @@ triggers, protection rules, and the base ref the diff-scope check diffs against.
 - Adopters copying the Actions example must not "fix" `master` to `main`; the
   example matches this repository on purpose.
 - Neither adapter nor branch policy can be completed in this repository. Both
-  stay unticked in `TEMP-CHECKLIST.md` as adopter actions, and no dry run here
-  can prove them.
+  are adopter actions, listed in `README.md`, and no dry run here can prove
+  them.

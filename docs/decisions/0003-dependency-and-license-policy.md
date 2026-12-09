@@ -40,6 +40,13 @@ is copyleft.
 - The exception path is a human note, not a mechanism: auditable, unenforced.
 - MPL-2.0 is allowed because its copyleft is file-level and does not reach our
   code; LGPL is not, because linking rules are not worth adjudicating per project.
+- Expressions are read as SPDX: `WITH` > `AND` > `OR`, with parentheses honoured.
+  `OR` is a choice (either allowed license is sufficient), `AND` requires every
+  side, and `WITH` needs an allowed base plus a listed permissive exception
+  (`llvm-exception`). An expression that does not parse fails closed.
+- Valid SPDX ids outside the list (`Unlicense`, `BSD-3-Clause-Clear`) and
+  non-permissive `WITH` exceptions take the owner-exception path; they are not
+  rejected as malformed. `MIT/X11` is canonicalized to MIT.
 - A polyglot project needs more than one checker. Assuming one is a silent gap.
 - The allow-list had to grow to cover the checker's own dependency tree. A license
   gate that fails on the tool enforcing it is a gate every adopter switches off in

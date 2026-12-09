@@ -35,13 +35,17 @@ introduces it.
 .
 ├── AGENTS.md              # agent contract (start here)
 ├── README.md              # human-facing overview and quickstart
-├── TEMP-CHECKLIST.md      # temporary: readiness checklist, delete when complete
+├── LICENSE                # MIT
+├── CHANGELOG.md           # adopter-facing changes; what a copy must do
+├── .template-version      # version a copy was taken from
+├── TEMP-CHECKLIST.md      # temporary decision record, delete when complete
 ├── docs/                  # durable knowledge, not code
 │   ├── architecture.md    # how the system is put together
 │   ├── conventions.md     # naming, commits, testing, review
 │   ├── guardrails.md      # what agents may/may not do, and how it is enforced
 │   ├── ci-contract.md     # what any pipeline must do; provider-independent
-│   └── decisions/         # one ADR per irreversible or surprising choice
+│   ├── decisions/         # one ADR per irreversible or surprising choice
+│   └── template-history/  # how this template was built; adopters delete it
 ├── agents/                # the agentic team
 │   ├── roles/             # who we "hire": mission, scope, handoff, hiring bar
 │   ├── prompts/           # self-contained task prompts with done criteria
@@ -51,6 +55,8 @@ introduces it.
 ├── tests/                 # tests mirroring src/
 └── scripts/               # repository automation
     ├── verify.sh          # the one command that must pass before "done"
+    ├── selftest.sh        # regression tests for the checks themselves
+    ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
     ├── install-hooks.sh   # opt-in pre-commit hook -> verify.sh
     ├── check-scope.sh     # opt-in diff-scope check (SCOPE_PATHS)
     └── check-licenses.sh  # dependency license allow-list
@@ -88,8 +94,12 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | ----------- | ------- |
 | Verify      | `./scripts/verify.sh` |
 | Verify (strict) | `REQUIRE_TOOLING=1 ./scripts/verify.sh` |
+| Verify one check | `./scripts/verify.sh --only test` |
+| List checks     | `./scripts/verify.sh --list` |
 | Check scope     | `SCOPE_PATHS="src/ tests/" ./scripts/verify.sh` |
 | Check licenses  | `./scripts/check-licenses.sh` |
+| Check docs      | `./scripts/check-docs.sh` |
+| Self-test       | `./scripts/selftest.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
 | Format      | _not configured yet_ |
 | Lint        | _not configured yet_ |

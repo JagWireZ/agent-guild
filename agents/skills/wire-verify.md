@@ -14,9 +14,11 @@ Owner role: Implementer.
   `REQUIRE_TOOLING=1 ./scripts/verify.sh` still exits `1`.
 - `scripts/verify.sh`, which discovers `package.json` scripts named `lint`,
   `typecheck` and `test` for Node projects.
-- Dependencies pre-approved by the stack decision. For the H11 default that is
-  TypeScript, Vitest and `license-checker`; anything else is a new dependency and
-  needs the owner's approval first (`docs/decisions/0003`).
+- Dependencies pre-approved by the stack decision. For the Node default in
+  `docs/decisions/0005` that is TypeScript, Vitest and `license-checker`;
+  anything else is a new dependency and needs the owner's approval first
+  (`docs/decisions/0003`). The Node command set is
+  [`stacks/node.md`](./stacks/node.md).
 
 ## Steps
 

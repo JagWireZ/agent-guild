@@ -14,5 +14,7 @@ the skill they expect the agent to load.
 | Prompt | Role | Purpose |
 | --- | --- | --- |
 | [`task-brief.md`](./task-brief.md) | Orchestrator | Template: scope, declared paths, slices with acceptance commands, human gates, limits |
-| [`make-guardrails-enforced.md`](./make-guardrails-enforced.md) | Orchestrator | Phase 1 brief: strict mode, pre-commit hook, diff-scope check, and the human gates in front of secret scanning and dependency policy |
-| [`build-skills-library.md`](./build-skills-library.md) | Orchestrator | Phase 3 brief: all eleven skills, each run once end to end in the H13 scratch project before it can be marked `Active` |
+
+The Phase 1 and Phase 3 work orders that built this template now live in
+[`docs/template-history/`](../../docs/template-history/); they are history, not
+tasks an adopter inherits.

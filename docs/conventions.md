@@ -28,6 +28,18 @@ chosen; delete what does not apply rather than leaving contradictions.
 - Skills state their check. A skill without a verifiable last step is a note, and
   notes belong in `docs/`.
 
+## Branches and worktrees
+
+- Agent work happens on `agent/<role>/<task>`, never directly on the default
+  branch. The scope check is only meaningful off the base, and a clean tree at
+  the base now fails loudly rather than passing vacuously.
+- One worktree per concurrent agent: `git worktree add ../<task> -b
+  agent/<role>/<task>`. Two agents in one worktree will overwrite each other's
+  uncommitted work, and neither will notice.
+- The diff-scope base is the merge base with `origin/master`. When the branch has
+  no upstream, pass the baseline recorded in the task brief:
+  `SCOPE_BASE=<sha> ./scripts/verify.sh`.
+
 ## Commits
 
 **One line, no authorship.** A commit message is a single Conventional Commits

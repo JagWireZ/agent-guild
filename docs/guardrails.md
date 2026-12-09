@@ -28,11 +28,13 @@ leave a rule labeled "enforced" after its check is removed.
   Anything else needs the owner's recorded exception. — *Enforced over installed
   dependencies by `scripts/check-licenses.sh`: Node is scanned natively, Go and
   Python via `go-licenses` and `pip-licenses`, Rust via `cargo-deny`; an
-  ecosystem whose checker is absent is reported `skipped`, not `pass`. The
-  approval itself remains a human gate: Documented.*
+  ecosystem whose checker is absent is reported `skipped`, not `pass`.
+  Expressions are read as SPDX (`WITH` > `AND` > `OR`, parentheses honoured):
+  `OR` is a choice, `AND` requires every side, and an expression that does not
+  parse fails closed. The approval itself remains a human gate: Documented.*
 - **Changes stay inside the task's declared paths.** The agent proposes the path
   set, the human approves it, and a file outside it is scope creep even when the
-  change is an improvement. — *Opt-in enforced (H5): `SCOPE_PATHS="src/ tests/"
+  change is an improvement. — *Opt-in enforced: `SCOPE_PATHS="src/ tests/"
   ./scripts/verify.sh` fails and names every changed file outside the list. Not
   labeled Enforced, because leaving the variable unset disables the check.*
 
@@ -43,7 +45,7 @@ leave a rule labeled "enforced" after its check is removed.
 - **No history surgery.** No force-push, commit rewriting, or deleting others'
   work without explicit instruction. — *Documented*
 - **Irreversible external effects need a human gate.** All five stay with the
-  human owner; no agent holds approval for any of them (H10):
+  human owner; no agent holds approval for any of them:
   1. deploy or publish outside the repository,
   2. push to a shared branch,
   3. package, library, or template release,
@@ -62,8 +64,10 @@ leave a rule labeled "enforced" after its check is removed.
 - **No real user data in fixtures, tests, or logs.** — *Documented*
 - **Secret scanning in CI.** gitleaks, preinstalled only; `skipped` when the
   binary is absent, never `pass` (`decisions/0002`). — *Enforced when gitleaks
-  is installed: `verify.sh` scans the tree and fails on a finding. Reports
-  `skipped` when the binary is absent. CI inherits it by running the same script.*
+  is installed: `verify.sh` scans the working tree and fails on a finding.
+  Reports `skipped` when the binary is absent; history scanning is a separate
+  release/CI step, not part of the per-change gate. CI inherits the working-tree
+  scan by running the same script.*
 
 ### 4. Truthfulness
 
@@ -93,8 +97,8 @@ leave a rule labeled "enforced" after its check is removed.
 - **Decisions are recorded** in `docs/decisions/` when reversal is expensive. — *Documented*
 - **Docs change with the code** they describe. — *Documented*
 - **Handoffs carry artifacts**, never verbal summaries. — *Documented*
-- **Handoff slots are fixed** (H9): the plan is the brief in `agents/prompts/`,
-  and the test report and review notes are the agent's closing message. Nothing
+- **Handoff slots are fixed:** the plan is the brief in `agents/prompts/`, and
+  the test report and review notes are the agent's closing message. Nothing
   extra is committed to record a handoff.
 - **A blocked agent stops and reports.** One message naming the blocker, two
   options, and a recommendation, then it waits. It does not take a fourth run at
@@ -102,18 +106,20 @@ leave a rule labeled "enforced" after its check is removed.
 
 ### 7. Team
 
-- **Reviewer is not the author.** — *Documented, workflow-enforced*
+- **Reviewer is not the author.** — *Documented. `agents/workflows/` states the
+  convention but ships no executable workflow, so nothing fails when it is
+  broken; the human gate is the enforcement.*
 - **Roles are assigned explicitly**; an agent does not self-promote into a role.
   — *Documented*
 - **Skills are named** in the final report when used. — *Advisory*
-- **All seven roles are staffed on the first project** (H8), one agent per role.
+- **All seven roles are staffed on the first project**, one agent per role.
   Security sees every dependency, secret, or configuration change; Docs keeper
   and Release are invoked per task. Implementer and Reviewer are never the same
   agent on one change.
 
 ### 8. Tool use and cost
 
-What an agent may run unsupervised (H3):
+What an agent may run unsupervised:
 
 - **Free:** reads, searches, `git status`/`diff`/`log`, linters, type checks,
   tests, `./scripts/verify.sh`, dependency installs into a project-local
@@ -122,7 +128,7 @@ What an agent may run unsupervised (H3):
   deploy or publish, `rm -rf` and other destructive commands, `git reset --hard`,
   database migrations, and anything that spends money.
 
-Limits (H4), sized to stop a runaway agent rather than a legitimate one:
+Limits, sized to stop a runaway agent rather than a legitimate one:
 
 - **3 attempts** per failing check, then stop and escalate. A fourth identical
   attempt is a failure of the agent, not of the check.
@@ -150,8 +156,10 @@ The following are accepted gaps in the baseline. Each is tracked in
   `skipped` otherwise. A polyglot project needs every checker present.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend
   ceiling is enforced here, and no command can verify one.
-- Diff scope is opt-in by design (H5): with `SCOPE_PATHS` unset, `verify.sh`
-  checks no paths at all, so the guardrail holds only when the task sets it.
+- Diff scope is opt-in by design: with `SCOPE_PATHS` unset, `verify.sh` checks
+  no paths at all, so the guardrail holds only when the task sets it. The base
+  defaults to the merge base with `origin/master`; a clean tree at the base now
+  fails loudly instead of passing vacuously.
 
 ## Changing a guardrail
 

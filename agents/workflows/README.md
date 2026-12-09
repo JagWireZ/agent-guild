@@ -35,7 +35,7 @@ reported as such rather than approved.
 ## When an agent is blocked
 
 Blocked means the next step needs a decision, a credential, or a permission the
-agent does not have. The procedure is fixed (H9):
+agent does not have. The procedure is fixed (`docs/guardrails.md` §6):
 
 1. Stop. Do not take a fourth run at a failing approach, and do not widen scope
    to route around the blocker.

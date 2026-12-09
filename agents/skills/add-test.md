@@ -24,7 +24,7 @@ Owner role: Tester.
 3. Run it against unmodified code:
 
    ```bash
-   npm run --silent test; echo "exit=$?"
+   ./scripts/verify.sh --only test; echo "exit=$?"
    ```
 
    It must pass. If it fails, the behavior is not what you believed — that is a
@@ -34,7 +34,7 @@ Owner role: Tester.
    flip the branch, return the constant — then:
 
    ```bash
-   npm run --silent test; echo "exit=$?"   # must be 1
+   ./scripts/verify.sh --only test; echo "exit=$?"   # must be 1
    git checkout -- src/<file>.ts
    ```
 

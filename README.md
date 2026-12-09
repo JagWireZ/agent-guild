@@ -29,8 +29,11 @@ Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
 | `agents/prompts/` | Ready-to-hand task prompts |
 | `agents/workflows/` | Multi-role sequences with human checkpoints |
 | `src/`, `tests/` | Code and tests, empty by design |
-| `scripts/` | `verify.sh` plus opt-in hook, diff-scope, and license checks |
-| `TEMP-CHECKLIST.md` | **Temporary** readiness checklist; delete once complete |
+| `scripts/` | `verify.sh` plus self-test, docs check, opt-in hook, diff-scope, and license checks |
+| `docs/template-history/` | How the template was built; one directory an adopter can delete |
+| `CHANGELOG.md`, `.template-version` | Adopter-facing changes and the version a copy came from |
+| `LICENSE` | MIT |
+| `TEMP-CHECKLIST.md` | **Temporary** decision record; nothing links to it, delete when done |
 
 ## What this is not
 
@@ -90,14 +93,17 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 4. Optionally install the pre-commit hook so `verify.sh` runs before every
    commit: `./scripts/install-hooks.sh` (`--force` replaces an existing hook).
    Nothing is installed automatically, and `git commit --no-verify` bypasses it.
-5. Delete the template-only docs you do not need, and the placeholder `README`s
-   in `src/` and `tests/` once real code exists.
-6. Work through [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md), then delete it.
+5. Delete `docs/template-history/` and the placeholder `README`s in `src/` and
+   `tests/` once real code exists; the history is how this template was built,
+   not work an adopter inherits.
+6. Work through [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md), then delete it. It
+   is self-contained: no live doc links to it and `scripts/check-docs.sh` does
+   not depend on it. Keep it longer if you want the decision record.
 
 ## Status
 
 Foundation, guardrails and the skills library, validated by an end-to-end dry
-run (Phase 4 of `TEMP-CHECKLIST.md`). Strict mode, the opt-in pre-commit hook,
-diff scope, secret scanning and the license allow-list are wired into
-`scripts/verify.sh`. Publishing is what remains: changelog, upgrade guide, and
-the `v0.1.0` tag.
+run (recorded in `docs/template-history/validation.md`). Strict mode, the opt-in
+pre-commit hook, diff scope, secret scanning, the license allow-list and the
+repository's own self-tests are wired into `scripts/verify.sh`. `0.1.0` is ready
+to publish; creating the tag is the human release gate.

@@ -22,7 +22,8 @@ bound in three lines is a request you split or refuse.
 2. Name the acceptance check — the exact command whose exit status ends the task.
 3. List the files you expect to be touched. This becomes the declared path set.
 4. Assign roles: Implementer, then Tester, then Reviewer. All seven roles are
-   staffed (H8), so Security joins on any dependency, secret, or config change.
+   staffed (`agents/roles/README.md`), so Security joins on any dependency,
+   secret, or config change.
 5. Write the brief to `agents/prompts/<task>.md` in the format this file's
    sibling briefs use: scope, owner roles, state, slices, acceptance, gates.
 6. Hand off. Do not implement.

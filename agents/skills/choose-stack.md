@@ -29,9 +29,10 @@ Owner role: Orchestrator, with the Docs keeper.
    this order:
 
    - `## Context` — the constraints, including deployment target and team size.
-     If you are not taking the H11 default (TypeScript/Node, Vitest,
-     `license-checker`), this section names the constraint that rules it out. A
-     deviation with no constraint here is a preference, not a decision.
+     If you are not taking the default recorded in `docs/decisions/0005`
+     (TypeScript/Node, Vitest, `license-checker`), this section names the
+     constraint that rules it out. A deviation with no constraint here is a
+     preference, not a decision.
    - `## Decision` — one line per concern: language and runtime version, package
      manager, test runner, lint/typecheck, and datastore or "none yet".
    - `## Consequences` — what gets easier, what gets harder, and the **reversal

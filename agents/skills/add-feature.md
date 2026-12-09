@@ -9,8 +9,8 @@ Owner role: Implementer.
 ## Inputs
 
 - The feature in one sentence, as the brief states it.
-- The declared path set, approved by the human before any edit (H5), for example
-  `src/ tests/`.
+- The declared path set, approved by the human before any edit
+  (`docs/guardrails.md` §1), for example `src/ tests/`.
 - A project where `REQUIRE_TOOLING=1 ./scripts/verify.sh` already exits `0`; a
   feature cannot be checked in a project whose gate is red for other reasons.
 
@@ -25,7 +25,7 @@ Owner role: Implementer.
    request describes. Run it:
 
    ```bash
-   npm run --silent test; echo "exit=$?"
+   ./scripts/verify.sh --only test; echo "exit=$?"
    ```
 
    It must fail — on a missing module or a failed assertion. A test that passes

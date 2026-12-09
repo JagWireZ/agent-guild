@@ -35,7 +35,11 @@ settles.
 
 ## Consequences
 
-- Checks stay offline, deterministic, and free of license questions.
+- The per-change gate scans the **working tree** (`gitleaks dir`). A secret that
+  already reached history is not caught by it: history scanning (`gitleaks git`)
+  is a separate release/CI step, and a leaked credential is rotated whether or
+  not the scan runs. The rationale above is about history, so the two are stated
+  separately rather than implying the gate covers both.
 - False positives are triaged by a human, because nothing verifies whether a
   match is live. Expect allowlist entries in a `.gitleaks.toml` for fixtures.
 - The `skipped` path is load-bearing: a log that says `skipped` is not a clean

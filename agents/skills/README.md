@@ -33,11 +33,11 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `handoff` | Any | Task moves between roles | Active |
 
 Statuses: `Planned` → `Draft` → `Active`. Do not list a skill as `Active` until
-it has been run successfully at least once (H12).
+it has been run successfully at least once; an untested skill is an assertion.
 
 ## Sequence for the first project
 
-A first project walks the thin loop in this order (H12):
+A first project walks the thin loop in this order:
 
 1. `bootstrap-project`
 2. `choose-stack`
@@ -46,12 +46,18 @@ A first project walks the thin loop in this order (H12):
 5. `review-diff`
 
 The other six are authored in the same pass and cover the rest of the loop;
-`agents/prompts/build-skills-library.md` is the work order. An adopter who does
-not want a skill deletes its file — nothing loads automatically.
+`docs/template-history/build-skills-library.md` is the work order. An adopter
+who does not want a skill deletes its file — nothing loads automatically.
 
 Every status stays `Planned` until its skill has been executed once. Eleven
 skills are written up front because an untested skill is an assertion, not a
 skill, and a library that has never run cannot be trusted to run.
+
+## Stack notes
+
+Skills call `./scripts/verify.sh --only <check>`; the command that check runs is
+stack-specific and lives in `agents/skills/stacks/<stack>.md`. `--only test` is
+the portable alias: it selects whichever test runner `verify.sh` discovered.
 
 ## Template
 

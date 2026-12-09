@@ -38,6 +38,10 @@ Design rules for the template itself:
 - `./scripts/verify.sh` exits 0 on a fresh clone with no setup.
 - The reviewer is never the author of the change under review.
 - No rule is listed with a level stronger than its enforcement.
+- Documentation references resolve: `scripts/check-docs.sh` fails on a broken
+  relative link, an unlisted ADR, role or skill, or a stale checklist reference.
+- The checks have regression tests: `scripts/selftest.sh` proves each enforcement
+  claim by making it fail first.
 - Deleting content never requires reading chat history to know what was lost.
 - A pipeline needs only checkout + `bash ./scripts/verify.sh`; no provider file
   exists in the template to drift or to conflict with the adopter's choice.

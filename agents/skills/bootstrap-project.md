@@ -28,8 +28,8 @@ Owner role: Orchestrator.
    git clone --depth 1 <template-url> proj && rm -rf proj/.git
    ```
 
-2. Start history on the default branch this template expects. H7 keeps `master`;
-   do not "fix" it to `main`:
+2. Start history on the default branch this template expects. `docs/decisions/0004`
+   keeps `master`; do not "fix" it to `main`:
 
    ```bash
    cd proj && git init -b master
@@ -46,14 +46,15 @@ Owner role: Orchestrator.
    `Makefile`, or `.github/` in this step. `docs/architecture.md` is the stack's
    only home, and it is empty on purpose (`docs/decisions/0005`).
 
-5. Delete nothing else. `TEMP-CHECKLIST.md` and the Phase briefs leave generated
-   projects through the upgrade path in Phase 5; removing them by hand here makes
-   the next upgrade a merge conflict.
+5. Delete nothing else. `TEMP-CHECKLIST.md` and `docs/template-history/` are the
+   template's record; nothing in the live tree links to them, and the README
+   names the one-step removal for an adopter who does not want them. Removing
+   them here makes the next upgrade a merge conflict for no gain.
 
 ## Done when
 
-- `./scripts/verify.sh` exits `0` — an empty project passes, and the output says
-  no project check ran.
+- `./scripts/verify.sh` exits `0` with zero failures, and its summary line names
+  every skipped check (`passed N, skipped M, failed 0`).
 - `REQUIRE_TOOLING=1 ./scripts/verify.sh` exits `1` — honest, because there is no
   tooling to require yet. If it exits `0`, something stack-shaped came across in
   step 1.

@@ -1,5 +1,8 @@
 # Build the skills library
 
+> Template-construction history, not an adopter task. `H<n>` references point at
+> the retired `TEMP-CHECKLIST.md` decision log and are kept as provenance.
+
 Scope: Phase 3 of `TEMP-CHECKLIST.md` — author all eleven skills in
 `agents/skills/README.md`, each run once end to end in a scratch project so it can
 be marked `Active`, and tick its box in the same change. Not in scope: choosing

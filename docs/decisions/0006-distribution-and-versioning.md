@@ -16,8 +16,9 @@ a second product: its own release process, tests, and failure modes.
 
 Distribute as a **git template repository** with **SemVer tags** and a
 `CHANGELOG.md` written for **adopters**, not for us: each entry says what a copy
-must change, not what changed here. Tag `v0.1.0` at the readiness sign-off
-(`TEMP-CHECKLIST.md` H16).
+must change, not what changed here. Tag `v0.1.0` at the readiness sign-off; the
+tag is the human release gate, and `.template-version` records the version a copy
+was taken from.
 
 One canonical repository; if [0004](./0004-hosting-and-default-branch.md) needs a
 second host, mirror it. The mirror is never edited.
@@ -25,8 +26,9 @@ second host, mirror it. The mirror is never edited.
 ## Consequences
 
 - Upgrades are diff-and-apply, so the changelog must be honest about
-  template-only files — including this README, `TEMP-CHECKLIST.md`, and anything
-  under `agents/` that an adopter is meant to rewrite.
+  template-only files — including this README, `docs/template-history/`,
+  `TEMP-CHECKLIST.md`, and anything under `agents/` an adopter is meant to
+  rewrite.
 - Tags are the only upgrade boundary. A change that lands without a version bump
   is, in practice, invisible.
 - The scaffolder is deferred, not rejected. Revisit when adoption volume makes
