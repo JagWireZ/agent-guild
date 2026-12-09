@@ -67,10 +67,13 @@ is_allowed() {
   local file="$1" pattern
   shift
   for pattern in "$@"; do
-    # shellcheck disable=SC2254 # unquoted on purpose: these are globs
-    case "$file" in
-      "$pattern" | "${pattern%/}"/*) return 0 ;;
-    esac
+    # The right side stays unquoted inside [[ ]] so wildcards in the pattern
+    # keep their meaning; quoting it would make every glob a literal string.
+    # A directory pattern also allows everything below it.
+    # shellcheck disable=SC2053 # unquoted on purpose: these are globs
+    if [[ "$file" == $pattern || "$file" == "${pattern%/}"/* ]]; then
+      return 0
+    fi
   done
   return 1
 }
