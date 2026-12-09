@@ -62,11 +62,18 @@ gate is named where it applies:
 - [x] `scripts/verify.sh` as the single check entry point (exits 0 with nothing configured)
 - [x] `.gitignore`, `.editorconfig`, `.env.example`
 
-## Phase 1 — Make the guardrails real, not aspirational
+## Phase 1 — Make the guardrails real, not aspirational (closed 2026-12-09)
 
 Planned as slices, with roles and human gates: `agents/prompts/make-guardrails-enforced.md`.
-The implementable checks are written. The two adopter actions stay unticked:
-a pipeline adapter and branch protection cannot exist in this repository.
+Every check that can exist in this repository is implemented and was re-run on
+the committed tree (`36a95a5`) on 2026-12-09: strict mode (`0` default, `1` with
+no tooling and `REQUIRE_TOOLING=1`, `0` once a project script exists), the
+pre-commit hook (blocks a failing commit, allows a passing one), gitleaks
+(`skipped` when absent, `1` on a finding, `0` clean), the licence allow-list
+(`3` = skipped with no dependency tree), and the opt-in diff scope (`0` inside,
+`1` naming the offending file). The two adopter actions stay unticked: a
+pipeline adapter and branch protection cannot exist in this repository, so they
+are handed to the adopter, not deferred work here.
 
 - [x] Define and document the provider-neutral CI contract (`docs/ci-contract.md`)
 - [x] Add `REQUIRE_TOOLING=1` strict mode to `verify.sh` so a pipeline cannot pass with zero checks
