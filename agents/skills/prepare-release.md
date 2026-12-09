@@ -20,6 +20,11 @@ Owner role: Release.
    ./scripts/verify.sh; echo "exit=$?"
    ```
 
+   Copy the result line from that output, character for character — including the
+   check count. `All 4 check(s)` from an earlier run is not this run's result: the
+   count moves with whether `SCOPE_PATHS` is set. A release note that quotes a run
+   nobody did is the exact failure this skill exists to prevent.
+
 2. Collect what changed, one line per user-visible change:
 
    ```bash
