@@ -99,7 +99,7 @@ are handed to the adopter, not deferred work here.
 ## Phase 3 — Build the skills library
 
 - [x] `bootstrap-project` — turn this template into a working project
-- [ ] `choose-stack` — record stack choice as an ADR
+- [x] `choose-stack` — record stack choice as an ADR
 - [ ] `wire-verify` — teach `verify.sh` a new toolchain
 - [ ] `add-feature` — scoped implementation loop with a check
 - [ ] `fix-bug` — reproduce → fix → regression test

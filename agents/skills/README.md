@@ -21,7 +21,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | Skill | Owner role | Trigger | Status |
 | --- | --- | --- | --- |
 | `bootstrap-project` | Orchestrator | Empty repo, no stack chosen | Active |
-| `choose-stack` | Orchestrator + Docs keeper | Before the first line of code | Planned |
+| `choose-stack` | Orchestrator + Docs keeper | Before the first line of code | Active |
 | `wire-verify` | Implementer | New tooling added; `verify.sh` must learn it | Planned |
 | `add-feature` | Implementer | Scoped feature request | Planned |
 | `fix-bug` | Implementer + Tester | Reproducible defect | Planned |
