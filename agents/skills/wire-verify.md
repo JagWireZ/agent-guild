@@ -1,0 +1,64 @@
+# Wire a toolchain into verify.sh
+
+Scope: make `scripts/verify.sh` actually check the project by giving it real
+`lint` / `typecheck` / `test` commands, so strict mode can pass. Not in scope:
+adding dependencies the stack does not need, choosing the stack
+(`choose-stack` does that), or editing `verify.sh`'s discovery logic — if the
+discovery cannot see your toolchain, that is a template bug to report, not to
+patch around here.
+Owner role: Implementer.
+
+## Inputs
+
+- A project whose stack is recorded (`docs/decisions/NNNN-stack.md`) and whose
+  `REQUIRE_TOOLING=1 ./scripts/verify.sh` still exits `1`.
+- `scripts/verify.sh`, which discovers `package.json` scripts named `lint`,
+  `typecheck` and `test` for Node projects.
+- Dependencies pre-approved by the stack decision. For the H11 default that is
+  TypeScript, Vitest and `license-checker`; anything else is a new dependency and
+  needs the owner's approval first (`docs/decisions/0003`).
+
+## Steps
+
+1. Record the starting point: `REQUIRE_TOOLING=1 ./scripts/verify.sh; echo
+   "exit=$?"` → `1`. This is the number the skill has to change.
+
+2. Install the approved dev dependencies and commit the lockfile:
+
+   ```bash
+   npm install --save-dev typescript vitest @types/node license-checker
+   ```
+
+3. Name the commands `verify.sh` already looks for, so no discovery code is
+   touched:
+
+   ```bash
+   npm pkg set type=module
+   npm pkg set scripts.typecheck="tsc --noEmit"
+   npm pkg set scripts.test="vitest run"
+   ```
+
+   Add `scripts.lint` only when a linter is worth its config file; `verify.sh`
+   runs whatever exists and skips what does not, and a linter with no rules is a
+   check in name only.
+
+4. Add `tsconfig.json` with `"strict": true` and `"noEmit": true`, and one real
+   source file with one real test — a suite that runs zero tests proves nothing.
+   Follow the path mirror: `src/<name>.ts` is tested by `tests/<name>.test.ts`
+   (`docs/conventions.md`).
+
+5. Run the check that matters: `REQUIRE_TOOLING=1 ./scripts/verify.sh; echo
+   "exit=$?"`. It must print each discovered step and end `All N check(s)
+   passed.`
+
+6. Prove the wire is live, do not assume it: break the test on purpose (flip an
+   expectation), run both commands, and confirm both now exit `1`. Restore it and
+   confirm `0` again. Then commit.
+
+## Done when
+
+- `./scripts/verify.sh` exits `0` and prints at least `typecheck` and `test`.
+- `REQUIRE_TOOLING=1 ./scripts/verify.sh` exits `0` — the whole point of the
+  skill.
+- With one deliberately broken test, both commands exit `1`.
+- `git status --porcelain` is clean and the lockfile is committed.

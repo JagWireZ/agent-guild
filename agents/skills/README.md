@@ -22,7 +22,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | --- | --- | --- | --- |
 | `bootstrap-project` | Orchestrator | Empty repo, no stack chosen | Active |
 | `choose-stack` | Orchestrator + Docs keeper | Before the first line of code | Active |
-| `wire-verify` | Implementer | New tooling added; `verify.sh` must learn it | Planned |
+| `wire-verify` | Implementer | New tooling added; `verify.sh` must learn it | Active |
 | `add-feature` | Implementer | Scoped feature request | Planned |
 | `fix-bug` | Implementer + Tester | Reproducible defect | Planned |
 | `add-test` | Tester | Behavior exists without coverage | Planned |
