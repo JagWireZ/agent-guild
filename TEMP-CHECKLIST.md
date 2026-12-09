@@ -45,9 +45,6 @@ gate is named where it applies:
 - **P1** — `REQUIRE_TOOLING` strict mode, the opt-in pre-commit installer, secret
   scanning wired to gitleaks with an honest `skipped`, the opt-in `SCOPE_PATHS`
   check, and the licence allow-list check.
-- **P2** — the Orchestrator brief template (`agents/prompts/task-brief.md`). The
-  seven role prompts exist; the handoff format, escalation path and approval gates
-  are written down, so what remains is implementation rather than design.
 - **P3** — the thin five skills; the other six follow demand. `Active` needs a
   real end-to-end run, so it also waits on H13.
 - **P4** — the dry runs and measurements, in a scratch directory outside this
@@ -84,10 +81,10 @@ Tooling and policy decisions are recorded; the checks they imply are not written
 - [x] Document the permission model for agent tool use (which commands are pre-approved)
 - [x] Cost / rate limits for agent runs, recorded in `docs/guardrails.md`
 
-## Phase 2 — Staff the team
+## Phase 2 — Staff the team (complete)
 
 - [x] Role definitions promoted from catalog to executable prompts (`agents/roles/*.md` per role)
-- [ ] Orchestrator brief template (`agents/prompts/task-brief.md`)
+- [x] Orchestrator brief template (`agents/prompts/task-brief.md`)
 - [x] Handoff artifact format agreed (plan / diff / test report / review notes)
 - [x] Reviewer independence rule encoded in the workflow doc
 - [x] Escalation path written down: what an agent does when blocked or out of scope

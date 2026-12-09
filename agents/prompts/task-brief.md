@@ -1,0 +1,82 @@
+# Task brief — <outcome in five words>
+
+Template. Copy this file to `agents/prompts/<task>.md` and replace every angle
+bracket. Delete any section that genuinely does not apply and say why in
+**State**; do not leave a placeholder behind.
+
+Scope: <one sentence: what this task changes>. Not in scope: <the adjacent thing
+someone will assume is included>.
+
+Owner role: Orchestrator wrote this brief. It hands work to Implementer, then
+Tester, then Reviewer (never the author). Human gates are named below.
+
+## State when this brief was written
+
+- Baseline: commit `<sha>`, `<clean | dirty>` tree.
+- `<command>` currently `<what it does>` — quote the output, not a summary.
+- Relevant open decisions: `<TEMP-CHECKLIST.md row>` — if one is unanswered, stop
+  and name it. Do not invent policy to unblock yourself.
+
+## Declared paths
+
+The files this task may touch. This set becomes `SCOPE_PATHS` for the scope check,
+and anything outside it is scope creep even when it is an improvement.
+
+```
+<src/path/**>
+<tests/path/**>
+<docs/file.md>
+```
+
+## Slices
+
+One at a time, each its own commit (`type: imperative summary`, one line, no
+authorship). Tick the matching box in `TEMP-CHECKLIST.md` in the same change that
+implements it — never before.
+
+### Slice 1 — <name>
+
+- Do: `<the change, in the imperative>`.
+- Files: `<paths>`.
+- Acceptance: `<exact command>` exits `<expected status>`. It must fail before the
+  change; if it cannot fail, it is not the acceptance check.
+
+### Slice 2 — <name>
+
+- Do: `<...>`.
+- Files: `<paths>`.
+- Acceptance: `<exact command>` exits `<expected status>`.
+
+## Acceptance commands
+
+Copy-pasteable, run on the **final** state, after the last edit. Prefer a copy of
+the working tree over `HEAD`, so the check cannot hide behind uncommitted edits:
+
+```bash
+<command>; echo "exit=$?"
+```
+
+## Human gates
+
+Do not pass any of these without an explicit yes (`docs/guardrails.md` §2):
+deploy or publish outside the repository, push to a shared branch, package or
+template release, any spend, any migration against real data.
+
+Task-specific gates: <e.g. adds a dependency, so `docs/decisions/0003` requires the
+owner's approval first>.
+
+## Limits
+
+- 3 attempts per failing check, then stop and escalate with the output.
+- 40 agent turns on this task, then stop and report what remains.
+- Spend cap for this run: `<amount, set by the human>`. If unset, ask before
+  anything that costs money.
+
+## Done when
+
+- Every slice's acceptance command was run on the final state, and the handoff
+  quotes the command and its exit status — including the failure path.
+- Guardrail levels in `docs/guardrails.md` match reality: nothing labelled
+  `Enforced` without a command that fails when it breaks.
+- `./scripts/verify.sh` exits 0, or its failure is reported as a failure.
+- The final message states what was checked, what was not, and every assumption.
