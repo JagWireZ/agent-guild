@@ -105,8 +105,8 @@ are handed to the adopter, not deferred work here.
 - [x] `fix-bug` — reproduce → fix → regression test
 - [x] `add-test` — cover existing behavior
 - [x] `review-diff` — cold read checklist
-- [ ] `audit-dependencies` — need, maintenance, license, risk
-- [ ] `record-decision` — ADR in five minutes
+- [x] `audit-dependencies` — need, maintenance, license, risk
+- [x] `record-decision` — ADR in five minutes
 - [ ] `prepare-release` — notes, rollback, approval log
 - [ ] `handoff` — context-preserving transfer between roles
 - [ ] Each skill run once end-to-end; only then mark `Active`

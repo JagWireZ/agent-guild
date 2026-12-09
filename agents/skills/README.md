@@ -27,8 +27,8 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `fix-bug` | Implementer + Tester | Reproducible defect | Active |
 | `add-test` | Tester | Behavior exists without coverage | Active |
 | `review-diff` | Reviewer | Before any merge | Active |
-| `audit-dependencies` | Security | New dependency proposed | Planned |
-| `record-decision` | Docs keeper | Expensive-to-reverse choice | Planned |
+| `audit-dependencies` | Security | New dependency proposed | Active |
+| `record-decision` | Docs keeper | Expensive-to-reverse choice | Active |
 | `prepare-release` | Release | Verified change ready to ship | Planned |
 | `handoff` | Any | Task moves between roles | Planned |
 
