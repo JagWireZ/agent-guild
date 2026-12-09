@@ -42,9 +42,6 @@ enforcement.
 Agent-executable, though several are gated on a check being written first — the
 gate is named where it applies:
 
-- **P1** — `REQUIRE_TOOLING` strict mode, the opt-in pre-commit installer, secret
-  scanning wired to gitleaks with an honest `skipped`, the opt-in `SCOPE_PATHS`
-  check, and the licence allow-list check.
 - **P3** — the thin five skills; the other six follow demand. `Active` needs a
   real end-to-end run, so it also waits on H13.
 - **P4** — the dry runs and measurements, in a scratch directory outside this
@@ -68,7 +65,8 @@ gate is named where it applies:
 ## Phase 1 — Make the guardrails real, not aspirational
 
 Planned as slices, with roles and human gates: `agents/prompts/make-guardrails-enforced.md`.
-Tooling and policy decisions are recorded; the checks they imply are not written.
+The implementable checks are written. The two adopter actions stay unticked:
+a pipeline adapter and branch protection cannot exist in this repository.
 
 - [x] Define and document the provider-neutral CI contract (`docs/ci-contract.md`)
 - [x] Add `REQUIRE_TOOLING=1` strict mode to `verify.sh` so a pipeline cannot pass with zero checks
