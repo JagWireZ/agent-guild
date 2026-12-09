@@ -9,6 +9,14 @@
 # Coverage: Node is scanned natively (no tool to install, transitive resolves
 # included). Go, Python and Rust are delegated to the checker named in 0003 and
 # skipped when that checker is absent.
+#
+# License expressions are read as SPDX, not as a flat string:
+#   OR    a choice; allowed when either side is allowed.
+#   AND   a conjunction; allowed only when every side is allowed.
+#   WITH  an exception; allowed only when the base license is allowed and the
+#         exception is on the list below.
+# Parentheses are honoured, so "(MIT OR Apache-2.0) AND GPL-3.0" is denied.
+# An expression this parser cannot read completely fails closed.
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
@@ -19,52 +27,145 @@ cd "$(dirname "$0")/.." || exit 1
 # chose them; all three are permissive or public-domain data licenses.
 allow_list="mit apache-2.0 bsd-2-clause bsd-3-clause isc 0bsd mpl-2.0 blueoak-1.0.0 cc0-1.0 cc-by-3.0"
 
+# Attached exceptions that are permissive and do not change the base grant.
+# Anything else with WITH goes to the owner (docs/decisions/0003).
+exception_list="llvm-exception"
+
 normalize() {
-  printf '%s' "$1" |
+  printf '%s\n' "$1" |
     tr '[:upper:]' '[:lower:]' |
-    sed -e 's/[*()]//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
-      -e 's/[[:space:]][[:space:]]*/ /g'
+    sed -e 's/[*]//g' \
+      -e 's/[[:space:]][[:space:]]*/ /g' \
+      -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
 }
 
-# pip-licenses reports human names rather than SPDX identifiers.
+# pip-licenses and npm's legacy fields report human names rather than SPDX
+# identifiers. Only whole strings are canonicalized; operators are not.
 canonical_name() {
   case "$(normalize "$1")" in
-    "mit license") printf 'mit' ;;
-    "apache software license") printf 'apache-2.0' ;;
-    "isc license iscl") printf 'isc' ;;
-    "mozilla public license 2.0 mpl 2.0") printf 'mpl-2.0' ;;
+    "mit license" | "the mit license" | "mit/x11") printf 'mit' ;;
+    "apache software license" | "apache license 2.0") printf 'apache-2.0' ;;
+    "isc license" | "isc license (iscl)") printf 'isc' ;;
+    "mozilla public license 2.0" | "mozilla public license 2.0 (mpl 2.0)") printf 'mpl-2.0' ;;
     *) normalize "$1" ;;
   esac
 }
 
-# Parentheses are dropped before evaluation, so a mixed expression such as
-# "(MIT OR GPL-3.0) AND BSD-3-Clause" is judged as a flat OR/AND. That is
-# deliberately conservative for the allow-list: an ambiguous license is a
-# violation a human approves, never a silent pass.
+is_license() {
+  local id item
+  id="$(canonical_name "$1")"
+  for item in $allow_list; do
+    if [ "$id" = "$item" ]; then return 0; fi
+  done
+  return 1
+}
+
+is_exception() {
+  local id item
+  id="$(normalize "$1")"
+  for item in $exception_list; do
+    if [ "$id" = "$item" ]; then return 0; fi
+  done
+  return 1
+}
+
+# Recursive-descent parser over a global token array. Every function consumes
+# what it reads even when the branch is disallowed, so the index stays aligned
+# and a malformed expression is detected as a leftover token.
+tokens=()
+pos=0
+
+tokenize() {
+  local expr
+  expr="$(normalize "$1" |
+    sed -e 's/(/ ( /g' -e 's/)/ ) /g' \
+      -e 's/[[:space:]][[:space:]]*/ /g' \
+      -e 's/^ //' -e 's/ $//')"
+  tokens=()
+  if [ -n "$expr" ]; then
+    # A herestring is newline-terminated, so `read -a` sees the last token.
+    read -r -a tokens <<<"$expr"
+  fi
+  pos=0
+}
+
+peek() { printf '%s' "${tokens[pos]:-}"; }
+
+parse_expr() { parse_or; }
+
+parse_or() {
+  local ok=0
+  parse_and && ok=1
+  while [ "$(peek)" = "or" ]; do
+    pos=$((pos + 1))
+    parse_and && ok=1
+  done
+  [ "$ok" -eq 1 ]
+}
+
+parse_and() {
+  local ok=1
+  parse_with || ok=0
+  while [ "$(peek)" = "and" ]; do
+    pos=$((pos + 1))
+    parse_with || ok=0
+  done
+  [ "$ok" -eq 1 ]
+}
+
+parse_with() {
+  local base_ok=0 exc
+  parse_atom && base_ok=1
+  if [ "$(peek)" = "with" ]; then
+    pos=$((pos + 1))
+    exc="$(peek)"
+    pos=$((pos + 1))
+    [ "$base_ok" -eq 1 ] && is_exception "$exc" && return 0
+    return 1
+  fi
+  [ "$base_ok" -eq 1 ]
+}
+
+parse_atom() {
+  local tok ok=0
+  tok="$(peek)"
+  if [ "$tok" = "(" ]; then
+    pos=$((pos + 1))
+    parse_expr && ok=1
+    if [ "$(peek)" = ")" ]; then
+      pos=$((pos + 1))
+    else
+      return 1
+    fi
+    [ "$ok" -eq 1 ]
+    return
+  fi
+  if [ -z "$tok" ] || [ "$tok" = ")" ] || [ "$tok" = "and" ] || [ "$tok" = "or" ] || [ "$tok" = "with" ]; then
+    return 1
+  fi
+  pos=$((pos + 1))
+  is_license "$tok"
+}
+
 allowed() {
-  local expr part item
+  local expr
   expr="$(normalize "$1")"
   [ -n "$expr" ] || return 1
 
-  if printf '%s' "$expr" | grep -qiE ' or '; then
-    while IFS= read -r part; do
-      allowed "$part" && return 0
-    done < <(printf '%s' "$expr" | sed -E 's/ +or +/\n/g')
+  # A human-readable single name, e.g. "MIT License" or "ISC License (ISCL)".
+  # Canonicalized before tokenizing, so its parentheses are not operators.
+  if is_license "$expr"; then return 0; fi
+
+  # No operators and no recognizable single name: fail closed.
+  if ! printf '%s' "$expr" | grep -qiE '(^| )(and|or|with)( |$)|[()]'; then
     return 1
   fi
 
-  if printf '%s' "$expr" | grep -qiE ' and '; then
-    while IFS= read -r part; do
-      allowed "$part" || return 1
-    done < <(printf '%s' "$expr" | sed -E 's/ +and +/\n/g')
-    return 0
-  fi
-
-  expr="$(canonical_name "$expr")"
-  for item in $allow_list; do
-    if [ "$expr" = "$item" ]; then return 0; fi
-  done
-  return 1
+  tokenize "$expr"
+  [ "${#tokens[@]}" -gt 0 ] || return 1
+  parse_expr || return 1
+  # Leftover tokens mean the expression did not parse; fail closed.
+  [ "$pos" -eq "${#tokens[@]}" ]
 }
 
 sources=0
@@ -206,6 +307,7 @@ fi
 if [ "$violations" -ne 0 ]; then
   printf 'licenses: %d violation(s) in %d checked dependenc(ies).\n' "$violations" "$checked"
   printf 'Unlisted licenses need the owner'"'"'s recorded approval (docs/decisions/0003).\n'
+  printf 'Expressions are read as SPDX: OR is a choice, AND requires every side.\n'
   exit 1
 fi
 

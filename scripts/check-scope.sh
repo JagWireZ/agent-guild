@@ -4,9 +4,12 @@
 # usage: scripts/check-scope.sh [--base REF] PATH...
 #
 # PATH may be a file, a directory (allow everything below it), or a shell glob.
-# The base ref defaults to $SCOPE_BASE, then to master (docs/decisions/0004).
-# Changed means: anything that differs from the base, plus staged, unstaged,
-# and untracked files, so the check holds before a commit exists.
+# Base precedence: --base, then $SCOPE_BASE, then the merge base with
+# origin/master, then master (docs/decisions/0004).
+#
+# Changed means: anything that differs from the base, plus untracked files, so
+# the check holds before a commit exists. Paths are read from git unquoted
+# (core.quotepath=false) so a non-ASCII filename is matched on its real name.
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
@@ -14,10 +17,10 @@ cd "$(dirname "$0")/.." || exit 1
 usage() {
   printf 'usage: %s [--base REF] PATH...\n\n' "$0"
   printf 'Fails when a changed file is outside PATH (file, directory, or glob).\n'
-  printf 'Base ref: --base, else $SCOPE_BASE, else master.\n'
+  printf 'Base precedence: --base, $SCOPE_BASE, merge-base HEAD origin/master, master.\n'
 }
 
-base="${SCOPE_BASE:-master}"
+base="${SCOPE_BASE:-}"
 allowed=()
 
 while [ "$#" -gt 0 ]; do
@@ -58,6 +61,21 @@ if ! git rev-parse --git-dir >/dev/null 2>&1; then
   exit 1
 fi
 
+# The task brief records a baseline commit; a branch's merge base is the safe
+# default. Falling back to plain master lets the check pass vacuously on the
+# default branch, which is the failure this resolution exists to prevent.
+if [ -z "$base" ]; then
+  if git rev-parse --verify --quiet origin/master >/dev/null 2>&1; then
+    base="$(git merge-base HEAD origin/master 2>/dev/null || printf 'origin/master')"
+  elif git rev-parse --verify --quiet master >/dev/null 2>&1; then
+    base="master"
+  elif git rev-parse --verify --quiet origin/HEAD >/dev/null 2>&1; then
+    base="$(git rev-parse --abbrev-ref origin/HEAD)"
+  else
+    base="master"
+  fi
+fi
+
 if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
   printf 'error: base ref "%s" does not exist; pass --base REF\n' "$base" >&2
   exit 1
@@ -78,27 +96,50 @@ is_allowed() {
   return 1
 }
 
-changed=$(
+# Collect changed paths NUL-delimited, so spaces and non-ASCII bytes survive.
+# Deduplicate by hand: `sort -z` is GNU-only, and this stays within bash.
+changed=()
+while IFS= read -r -d '' file; do
+  [ -n "$file" ] || continue
+  already=0
+  i=0
+  while [ "$i" -lt "${#changed[@]}" ]; do
+    if [ "${changed[$i]}" = "$file" ]; then
+      already=1
+      break
+    fi
+    i=$((i + 1))
+  done
+  if [ "$already" -eq 0 ]; then changed+=("$file"); fi
+done < <(
   {
-    git diff --name-only "$base" --
-    git ls-files --others --exclude-standard
-  } | sort -u
+    git -c core.quotepath=false diff --name-only -z "$base" --
+    git -c core.quotepath=false ls-files --others --exclude-standard -z
+  }
 )
 
-if [ -z "$changed" ]; then
+if [ "${#changed[@]}" -eq 0 ]; then
+  head_sha="$(git rev-parse HEAD 2>/dev/null || true)"
+  base_sha="$(git rev-parse "$base^{commit}" 2>/dev/null || true)"
+  if [ -n "$head_sha" ] && [ "$head_sha" = "$base_sha" ] && [ -z "$(git status --porcelain)" ]; then
+    printf 'error: scope check has nothing to compare: %s is HEAD and the tree is clean.\n' "$base" >&2
+    printf 'Run the task on a branch, or pass --base <sha> from the task brief.\n' >&2
+    printf 'A green scope check on the base branch proves nothing.\n' >&2
+    exit 1
+  fi
   printf 'scope: no changed files against %s\n' "$base"
   exit 0
 fi
 
 total=0
 outside=()
-while IFS= read -r file; do
+for file in "${changed[@]}"; do
   [ -n "$file" ] || continue
   total=$((total + 1))
   if ! is_allowed "$file" "${allowed[@]}"; then
     outside+=("$file")
   fi
-done <<<"$changed"
+done
 
 if [ "${#outside[@]}" -ne 0 ]; then
   printf 'scope: %d of %d changed file(s) outside the allowed paths:\n' \
