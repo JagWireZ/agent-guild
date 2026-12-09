@@ -103,7 +103,7 @@ are handed to the adopter, not deferred work here.
 - [x] `wire-verify` — teach `verify.sh` a new toolchain
 - [x] `add-feature` — scoped implementation loop with a check
 - [ ] `fix-bug` — reproduce → fix → regression test
-- [ ] `add-test` — cover existing behavior
+- [x] `add-test` — cover existing behavior
 - [ ] `review-diff` — cold read checklist
 - [ ] `audit-dependencies` — need, maintenance, licence, risk
 - [ ] `record-decision` — ADR in five minutes
