@@ -71,7 +71,7 @@ Planned as slices, with roles and human gates: `agents/prompts/make-guardrails-e
 Tooling and policy decisions are recorded; the checks they imply are not written.
 
 - [x] Define and document the provider-neutral CI contract (`docs/ci-contract.md`)
-- [ ] Add `REQUIRE_TOOLING=1` strict mode to `verify.sh` so a pipeline cannot pass with zero checks
+- [x] Add `REQUIRE_TOOLING=1` strict mode to `verify.sh` so a pipeline cannot pass with zero checks
 - [ ] Add a provider adapter in an *instantiated project only* — never in this template — *adopter action; cannot be ticked here; H6 means GitHub Actions and GitLab CI, so two adapters*
 - [ ] Branch protection on the default branch: verify gate **required**, no direct pushes, review required (provider-specific name, same effect) — *adopter action; cannot be ticked here; must be set on each host*
 - [ ] Pre-commit hook calling `scripts/verify.sh` (opt-in install script)

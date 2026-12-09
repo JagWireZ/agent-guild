@@ -37,9 +37,17 @@ provider-specific YAML.
 fresh copy passes out of the box. In a pipeline that becomes a green check that
 proves nothing.
 
-Planned, not implemented: `REQUIRE_TOOLING=1 ./scripts/verify.sh` exits non-zero
-when zero checks ran. A pipeline should set it as soon as the project has a stack.
-Tracked in `TEMP-CHECKLIST.md`.
+Set `REQUIRE_TOOLING=1` and that changes: when zero project checks ran, the
+script prints why and exits non-zero. A pipeline sets it as soon as the project
+has a stack, which is why the adapter examples below pass it through.
+
+```bash
+REQUIRE_TOOLING=1 bash ./scripts/verify.sh
+```
+
+A skipped optional scanner does not satisfy strict mode: a scan that reported
+`skipped` because its binary is absent is not a project check. Leaving
+`REQUIRE_TOOLING` unset preserves the fresh-copy behavior (`0` with zero checks).
 
 ## Adapters (illustrative — do not commit to this repo)
 
@@ -53,6 +61,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: bash ./scripts/verify.sh
+        env: { REQUIRE_TOOLING: '1' }
 ```
 
 **GitLab CI** — `.gitlab-ci.yml`
@@ -60,6 +69,8 @@ jobs:
 ```yaml
 verify:
   image: ubuntu:24.04
+  variables:
+    REQUIRE_TOOLING: '1'
   script:
     - bash ./scripts/verify.sh
 ```
@@ -72,6 +83,7 @@ pool:
 steps:
   - bash: bash ./scripts/verify.sh
     displayName: verify
+    env: { REQUIRE_TOOLING: '1' }
 ```
 
 **AWS CodePipeline** — the build stage is CodeBuild, so the adapter is a
@@ -82,7 +94,7 @@ version: 0.2
 phases:
   build:
     commands:
-      - bash ./scripts/verify.sh
+      - REQUIRE_TOOLING=1 bash ./scripts/verify.sh
 ```
 
 **Jenkins** — `Jenkinsfile`
@@ -91,7 +103,7 @@ phases:
 pipeline {
   agent { label 'linux' }
   stages {
-    stage('verify') { steps { sh 'bash ./scripts/verify.sh' } }
+    stage('verify') { steps { sh 'REQUIRE_TOOLING=1 bash ./scripts/verify.sh' } }
   }
 }
 ```

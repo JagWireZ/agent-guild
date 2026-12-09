@@ -134,8 +134,6 @@ The following are accepted gaps in the baseline. Each is tracked in
 - No pipeline executes `verify.sh` automatically: "enforced" currently means
   "enforced when run". Adapters belong to instantiated projects, and there are
   two hosts to configure, not one (`docs/ci-contract.md`, `decisions/0004`).
-- `verify.sh` exits 0 with zero configured checks, so a pipeline would show green
-  while proving nothing until `REQUIRE_TOOLING` strict mode lands.
 - No dependency allow-list or licence check: the policy is approved
   (`decisions/0003`) but nothing enforces it.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend

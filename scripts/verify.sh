@@ -55,6 +55,12 @@ if [ -f Makefile ] && grep -qE '^check:' Makefile; then
 fi
 
 if [ "$ran" -eq 0 ]; then
+  if [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
+    printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
+    printf 'Configure lint/typecheck/test and wire them into this script (see\n'
+    printf 'AGENTS.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
+    exit 1
+  fi
   printf '\nNo tooling configured yet. Add lint/typecheck/test commands and wire them\n'
   printf 'into this script (see AGENTS.md). Treating as a pass for a fresh repo.\n'
   exit 0
