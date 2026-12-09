@@ -15,7 +15,10 @@ Owner role: any, at the end of its part.
 
    - **Scope** — what is in this task and what is deliberately out. One line each.
    - **State** — what is done, what is not, with commit hashes for anything landed
-     and paths for anything half-done.
+     and paths for anything half-done. Any count or result in the State line (test
+     totals, check counts) is copied from a command run in this task; a number
+     carried over from another project or an earlier run is a false statement
+     about the work the next agent is inheriting.
    - **Artifact** — the plan, diff, test report or review notes, by path (H9).
    - **Next check** — the exact command to run next and the result it must
      produce.
