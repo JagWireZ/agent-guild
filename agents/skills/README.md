@@ -35,6 +35,20 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 Statuses: `Planned` → `Draft` → `Active`. Do not list a skill as `Active` until
 it has been run successfully at least once.
 
+## Sequence for the first project
+
+Prove a thin loop before authoring the rest (H12):
+
+1. `bootstrap-project`
+2. `choose-stack`
+3. `wire-verify`
+4. `add-feature`
+5. `review-diff`
+
+The remaining six are written when a task calls for them. Five skills run end to
+end are worth more than eleven asserted ones, so every status stays `Planned`
+until its skill has actually been executed once.
+
 ## Template
 
 ```markdown

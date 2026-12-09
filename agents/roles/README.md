@@ -8,6 +8,14 @@ Roles are assigned, never assumed. An agent may hold one role per task unless th
 Orchestrator explicitly combines them — and never combines Implementer with
 Reviewer.
 
+All seven roles are staffed on the first project (H8), one agent each. Security
+joins every dependency, secret, or configuration change; Docs keeper and Release
+are invoked per task rather than per change.
+
+This file is the catalog. Each role's **executable prompt** lives beside it as
+`agents/roles/<role>.md` — mission, procedure, artifact, gates, and limits. Hand
+an agent the role file, not this page.
+
 ## Pipeline
 
 ```

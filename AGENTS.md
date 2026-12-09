@@ -92,7 +92,9 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 ## Working as a team
 
 Agents are staffed by role, defined in `agents/roles/`. Do not take on a role you
-were not given; request a handoff instead. The default sequence is:
+were not given; request a handoff instead. All seven roles are staffed on a
+project, one agent each; the sequence below is the default path through them.
+The default sequence is:
 
 ```
 Orchestrator → Implementer → Tester → Reviewer → (human gate) → Release
@@ -121,6 +123,9 @@ Full model and enforcement levels: `docs/guardrails.md`.
   work without explicit instruction.
 - **Never claim a check you did not run.** Report failures and skipped checks
   plainly.
+- **Respect the tool-use and cost limits** in `docs/guardrails.md` §8: which
+  commands are pre-approved, and the attempt and turn caps. Do not exceed them to
+  get yourself unblocked — stop and escalate instead.
 - **Human gate before irreversible external effects** — deploys, pushes to
   shared branches, publishing, migrations against real data, spend.
 

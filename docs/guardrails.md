@@ -23,7 +23,10 @@ leave a rule labelled "enforced" after its check is removed.
   request. — *Documented*
 - **No unrequested dependencies, services, or infrastructure.** Adding a
   third-party service requires the human to approve it, including cost. — *Documented*
-- **One logical change per commit.** — *Advisory*
+- **Changes stay inside the task's declared paths.** The agent proposes the path
+  set, the human approves it, and a file outside it is scope creep even when the
+  change is an improvement. — *Documented. Planned check: opt-in via
+  `SCOPE_PATHS`, blocking when set (H5)*
 
 ### 2. Blast radius
 
@@ -31,8 +34,15 @@ leave a rule labelled "enforced" after its check is removed.
   human gives an exact path. — *Documented*
 - **No history surgery.** No force-push, commit rewriting, or deleting others'
   work without explicit instruction. — *Documented*
-- **Irreversible external effects need a human gate:** deploys, pushes to shared
-  branches, publishing, real-data migrations, spend. — *Documented*
+- **Irreversible external effects need a human gate.** All five stay with the
+  human owner; no agent holds approval for any of them (H10):
+  1. deploy or publish outside the repository,
+  2. push to a shared branch,
+  3. package, library, or template release,
+  4. any spend,
+  5. any migration against real data.
+  — *Documented. The human is the only gate until a required CI check exists
+  (`docs/ci-contract.md`), and two hosts mean two policies (`decisions/0004`)*
 - **Destructive commands are never run to "clean up"** (`rm -rf`, `DROP`,
   `git reset --hard`). — *Documented*
 
@@ -42,7 +52,9 @@ leave a rule labelled "enforced" after its check is removed.
   by name in `.env.example`. — *Enforced by `.gitignore`; patterns only, not a
   scanner*
 - **No real user data in fixtures, tests, or logs.** — *Documented*
-- **Secret scanning in CI.** — *Planned, not enforced*
+- **Secret scanning in CI.** gitleaks, preinstalled only; `skipped` when the
+  binary is absent, never `pass` (`decisions/0002`). — *Planned: tool chosen, not
+  wired*
 
 ### 4. Truthfulness
 
@@ -70,6 +82,12 @@ leave a rule labelled "enforced" after its check is removed.
 - **Decisions are recorded** in `docs/decisions/` when reversal is expensive. — *Documented*
 - **Docs change with the code** they describe. — *Documented*
 - **Handoffs carry artifacts**, never verbal summaries. — *Documented*
+- **Handoff slots are fixed** (H9): the plan is the brief in `agents/prompts/`,
+  and the test report and review notes are the agent's closing message. Nothing
+  extra is committed to record a handoff.
+- **A blocked agent stops and reports.** One message naming the blocker, two
+  options, and a recommendation, then it waits. It does not take a fourth run at
+  a failing approach, and it does not widen scope to get itself unblocked.
 
 ### 7. Team
 
@@ -77,18 +95,53 @@ leave a rule labelled "enforced" after its check is removed.
 - **Roles are assigned explicitly**; an agent does not self-promote into a role.
   — *Documented*
 - **Skills are named** in the final report when used. — *Advisory*
+- **All seven roles are staffed on the first project** (H8), one agent per role.
+  Security sees every dependency, secret, or configuration change; Docs keeper
+  and Release are invoked per task. Implementer and Reviewer are never the same
+  agent on one change.
+
+### 8. Tool use and cost
+
+What an agent may run unsupervised (H3):
+
+- **Free:** reads, searches, `git status`/`diff`/`log`, linters, type checks,
+  tests, `./scripts/verify.sh`, dependency installs into a project-local
+  directory or virtual environment, and `git commit` of its own work.
+- **Ask first:** network calls beyond package installation, `git push`, any
+  deploy or publish, `rm -rf` and other destructive commands, `git reset --hard`,
+  database migrations, and anything that spends money.
+
+Limits (H4), sized to stop a runaway agent rather than a legitimate one:
+
+- **3 attempts** per failing check, then stop and escalate. A fourth identical
+  attempt is a failure of the agent, not of the check.
+- **40 agent turns** per task, then stop and report what remains. Re-briefing is
+  the human's call, not a silent continuation.
+- **A daily spend cap**, set by the human before the run. The figure is not
+  stored here; record the value used in the task report.
+
+— *Documented. The attempt and turn caps are enforced by the harness that runs
+an agent, not by `scripts/verify.sh`, which cannot police its own budget. No
+command in this repository proves them, so they stay `Documented`.*
 
 ## Gaps
 
 The following are accepted gaps in the baseline. Each is tracked in
 `TEMP-CHECKLIST.md`; promote them here as their enforcement lands:
 
-- No secret scanner and no pre-commit hook yet.
-- No pipeline executes `verify.sh` automatically: "enforced" currently means "enforced when run". Provider adapters belong to instantiated projects (`docs/ci-contract.md`).
-- `verify.sh` exits 0 with zero configured checks, so a pipeline would show green while proving nothing until `REQUIRE_TOOLING` strict mode lands.
-- No dependency allow-list or licence check.
-- No cost or rate limits on agent tool use.
-- No automated review for diff scope (files touched outside the task).
+- No secret scanner: the tool is chosen (`decisions/0002`) but nothing runs it,
+  and no pre-commit hook exists yet.
+- No pipeline executes `verify.sh` automatically: "enforced" currently means
+  "enforced when run". Adapters belong to instantiated projects, and there are
+  two hosts to configure, not one (`docs/ci-contract.md`, `decisions/0004`).
+- `verify.sh` exits 0 with zero configured checks, so a pipeline would show green
+  while proving nothing until `REQUIRE_TOOLING` strict mode lands.
+- No dependency allow-list or licence check: the policy is approved
+  (`decisions/0003`) but nothing enforces it.
+- Cost and rate limits (§8) are harness settings, not repository checks. No spend
+  ceiling is enforced here, and no command can verify one.
+- No automated review for diff scope: designed as an opt-in `SCOPE_PATHS` check,
+  not implemented.
 
 ## Changing a guardrail
 

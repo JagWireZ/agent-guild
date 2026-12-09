@@ -1,0 +1,35 @@
+# 0006. Distribution as a git template, versioned with tags
+
+- Status: accepted
+- Date: 2026-12-09
+
+## Context
+
+Adopters copy the tree once and then live with that copy. Without versions there
+is no way to ask "what changed since I copied this", and every change the
+template makes is invisible to everyone who already adopted it.
+
+A CLI scaffolder (`create-agentic-team`) would be a nicer first five minutes and
+a second product: its own release process, tests, and failure modes.
+
+## Decision
+
+Distribute as a **git template repository** with **SemVer tags** and a
+`CHANGELOG.md` written for **adopters**, not for us: each entry says what a copy
+must change, not what changed here. Tag `v0.1.0` at the readiness sign-off
+(`TEMP-CHECKLIST.md` H16).
+
+One canonical repository; if [0004](./0004-hosting-and-default-branch.md) needs a
+second host, mirror it. The mirror is never edited.
+
+## Consequences
+
+- Upgrades are diff-and-apply, so the changelog must be honest about
+  template-only files — including this README, `TEMP-CHECKLIST.md`, and anything
+  under `agents/` that an adopter is meant to rewrite.
+- Tags are the only upgrade boundary. A change that lands without a version bump
+  is, in practice, invisible.
+- The scaffolder is deferred, not rejected. Revisit when adoption volume makes
+  the copy-me step the actual bottleneck.
+- No publishing infrastructure, registry account, or release credential is
+  needed, so nothing here creates a new secret to manage.

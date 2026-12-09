@@ -46,7 +46,7 @@ Tracked in `TEMP-CHECKLIST.md`.
 **GitHub Actions** — `.github/workflows/verify.yml`
 
 ```yaml
-on: { pull_request: {}, push: { branches: [main] } }
+on: { pull_request: {}, push: { branches: [master] } }
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -104,6 +104,13 @@ policy. Until that gate is on, the guardrail is *Documented*, not *Enforced*:
 
 > The `verify` job must be a **required** check on the default branch, and direct
 > pushes to the default branch must be denied.
+
+The default branch here is `master`, kept deliberately
+(`docs/decisions/0004`) — the examples match it, so do not "fix" them to `main`.
+When an adopter uses both GitHub Actions and GitLab CI, both adapters get
+committed and **the same policy is set on each host**. Two forges means two
+places to forget; the contract stays single, only the enforcement is duplicated.
+Neither adapter nor branch policy can exist in this repository.
 
 ## Decisions the adopter makes, per project
 
