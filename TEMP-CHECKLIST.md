@@ -33,7 +33,7 @@ enforcement.
 | H11 | P3 | First-project stack | TypeScript/Node + Vitest, `license-checker`; the template itself stays neutral | `decisions/0005` |
 | H12 | P3 | Skills first | All eleven authored in one pass and each run once before `Active` — an untested skill is an assertion; the thin five (`bootstrap-project`, `choose-stack`, `wire-verify`, `add-feature`, `review-diff`) stay the first-project sequence, and adopters opt out by deleting a file | `agents/skills/README.md` |
 | H13 | P4 | Dry-run target | Local scratch directory, synthetic data only | this file |
-| H14 | P4 | Success bar | Measure once, then set targets; provisional: ≤30 min to first commit, ≤15 turns per task | this file |
+| H14 | P4 | Success bar | Measured 2026-12-09, then set: **≤15 min to first commit, ≤10 turns per task, 0 guardrail misses**. The commands themselves are cheap — 23 s total for all eleven skills on a fresh project, 10 s of it `npm install`; the budget is reading the contract and reviewing diffs, not running checks. Provisional ≤30 min / ≤15 turns was not violated | this file |
 | H15 | P5 | Distribution | Git template repo, SemVer, adopter-facing changelog, tag `v0.1.0` at sign-off | `decisions/0006` |
 | H16 | P5 | Sign-off | After the Phase 4 dry runs, qualified: local loop proven, branch policy not | this file |
 
@@ -42,11 +42,6 @@ enforcement.
 Agent-executable, though several are gated on a check being written first — the
 gate is named where it applies:
 
-- **P3** — all eleven skills, in the order given by
-  `agents/prompts/build-skills-library.md`. `Active` needs a real end-to-end run,
-  so the phase also waits on the scratch directory H13 permits.
-- **P4** — the dry runs and measurements, in a scratch directory outside this
-  repository as H13 permits, with synthetic data only.
 - **P5** — upgrade guide, automatic removal of template-only docs, the "what this
   is not" section, and `CHANGELOG.md` mechanics (shape decided in `0006`).
 
@@ -111,14 +106,19 @@ are handed to the adopter, not deferred work here.
 - [x] `handoff` — context-preserving transfer between roles
 - [x] Each skill run once end-to-end; only then mark `Active`
 
-## Phase 4 — Validate the template
+## Phase 4 — Validate the template (closed 2026-12-09)
 
-- [ ] Dry run: use this repo to start a throwaway project, stack to first commit
-- [ ] Dry run: introduce a deliberate bug and confirm the skills catch it
-- [ ] Dry run: attempt an out-of-scope change and confirm a guardrail trips
-- [ ] Measure: time-to-first-commit, agent turns per task, guardrail misses
-- [ ] Fix what the dry runs expose, then re-run them
-- [ ] Fresh-clone check: `./scripts/verify.sh` passes with no setup
+Run three times end to end in a scratch project outside this repository (H13),
+synthetic data only. The recorded run is the third: a fresh project copied from
+`394ae16`, twelve commits, clean tree, zero tags, ending with all eleven skills
+run once in order.
+
+- [x] Dry run: use this repo to start a throwaway project, stack to first commit — *copy, `git init`, first commit; `./scripts/verify.sh` → `0`, `REQUIRE_TOOLING=1` → `1` (honest: no stack yet)*
+- [x] Dry run: introduce a deliberate bug and confirm the skills catch it — *a swallowed `catch` drew 2 `blocking:` findings from `review-diff` at `src/parse-count.ts:6-7`; `fix-bug` reproduced `TypeError: Reduce of empty array with no initial value`, then `1` → `0` under `git stash`*
+- [x] Dry run: attempt an out-of-scope change and confirm a guardrail trips — *`SCOPE_PATHS="src/ tests/"` → `0` inside, `1` naming `docs/architecture.md`, and `1` again naming `fake-copyleft@0.0.1 (GPL-3.0-only)`*
+- [x] Measure: time-to-first-commit, agent turns per task, guardrail misses — *commands total 23 s across the eleven skills (wire-verify 10 s, the rest ≤3 s); 0 guardrail misses in four probes; 4/4 planted defects caught. Targets set in H14*
+- [x] Fix what the dry runs expose, then re-run them — *two defects, both in quoted evidence: the check count was carried over from a previous run, then the suite count came out empty because the runner colorizes its summary. `prepare-release` now requires a mechanical compare of notes against the run (`NO_COLOR=1`), `handoff` forbids carrying a count across tasks; both slices re-ran and quote `All 3 check(s) passed.` / `Tests 6 passed (6)`*
+- [x] Fresh-clone check: `./scripts/verify.sh` passes with no setup — *`git clone` → 48 files, no `node_modules`, clean tree, `./scripts/verify.sh` → `0`, `REQUIRE_TOOLING=1` → `1`*
 
 ## Phase 5 — Publish the template
 
