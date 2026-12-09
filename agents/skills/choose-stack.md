@@ -10,7 +10,7 @@ Owner role: Orchestrator, with the Docs keeper.
 - A project bootstrapped with `bootstrap-project`; its `docs/architecture.md`
   still holds `_TBD_` cells.
 - The constraints you are choosing under: who deploys it, what the team already
-  operates, and the licence policy in `docs/decisions/0003`.
+  operates, and the license policy in `docs/decisions/0003`.
 - `docs/architecture.md` and `docs/decisions/`.
 
 ## Steps

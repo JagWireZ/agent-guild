@@ -10,7 +10,7 @@ Index:
 | ---- | -------------------------------------- | -------- |
 | 0001 | Record architecture decisions           | accepted |
 | 0002 | Secret scanning with gitleaks           | accepted |
-| 0003 | Dependency and licence policy           | accepted |
+| 0003 | Dependency and license policy           | accepted |
 | 0004 | Hosting and default branch              | accepted |
 | 0005 | First project stack                     | accepted |
 | 0006 | Distribution and versioning             | accepted |

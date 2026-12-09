@@ -13,7 +13,7 @@ document is the registry: every rule, its level, and its owner.
 | **Advisory** | Guidance and taste; not mechanically checked | Discussed in review, not a failure |
 
 Never upgrade a rule to "enforced" without a command that proves it, and never
-leave a rule labelled "enforced" after its check is removed.
+leave a rule labeled "enforced" after its check is removed.
 
 ## Registry
 
@@ -23,8 +23,8 @@ leave a rule labelled "enforced" after its check is removed.
   request. — *Documented*
 - **No unrequested dependencies, services, or infrastructure.** Adding a
   third-party service requires the human to approve it, including cost. — *Documented*
-- **Dependency licences stay inside the allow-list** in `decisions/0003`
-  (permissive, plus three data licences the approved tooling itself needs).
+- **Dependency licenses stay inside the allow-list** in `decisions/0003`
+  (permissive, plus three data licenses the approved tooling itself needs).
   Anything else needs the owner's recorded exception. — *Enforced over installed
   dependencies by `scripts/check-licenses.sh`: Node is scanned natively, Go and
   Python via `go-licenses` and `pip-licenses`, Rust via `cargo-deny`; an
@@ -34,7 +34,7 @@ leave a rule labelled "enforced" after its check is removed.
   set, the human approves it, and a file outside it is scope creep even when the
   change is an improvement. — *Opt-in enforced (H5): `SCOPE_PATHS="src/ tests/"
   ./scripts/verify.sh` fails and names every changed file outside the list. Not
-  labelled Enforced, because leaving the variable unset disables the check.*
+  labeled Enforced, because leaving the variable unset disables the check.*
 
 ### 2. Blast radius
 
@@ -145,7 +145,7 @@ The following are accepted gaps in the baseline. Each is tracked in
   Adapters belong to instantiated projects, and there are two hosts to
   configure, not one (`docs/ci-contract.md`, `decisions/0004`). Strict mode
   (`REQUIRE_TOOLING=1`) is available for the pipeline to set.
-- Licence checking covers Node out of the box; Go, Python and Rust depend on
+- License checking covers Node out of the box; Go, Python and Rust depend on
   `go-licenses`, `pip-licenses` and `cargo-deny` being installed, and report
   `skipped` otherwise. A polyglot project needs every checker present.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend

@@ -15,13 +15,13 @@ record; the choice itself lives in the file named beside it — a decision recor
 where reversal is expensive, `docs/guardrails.md` where it is policy or limits.
 
 A ticked box still means *implemented*, not *decided*: a decision with no check
-behind it leaves its box unticked, and no guardrail is labelled stronger than its
+behind it leaves its box unticked, and no guardrail is labeled stronger than its
 enforcement.
 
 | # | Phase | Decision | Answer | Recorded in |
 | --- | --- | --- | --- | --- |
 | H1 | P1 | Secret scanner | gitleaks, preinstalled only, `skipped` when absent, no build-time fetch | `decisions/0002` |
-| H2 | P1 | Dependency and licence policy | Permissive allow-list, copyleft by owner exception, owner approves every new dependency | `decisions/0003` |
+| H2 | P1 | Dependency and license policy | Permissive allow-list, copyleft by owner exception, owner approves every new dependency | `decisions/0003` |
 | H3 | P1 | Pre-approved commands | Local installs, checks and commits free; network, push, deploy, destructives, migrations, spend ask first | `guardrails.md` §8 |
 | H4 | P1 | Cost and rate limits | 3 attempts per check, 40 turns per task, daily spend cap you set before the run | `guardrails.md` §8 |
 | H5 | P1 | Diff-scope posture | Opt-in blocking: agent proposes paths, you approve, check blocks when `SCOPE_PATHS` is set | `guardrails.md` §1 |
@@ -70,7 +70,7 @@ Every check that can exist in this repository is implemented and was re-run on
 the committed tree (`36a95a5`) on 2026-12-09: strict mode (`0` default, `1` with
 no tooling and `REQUIRE_TOOLING=1`, `0` once a project script exists), the
 pre-commit hook (blocks a failing commit, allows a passing one), gitleaks
-(`skipped` when absent, `1` on a finding, `0` clean), the licence allow-list
+(`skipped` when absent, `1` on a finding, `0` clean), the license allow-list
 (`3` = skipped with no dependency tree), and the opt-in diff scope (`0` inside,
 `1` naming the offending file). The two adopter actions stay unticked: a
 pipeline adapter and branch protection cannot exist in this repository, so they
@@ -83,7 +83,7 @@ are handed to the adopter, not deferred work here.
 - [x] Pre-commit hook calling `scripts/verify.sh` (opt-in install script)
 - [x] Secret scanning (gitleaks) wired into verify + CI — *`decisions/0002`; preinstalled only, `skipped` when absent*
 - [x] Diff-scope check: fail when files outside the task's declared paths change — *opt-in via `SCOPE_PATHS` per H5*
-- [x] Dependency policy: allow-list, licence check, "no new deps without approval" check — *`decisions/0003`; allow-list enforced over installed deps, approval stays a human gate*
+- [x] Dependency policy: allow-list, license check, "no new deps without approval" check — *`decisions/0003`; allow-list enforced over installed deps, approval stays a human gate*
 - [x] Document the permission model for agent tool use (which commands are pre-approved)
 - [x] Cost / rate limits for agent runs, recorded in `docs/guardrails.md`
 
@@ -105,7 +105,7 @@ are handed to the adopter, not deferred work here.
 - [x] `fix-bug` — reproduce → fix → regression test
 - [x] `add-test` — cover existing behavior
 - [x] `review-diff` — cold read checklist
-- [ ] `audit-dependencies` — need, maintenance, licence, risk
+- [ ] `audit-dependencies` — need, maintenance, license, risk
 - [ ] `record-decision` — ADR in five minutes
 - [ ] `prepare-release` — notes, rollback, approval log
 - [ ] `handoff` — context-preserving transfer between roles

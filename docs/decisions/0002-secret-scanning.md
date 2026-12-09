@@ -11,7 +11,7 @@ scanner that runs nowhere prevents nothing, so the choice had to be one an
 adopter can actually execute.
 
 The two obvious options differ in ways that matter for a template handed to
-strangers: licence, network behavior, and maintenance status.
+strangers: license, network behavior, and maintenance status.
 
 ## Decision
 
@@ -22,7 +22,7 @@ fetches a third-party binary. When the binary is absent the check reports
 Two alternatives were rejected:
 
 - **TruffleHog** is AGPL-3.0, which turns a scanner choice into a licensing
-  question ([0003](./0003-dependency-and-licence-policy.md)), and it verifies
+  question ([0003](./0003-dependency-and-license-policy.md)), and it verifies
   findings by calling provider APIs by default. That sends candidate credentials
   off the machine and makes the check depend on someone else's uptime.
 - **Betterleaks** (MIT, by the gitleaks authors) is the more actively developed
@@ -35,7 +35,7 @@ settles.
 
 ## Consequences
 
-- Checks stay offline, deterministic, and free of licence questions.
+- Checks stay offline, deterministic, and free of license questions.
 - False positives are triaged by a human, because nothing verifies whether a
   match is live. Expect allowlist entries in a `.gitleaks.toml` for fixtures.
 - The `skipped` path is load-bearing: a log that says `skipped` is not a clean

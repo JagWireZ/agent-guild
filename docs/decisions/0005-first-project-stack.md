@@ -13,7 +13,7 @@ and every Phase 4 dry run stay blocked.
 ## Decision
 
 The first project instantiates on **TypeScript on Node with Vitest**, uses
-**`license-checker`** to enforce [0003](./0003-dependency-and-licence-policy.md),
+**`license-checker`** to enforce [0003](./0003-dependency-and-license-policy.md),
 and routes lint, typecheck and test through `scripts/verify.sh`'s existing
 `package.json` discovery.
 
@@ -24,7 +24,7 @@ This is a decision for the *project instance*, not a stack for the template. No
 
 - `verify.sh` needs no new discovery logic, so `wire-verify` proves the existing
   contract rather than extending it.
-- The licence check is JavaScript-only. A polyglot project needs a second
+- The license check is JavaScript-only. A polyglot project needs a second
   checker, and a non-Node project needs a different one entirely.
 - Skills proven under this stack are proven *for this stack*. Claiming they are
   stack-independent would need a second run, which nothing here has done.

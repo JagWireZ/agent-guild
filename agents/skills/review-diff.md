@@ -51,7 +51,7 @@ Owner role: Reviewer.
 
 ## Done when
 
-- Every finding is labelled `blocking:` or `non-blocking:` and names `file:line`.
+- Every finding is labeled `blocking:` or `non-blocking:` and names `file:line`.
 - A diff with a planted defect draws a `blocking:` finding naming that file and
   line, and is not approved.
 - The same diff with the defect removed draws no blocking findings.

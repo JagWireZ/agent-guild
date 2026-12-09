@@ -1,4 +1,4 @@
-# 0003. Dependency and licence policy
+# 0003. Dependency and license policy
 
 - Status: accepted
 - Date: 2026-12-09
@@ -6,7 +6,7 @@
 ## Context
 
 Every dependency is code we ship and cannot review fully, and an agent adds one
-freely unless something stops it. Licence terms are a business decision rather
+freely unless something stops it. License terms are a business decision rather
 than a matter of taste: `0002` shows how easily a copyleft obligation enters
 through a tool nobody thought of as a dependency.
 
@@ -20,10 +20,10 @@ The last three are on the list because the approved tooling needs them, not
 because a project chose them: `license-checker` reaches **BlueOak-1.0.0** through
 `readdir-scoped-modules` -> `graceful-fs`, **CC0-1.0** through `spdx-correct` ->
 `spdx-license-ids`, and **CC-BY-3.0** through `spdx-expression-parse` ->
-`spdx-exceptions`. All three are permissive or public-domain data licences, none
+`spdx-exceptions`. All three are permissive or public-domain data licenses, none
 is copyleft.
 
-- Copyleft licences (GPL, LGPL, AGPL) and anything unlisted require the owner's
+- Copyleft licenses (GPL, LGPL, AGPL) and anything unlisted require the owner's
   explicit approval, recorded in the PR or task text with the reason.
 - The **owner approves every new dependency.** An agent may propose one; it may
   not adopt one.
@@ -32,7 +32,7 @@ is copyleft.
 
 ## Consequences
 
-- The enforcement is a licence checker over the dependency tree, per ecosystem:
+- The enforcement is a license checker over the dependency tree, per ecosystem:
   `license-checker` for Node, `pip-licenses` for Python, `go-licenses` for Go,
   `cargo-deny` for Rust. `scripts/check-licenses.sh` implements it and
   `scripts/verify.sh` runs it; an ecosystem whose checker is absent reports
@@ -41,6 +41,6 @@ is copyleft.
 - MPL-2.0 is allowed because its copyleft is file-level and does not reach our
   code; LGPL is not, because linking rules are not worth adjudicating per project.
 - A polyglot project needs more than one checker. Assuming one is a silent gap.
-- The allow-list had to grow to cover the checker's own dependency tree. A licence
+- The allow-list had to grow to cover the checker's own dependency tree. A license
   gate that fails on the tool enforcing it is a gate every adopter switches off in
   their first hour. Found by the Phase 3 dry run, not by review.

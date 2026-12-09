@@ -82,13 +82,13 @@ re-ask.
 - **Secret scanning** (`docs/decisions/0002`): gitleaks, **preinstalled only** —
   a build never fetches a third-party binary. When the binary is absent, report
   `skipped` explicitly per `docs/ci-contract.md` rule 5, never `pass`.
-- **Dependency allow-list and licence check** (`docs/decisions/0003`): permissive
+- **Dependency allow-list and license check** (`docs/decisions/0003`): permissive
   allow-list (MIT, Apache-2.0, BSD-2, BSD-3, ISC, 0BSD, MPL-2.0); copyleft only by
   the owner's recorded exception. Implement the check over installed dependencies.
 - **Permission model** and **cost / rate limits** (`docs/guardrails.md` §8): the
   command list, the 3-attempt and 40-turn caps, and the per-run spend cap are
   recorded policy. Cite them; do not invent different numbers.
-- **Diff scope** (H5): opt-in blocking via `SCOPE_PATHS`, never labelled
+- **Diff scope** (H5): opt-in blocking via `SCOPE_PATHS`, never labeled
   `Enforced` while unsetting a variable disables it.
 
 ## Not actionable in this repository
@@ -109,7 +109,7 @@ CI already runs the script.
 
 - Every slice's acceptance command was run on the **final** state, and the
   handoff quotes the command and its exit status — including the failure path.
-- `docs/guardrails.md` levels match reality: nothing labelled `Enforced` without
+- `docs/guardrails.md` levels match reality: nothing labeled `Enforced` without
   a command that fails when broken.
 - `./scripts/verify.sh` exits `0` on a fresh clone with no setup.
 - `conventions.md` commit rules followed: one line, no attribution.

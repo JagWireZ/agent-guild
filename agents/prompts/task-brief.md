@@ -76,7 +76,7 @@ owner's approval first>.
 
 - Every slice's acceptance command was run on the final state, and the handoff
   quotes the command and its exit status — including the failure path.
-- Guardrail levels in `docs/guardrails.md` match reality: nothing labelled
+- Guardrail levels in `docs/guardrails.md` match reality: nothing labeled
   `Enforced` without a command that fails when it breaks.
 - `./scripts/verify.sh` exits 0, or its failure is reported as a failure.
 - The final message states what was checked, what was not, and every assumption.

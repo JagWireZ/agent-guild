@@ -64,5 +64,5 @@ docs: record the decision to use SQLite
 
 - Read the diff without the description first; if the description is needed to
   understand it, the diff is wrong.
-- Blocking vs. non-blocking comments are labelled.
+- Blocking vs. non-blocking comments are labeled.
 - Unrelated cleanup is a separate change.

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Dependency licence check: every installed dependency must be inside the
+# Dependency license check: every installed dependency must be inside the
 # allow-list approved in docs/decisions/0003.
 #
 # Exit codes: 0 = all inspected dependencies allowed; 1 = at least one is not
-# allowed or has an unknown licence; 3 = skipped, nothing could be inspected.
+# allowed or has an unknown license; 3 = skipped, nothing could be inspected.
 # A skip is not a pass, and verify.sh reports it as "skipped".
 #
 # Coverage: Node is scanned natively (no tool to install, transitive resolves
@@ -13,13 +13,13 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
-# Permissive allow-list, docs/decisions/0003. Copyleft or unlisted licences
+# Permissive allow-list, docs/decisions/0003. Copyleft or unlisted licenses
 # need the owner's recorded exception. blueoak-1.0.0, cc0-1.0 and cc-by-3.0 are
 # here because license-checker's own tree carries them, not because a project
-# chose them; all three are permissive or public-domain data licences.
+# chose them; all three are permissive or public-domain data licenses.
 allow_list="mit apache-2.0 bsd-2-clause bsd-3-clause isc 0bsd mpl-2.0 blueoak-1.0.0 cc0-1.0 cc-by-3.0"
 
-normalise() {
+normalize() {
   printf '%s' "$1" |
     tr '[:upper:]' '[:lower:]' |
     sed -e 's/[*()]//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
@@ -28,22 +28,22 @@ normalise() {
 
 # pip-licenses reports human names rather than SPDX identifiers.
 canonical_name() {
-  case "$(normalise "$1")" in
+  case "$(normalize "$1")" in
     "mit license") printf 'mit' ;;
     "apache software license") printf 'apache-2.0' ;;
     "isc license iscl") printf 'isc' ;;
     "mozilla public license 2.0 mpl 2.0") printf 'mpl-2.0' ;;
-    *) normalise "$1" ;;
+    *) normalize "$1" ;;
   esac
 }
 
 # Parentheses are dropped before evaluation, so a mixed expression such as
 # "(MIT OR GPL-3.0) AND BSD-3-Clause" is judged as a flat OR/AND. That is
-# deliberately conservative for the allow-list: an ambiguous licence is a
+# deliberately conservative for the allow-list: an ambiguous license is a
 # violation a human approves, never a silent pass.
 allowed() {
   local expr part item
-  expr="$(normalise "$1")"
+  expr="$(normalize "$1")"
   [ -n "$expr" ] || return 1
 
   if printf '%s' "$expr" | grep -qiE ' or '; then
@@ -191,7 +191,7 @@ if [ -f Cargo.toml ]; then
     printf 'rust:\n'
     if ! cargo deny check licenses; then
       violations=$((violations + 1))
-      printf '  cargo-deny reported licence problems\n'
+      printf '  cargo-deny reported license problems\n'
     fi
   else
     printf 'rust: skipped (needs cargo-deny and a deny.toml)\n'
@@ -199,15 +199,15 @@ if [ -f Cargo.toml ]; then
 fi
 
 if [ "$sources" -eq 0 ]; then
-  printf 'licences: skipped (no installed dependency tree or checker found)\n'
+  printf 'licenses: skipped (no installed dependency tree or checker found)\n'
   exit 3
 fi
 
 if [ "$violations" -ne 0 ]; then
-  printf 'licences: %d violation(s) in %d checked dependenc(ies).\n' "$violations" "$checked"
-  printf 'Unlisted licences need the owner'"'"'s recorded approval (docs/decisions/0003).\n'
+  printf 'licenses: %d violation(s) in %d checked dependenc(ies).\n' "$violations" "$checked"
+  printf 'Unlisted licenses need the owner'"'"'s recorded approval (docs/decisions/0003).\n'
   exit 1
 fi
 
-printf 'licences: %d dependenc(ies) checked, all inside the allow-list.\n' "$checked"
+printf 'licenses: %d dependenc(ies) checked, all inside the allow-list.\n' "$checked"
 exit 0

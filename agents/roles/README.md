@@ -93,7 +93,7 @@ approving "looks fine" without reading.
 **Mission.** Keep secrets, dependencies, and user data out of trouble.
 
 **Hiring bar.** Recognizes credential-shaped strings and unsafe logging; checks
-new dependencies for need, maintenance, and licence; flags data crossing a trust
+new dependencies for need, maintenance, and license; flags data crossing a trust
 boundary.
 
 **Artifact.** Risk list: item, severity, mitigation, blocker or not.

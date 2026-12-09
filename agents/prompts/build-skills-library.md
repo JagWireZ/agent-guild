@@ -19,7 +19,7 @@ Reviewer (never the author). Human gates are named below.
 - `agents/skills/` holds `README.md` and nothing else. All eleven catalog rows
   say `Planned`; the twelve boxes in `TEMP-CHECKLIST.md` Phase 3 are unticked.
 - Node v22 is installed here; `gitleaks` is **not**, so a scan in this repository
-  reports `skipped`. The licence check exits `3` (skipped) with no dependency
+  reports `skipped`. The license check exits `3` (skipped) with no dependency
   tree.
 - Relevant open decisions: none — H11 (TypeScript/Node + Vitest,
   `license-checker`), H12 (all eleven, thin five as the first-project order),
@@ -137,7 +137,7 @@ implements it — never before.
   `TEMP-CHECKLIST.md`.
 - Acceptance: in `$SCRATCH/proj`, review a diff into which a deliberate defect was
   planted (a swallowed error, or a behavior change with no test): the notes
-  contain a labelled `blocking:` comment naming file and line, and the diff is not
+  contain a labeled `blocking:` comment naming file and line, and the diff is not
   approved. Review the defect-free diff of the same branch: no blocking comments.
   Quote both note sets.
 
@@ -162,13 +162,13 @@ implements it — never before.
 
 ### Slice 8 — `audit-dependencies`
 
-- Do: write `agents/skills/audit-dependencies.md`: need, maintenance, licence,
+- Do: write `agents/skills/audit-dependencies.md`: need, maintenance, license,
   risk per dependency, checked against the allow-list in `decisions/0003`.
 - Files: `agents/skills/audit-dependencies.md`, `agents/skills/README.md`,
   `TEMP-CHECKLIST.md`.
 - Acceptance: in `$SCRATCH/proj`, a verdict per installed dependency, and a
-  dependency whose licence is outside the allow-list flagged **by name** (plant
-  one with a hand-written licence field if the real tree has none). Quote the
+  dependency whose license is outside the allow-list flagged **by name** (plant
+  one with a hand-written license field if the real tree has none). Quote the
   audit and the flagged name.
 
 ### Slice 9 — `record-decision`

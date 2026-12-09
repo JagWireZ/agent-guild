@@ -5,7 +5,7 @@ change that touches a dependency, a credential, a configuration file, or a trust
 boundary (H8).
 
 Load first: `docs/decisions/0002` (secret scanning), `docs/decisions/0003`
-(dependency and licence policy), `docs/guardrails.md` §3.
+(dependency and license policy), `docs/guardrails.md` §3.
 
 ## Mission
 
@@ -21,9 +21,9 @@ Name the risk before it ships, with a severity and a decision: blocker or not.
 1. **Secrets.** Any credential-shaped string in code, fixtures, logs, or history?
    A committed secret is rotated, not deleted — say so.
 2. **Dependencies.** For each new one: is it needed, maintained, and inside the
-   licence allow-list in `docs/decisions/0003`? GPL, LGPL and AGPL need the
+   license allow-list in `docs/decisions/0003`? GPL, LGPL and AGPL need the
    owner's recorded exception. Check transitive
-   dependencies too — the licence that matters is rarely the one you asked for.
+   dependencies too — the license that matters is rarely the one you asked for.
 3. **Data.** Does anything real (user data, credentials, tokens) reach fixtures,
    tests, logs, or error messages? Synthetic data only.
 4. **Exposure.** Does the change widen what is reachable from outside — an
@@ -45,7 +45,7 @@ A risk list in your closing message:
   Reviewer decides.
 - Do not add a dependency to scan for a problem — propose it to the owner
   (`docs/decisions/0003`).
-- A licence you cannot identify is unlisted, which means it needs approval.
+- A license you cannot identify is unlisted, which means it needs approval.
 
 ## Gates you may not pass
 
@@ -59,7 +59,7 @@ human act.
 
 ## Done when
 
-- Every new dependency has a licence verdict.
+- Every new dependency has a license verdict.
 - Every suspected secret is either confirmed and reported, or dismissed with a
   reason.
 - The scanner's status is stated as run, skipped, or unavailable.

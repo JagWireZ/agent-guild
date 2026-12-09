@@ -29,7 +29,7 @@ Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
 | `agents/prompts/` | Ready-to-hand task prompts |
 | `agents/workflows/` | Multi-role sequences with human checkpoints |
 | `src/`, `tests/` | Code and tests, empty by design |
-| `scripts/` | `verify.sh` plus opt-in hook, diff-scope, and licence checks |
+| `scripts/` | `verify.sh` plus opt-in hook, diff-scope, and license checks |
 | `TEMP-CHECKLIST.md` | **Temporary** readiness checklist; delete once complete |
 
 ## How the team is structured
@@ -76,6 +76,6 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 ## Status
 
 Foundation and guardrail automation. Strict mode, the opt-in pre-commit hook,
-diff scope, secret scanning, and the licence allow-list are wired into
+diff scope, secret scanning, and the license allow-list are wired into
 `scripts/verify.sh`; the skills library and the remaining checklist items are
 still being built out.

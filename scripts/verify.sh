@@ -79,12 +79,12 @@ else
   printf '    skipped (gitleaks not installed; install it locally to enable)\n'
 fi
 
-# Dependency licences (docs/decisions/0003): allow-list over installed
+# Dependency licenses (docs/decisions/0003): allow-list over installed
 # dependencies. Exit 3 means nothing could be inspected, which is a skip.
-printf '\n==> licences\n'
+printf '\n==> licenses\n'
 scripts/check-licenses.sh
-licences=$?
-case "$licences" in
+licenses=$?
+case "$licenses" in
   0)
     ran=$((ran + 1))
     printf '    ok\n'
