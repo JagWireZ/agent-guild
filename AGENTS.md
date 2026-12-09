@@ -49,7 +49,10 @@ introduces it.
 ├── src/                   # production code (split by module as it grows)
 ├── tests/                 # tests mirroring src/
 └── scripts/               # repository automation
-    └── verify.sh          # the one command that must pass before "done"
+    ├── verify.sh          # the one command that must pass before "done"
+    ├── install-hooks.sh   # opt-in pre-commit hook -> verify.sh
+    ├── check-scope.sh     # opt-in diff-scope check (SCOPE_PATHS)
+    └── check-licenses.sh  # dependency licence allow-list
 ```
 
 Placement rules:
@@ -84,6 +87,8 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | ----------- | ------- |
 | Verify      | `./scripts/verify.sh` |
 | Verify (strict) | `REQUIRE_TOOLING=1 ./scripts/verify.sh` |
+| Check scope     | `SCOPE_PATHS="src/ tests/" ./scripts/verify.sh` |
+| Check licences  | `./scripts/check-licenses.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
 | Format      | _not configured yet_ |
 | Lint        | _not configured yet_ |

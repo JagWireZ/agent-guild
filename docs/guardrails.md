@@ -23,6 +23,13 @@ leave a rule labelled "enforced" after its check is removed.
   request. — *Documented*
 - **No unrequested dependencies, services, or infrastructure.** Adding a
   third-party service requires the human to approve it, including cost. — *Documented*
+- **Dependency licences stay inside the allow-list** (MIT, Apache-2.0,
+  BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0; `decisions/0003`). Anything
+  else needs the owner's recorded exception. — *Enforced over installed
+  dependencies by `scripts/check-licenses.sh`: Node is scanned natively, Go and
+  Python via `go-licenses` and `pip-licenses`, Rust via `cargo-deny`; an
+  ecosystem whose checker is absent is reported `skipped`, not `pass`. The
+  approval itself remains a human gate: Documented.*
 - **Changes stay inside the task's declared paths.** The agent proposes the path
   set, the human approves it, and a file outside it is scope creep even when the
   change is an improvement. — *Opt-in enforced (H5): `SCOPE_PATHS="src/ tests/"
@@ -50,12 +57,13 @@ leave a rule labelled "enforced" after its check is removed.
 ### 3. Secrets and data
 
 - **No secrets in the repo.** `.env` is git-ignored; required keys are documented
-  by name in `.env.example`. — *Enforced by `.gitignore`; patterns only, not a
-  scanner*
+  by name in `.env.example`. — *Enforced by `.gitignore` for env files, and by
+  the scanner below for everything else*
 - **No real user data in fixtures, tests, or logs.** — *Documented*
 - **Secret scanning in CI.** gitleaks, preinstalled only; `skipped` when the
-  binary is absent, never `pass` (`decisions/0002`). — *Planned: tool chosen, not
-  wired*
+  binary is absent, never `pass` (`decisions/0002`). — *Enforced when gitleaks
+  is installed: `verify.sh` scans the tree and fails on a finding. Reports
+  `skipped` when the binary is absent. CI inherits it by running the same script.*
 
 ### 4. Truthfulness
 
@@ -76,7 +84,9 @@ leave a rule labelled "enforced" after its check is removed.
 - **Checks run on the final state**, after the last edit. — *Documented*
 - **Verification stays proportional** to the change; no broad suites for a typo.
   — *Advisory*
-- **Pre-commit hook running `verify.sh`.** — *Planned, not enforced*
+- **Pre-commit hook running `verify.sh`.** — *Enforced once installed (opt-in):
+  `./scripts/install-hooks.sh`. Bypassable with `git commit --no-verify`, and
+  nothing installs it automatically.*
 
 ### 6. Knowledge
 
@@ -130,13 +140,14 @@ command in this repository proves them, so they stay `Documented`.*
 The following are accepted gaps in the baseline. Each is tracked in
 `TEMP-CHECKLIST.md`; promote them here as their enforcement lands:
 
-- No secret scanner: the tool is chosen (`decisions/0002`) but nothing runs it,
-  and no pre-commit hook exists yet.
 - No pipeline executes `verify.sh` automatically: "enforced" currently means
-  "enforced when run". Adapters belong to instantiated projects, and there are
-  two hosts to configure, not one (`docs/ci-contract.md`, `decisions/0004`).
-- No dependency allow-list or licence check: the policy is approved
-  (`decisions/0003`) but nothing enforces it.
+  "enforced when run", or when the opt-in pre-commit hook is installed.
+  Adapters belong to instantiated projects, and there are two hosts to
+  configure, not one (`docs/ci-contract.md`, `decisions/0004`). Strict mode
+  (`REQUIRE_TOOLING=1`) is available for the pipeline to set.
+- Licence checking covers Node out of the box; Go, Python and Rust depend on
+  `go-licenses`, `pip-licenses` and `cargo-deny` being installed, and report
+  `skipped` otherwise. A polyglot project needs every checker present.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend
   ceiling is enforced here, and no command can verify one.
 - Diff scope is opt-in by design (H5): with `SCOPE_PATHS` unset, `verify.sh`

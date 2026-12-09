@@ -63,6 +63,40 @@ if [ -f Makefile ] && grep -qE '^check:' Makefile; then
   run_project "make check" make check
 fi
 
+# Secret scanning (docs/decisions/0002): preinstalled gitleaks only. A build
+# never fetches a third-party binary, and an absent binary is "skipped",
+# never "pass". A skip is not a clean result.
+printf '\n==> secrets (gitleaks)\n'
+if command -v gitleaks >/dev/null 2>&1; then
+  ran=$((ran + 1))
+  if gitleaks detect --no-git --source . --redact; then
+    printf '    ok\n'
+  else
+    printf '    FAILED\n'
+    failed=1
+  fi
+else
+  printf '    skipped (gitleaks not installed; install it locally to enable)\n'
+fi
+
+# Dependency licences (docs/decisions/0003): allow-list over installed
+# dependencies. Exit 3 means nothing could be inspected, which is a skip.
+printf '\n==> licences\n'
+scripts/check-licenses.sh
+licences=$?
+case "$licences" in
+  0)
+    ran=$((ran + 1))
+    printf '    ok\n'
+    ;;
+  3) printf '    skipped\n' ;;
+  *)
+    ran=$((ran + 1))
+    printf '    FAILED\n'
+    failed=1
+    ;;
+esac
+
 # Diff scope (opt-in, H5): SCOPE_PATHS is a space-separated list of allowed
 # paths or globs. Unset means nothing is checked; it is never called Enforced.
 if [ -n "${SCOPE_PATHS:-}" ]; then
