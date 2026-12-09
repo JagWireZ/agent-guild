@@ -24,7 +24,7 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `choose-stack` | Orchestrator + Docs keeper | Before the first line of code | Active |
 | `wire-verify` | Implementer | New tooling added; `verify.sh` must learn it | Active |
 | `add-feature` | Implementer | Scoped feature request | Active |
-| `fix-bug` | Implementer + Tester | Reproducible defect | Planned |
+| `fix-bug` | Implementer + Tester | Reproducible defect | Active |
 | `add-test` | Tester | Behavior exists without coverage | Active |
 | `review-diff` | Reviewer | Before any merge | Planned |
 | `audit-dependencies` | Security | New dependency proposed | Planned |
