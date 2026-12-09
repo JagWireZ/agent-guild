@@ -31,7 +31,7 @@ enforcement.
 | H9 | P2 | Handoff and escalation | Plan is the brief, evidence is the closing message; blocked = stop, report, two options, wait | `guardrails.md` §6, `agents/workflows/` |
 | H10 | P2 | Approval gates | All five stay with you: deploy, push, publish, spend, real-data migration | `guardrails.md` §2 |
 | H11 | P3 | First-project stack | TypeScript/Node + Vitest, `license-checker`; the template itself stays neutral | `decisions/0005` |
-| H12 | P3 | Skills first | Thin five: `bootstrap-project`, `choose-stack`, `wire-verify`, `add-feature`, `review-diff` | `agents/skills/README.md` |
+| H12 | P3 | Skills first | All eleven authored in one pass and each run once before `Active` — an untested skill is an assertion; the thin five (`bootstrap-project`, `choose-stack`, `wire-verify`, `add-feature`, `review-diff`) stay the first-project sequence, and adopters opt out by deleting a file | `agents/skills/README.md` |
 | H13 | P4 | Dry-run target | Local scratch directory, synthetic data only | this file |
 | H14 | P4 | Success bar | Measure once, then set targets; provisional: ≤30 min to first commit, ≤15 turns per task | this file |
 | H15 | P5 | Distribution | Git template repo, SemVer, adopter-facing changelog, tag `v0.1.0` at sign-off | `decisions/0006` |
@@ -42,8 +42,9 @@ enforcement.
 Agent-executable, though several are gated on a check being written first — the
 gate is named where it applies:
 
-- **P3** — the thin five skills; the other six follow demand. `Active` needs a
-  real end-to-end run, so it also waits on H13.
+- **P3** — all eleven skills, in the order given by
+  `agents/prompts/build-skills-library.md`. `Active` needs a real end-to-end run,
+  so the phase also waits on the scratch directory H13 permits.
 - **P4** — the dry runs and measurements, in a scratch directory outside this
   repository as H13 permits, with synthetic data only.
 - **P5** — upgrade guide, automatic removal of template-only docs, the "what this

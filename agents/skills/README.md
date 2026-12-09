@@ -33,11 +33,11 @@ in `.agents/skills/`; pin them there rather than hand-editing.
 | `handoff` | Any | Task moves between roles | Planned |
 
 Statuses: `Planned` → `Draft` → `Active`. Do not list a skill as `Active` until
-it has been run successfully at least once.
+it has been run successfully at least once (H12).
 
 ## Sequence for the first project
 
-Prove a thin loop before authoring the rest (H12):
+A first project walks the thin loop in this order (H12):
 
 1. `bootstrap-project`
 2. `choose-stack`
@@ -45,9 +45,13 @@ Prove a thin loop before authoring the rest (H12):
 4. `add-feature`
 5. `review-diff`
 
-The remaining six are written when a task calls for them. Five skills run end to
-end are worth more than eleven asserted ones, so every status stays `Planned`
-until its skill has actually been executed once.
+The other six are authored in the same pass and cover the rest of the loop;
+`agents/prompts/build-skills-library.md` is the work order. An adopter who does
+not want a skill deletes its file — nothing loads automatically.
+
+Every status stays `Planned` until its skill has been executed once. Eleven
+skills are written up front because an untested skill is an assertion, not a
+skill, and a library that has never run cannot be trusted to run.
 
 ## Template
 
