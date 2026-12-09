@@ -26,7 +26,9 @@ BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0.
 
 - The enforcement is a licence checker over the dependency tree, per ecosystem:
   `license-checker` for Node, `pip-licenses` for Python, `go-licenses` for Go,
-  `cargo-deny` for Rust. It is not written yet, so the registry keeps the gap.
+  `cargo-deny` for Rust. `scripts/check-licenses.sh` implements it and
+  `scripts/verify.sh` runs it; an ecosystem whose checker is absent reports
+  `skipped`, and the registry keeps that gap.
 - The exception path is a human note, not a mechanism: auditable, unenforced.
 - MPL-2.0 is allowed because its copyleft is file-level and does not reach our
   code; LGPL is not, because linking rules are not worth adjudicating per project.
