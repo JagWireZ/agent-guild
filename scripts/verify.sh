@@ -1,33 +1,114 @@
 #!/usr/bin/env bash
 # Single entry point for "is this repository healthy?".
-# Discovers configured tooling and runs what exists. Exits non-zero on failure.
+# Discovers configured tooling and runs what exists. Exit status is the gate.
+#
+# usage: scripts/verify.sh [--list] [--only <check>]
+#
+#   --list         print the checks this repository would run, then exit
+#   --only NAME    run one check by name (for skills; stack-specific commands
+#                  live in agents/skills/stacks/)
+#
+# Optional checks report exit 3 when they could not run; that is counted as
+# "skipped", never as a pass.
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
 
+only=""
+list=0
 ran=0
 failed=0
+skipped=0
 tooling=0
+tooling_tests=0
+is_project=0
 
-run() {
-  local label="$1"
-  shift
-  printf '\n==> %s\n' "$label"
-  if "$@"; then
-    printf '    ok\n'
-  else
-    printf '    FAILED\n'
-    failed=1
-  fi
-  ran=$((ran + 1))
+usage() {
+  printf 'usage: %s [--list] [--only <check>]\n\n' "$0"
+  printf 'Runs the checks this repository has, and treats a skip as a skip.\n'
 }
 
-# Project tooling checks (lint/typecheck/test). Only these satisfy
-# REQUIRE_TOOLING=1: an opt-in check the task chose, or a scanner that was
-# skipped, does not prove the project was verified.
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --only)
+      [ "$#" -ge 2 ] || { printf 'error: --only needs a check name\n' >&2; exit 2; }
+      only="$2"
+      shift 2
+      ;;
+    --only=*)
+      only="${1#--only=}"
+      shift
+      ;;
+    --list)
+      list=1
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      printf 'error: unknown argument: %s\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
+
+matches_only() {
+  local label="$1"
+  [ -z "$only" ] && return 0
+  [ "$label" = "$only" ] && return 0
+  # `test` is the portable alias for whichever test runner the stack uses.
+  if [ "$only" = "test" ]; then
+    case "$label" in
+      test | pytest | "go test" | "cargo test" | "make check") return 0 ;;
+    esac
+  fi
+  return 1
+}
+
+run_check() {
+  local label="$1" rc
+  shift
+
+  if ! matches_only "$label"; then return 0; fi
+  if [ "$list" -eq 1 ]; then printf '%s\n' "$label"; return 0; fi
+
+  printf '\n==> %s\n' "$label"
+  "$@"
+  rc=$?
+  case "$rc" in
+    0)
+      printf '    ok\n'
+      ran=$((ran + 1))
+      ;;
+    3)
+      printf '    skipped\n'
+      skipped=$((skipped + 1))
+      ;;
+    *)
+      printf '    FAILED\n'
+      ran=$((ran + 1))
+      failed=$((failed + 1))
+      ;;
+  esac
+
+  # Only an executed project check satisfies REQUIRE_TOOLING. An opt-in check,
+  # a scanner, or a skip does not prove the project itself was verified.
+  if [ "$is_project" -eq 1 ] && [ "$rc" -ne 3 ]; then
+    tooling=$((tooling + 1))
+    case "$label" in
+      test | pytest | "go test" | "cargo test" | "make check") tooling_tests=$((tooling_tests + 1)) ;;
+    esac
+  fi
+  return 0
+}
+
 run_project() {
-  tooling=$((tooling + 1))
-  run "$@"
+  is_project=1
+  run_check "$@"
+  is_project=0
 }
 
 has_npm_script() {
@@ -64,62 +145,88 @@ if [ -f Makefile ] && grep -qE '^check:' Makefile; then
 fi
 
 # Secret scanning (docs/decisions/0002): preinstalled gitleaks only. A build
-# never fetches a third-party binary, and an absent binary is "skipped",
-# never "pass". A skip is not a clean result.
-printf '\n==> secrets (gitleaks)\n'
-if command -v gitleaks >/dev/null 2>&1; then
-  ran=$((ran + 1))
-  if gitleaks detect --no-git --source . --redact; then
-    printf '    ok\n'
-  else
-    printf '    FAILED\n'
-    failed=1
+# never fetches a third-party binary, and an absent binary is "skipped", never
+# "pass". The scan covers the working tree; history scanning is a separate,
+# slower release/CI step recorded in the decision.
+check_secrets() {
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    printf 'gitleaks is not installed; install it locally to enable this scan.\n'
+    return 3
   fi
-else
-  printf '    skipped (gitleaks not installed; install it locally to enable)\n'
+  # v8.19+ deprecates `detect` in favor of `dir` / `git`. Prefer the current
+  # form, and fall back for older preinstalled binaries.
+  if gitleaks dir --help >/dev/null 2>&1; then
+    gitleaks dir --redact .
+  else
+    gitleaks detect --no-git --source . --redact
+  fi
+}
+run_check "secrets" check_secrets
+
+# Dependency licenses (docs/decisions/0003). Exit 3 from the checker means
+# nothing could be inspected, which is a skip.
+run_check "licenses" bash scripts/check-licenses.sh
+
+# Documentation invariants: links, ADR index, catalogs, layout, stale refs.
+if [ -f scripts/check-docs.sh ]; then
+  run_check "docs" bash scripts/check-docs.sh
 fi
 
-# Dependency licenses (docs/decisions/0003): allow-list over installed
-# dependencies. Exit 3 means nothing could be inspected, which is a skip.
-printf '\n==> licenses\n'
-scripts/check-licenses.sh
-licenses=$?
-case "$licenses" in
-  0)
-    ran=$((ran + 1))
-    printf '    ok\n'
-    ;;
-  3) printf '    skipped\n' ;;
-  *)
-    ran=$((ran + 1))
-    printf '    FAILED\n'
-    failed=1
-    ;;
-esac
+# Regression tests for the checks themselves. Not a project check: strict mode
+# must still mean "the adopter's stack was verified", not "the template's
+# scripts pass".
+if [ -f scripts/selftest.sh ]; then
+  run_check "selftest" bash scripts/selftest.sh
+fi
 
-# Diff scope (opt-in, H5): SCOPE_PATHS is a space-separated list of allowed
-# paths or globs. Unset means nothing is checked; it is never called Enforced.
+# Diff scope (opt-in): SCOPE_PATHS is a space-separated list of allowed paths
+# or globs. Unset means nothing is checked; it is never called Enforced.
 if [ -n "${SCOPE_PATHS:-}" ]; then
   read -r -a scope_paths <<<"$SCOPE_PATHS"
-  run "scope (SCOPE_PATHS)" scripts/check-scope.sh "${scope_paths[@]}"
+  run_check "scope" bash scripts/check-scope.sh "${scope_paths[@]}"
 fi
 
-if [ "$tooling" -eq 0 ] && [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
-  printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
-  printf 'Configure lint/typecheck/test and wire them into this script (see\n'
-  printf 'AGENTS.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
-  exit 1
+if [ "$list" -eq 1 ]; then
+  exit 0
 fi
 
-if [ "$ran" -eq 0 ]; then
-  printf '\nNo tooling configured yet. Add lint/typecheck/test commands and wire them\n'
+# Selecting a check that does not exist must not look like a pass.
+if [ -n "$only" ] && [ "$ran" -eq 0 ] && [ "$failed" -eq 0 ] && [ "$skipped" -eq 0 ]; then
+  printf '\nNo check matched --only %s. Run ./scripts/verify.sh --list.\n' "$only" >&2
+  exit 2
+fi
+
+if [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
+  if [ "$tooling" -eq 0 ]; then
+    printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
+    printf 'Configure lint/typecheck/test and wire them into this script (see\n'
+    printf 'AGENTS.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
+    exit 1
+  fi
+  if [ "$tooling_tests" -eq 0 ]; then
+    printf '\nREQUIRE_TOOLING=1 but no test check ran: lint and typecheck alone do not\n'
+    printf 'prove the project works. Add a test command that this script discovers.\n'
+    exit 1
+  fi
+fi
+
+if [ "$tooling" -eq 0 ] && [ "$ran" -eq 0 ]; then
+  printf '\nNo project check ran. Add lint/typecheck/test commands and wire them\n'
   printf 'into this script (see AGENTS.md). Treating as a pass for a fresh repo.\n'
+  if [ "$skipped" -ne 0 ]; then
+    printf 'skipped: %d (not a pass)\n' "$skipped"
+  fi
   exit 0
 fi
 
 if [ "$failed" -ne 0 ]; then
-  printf '\n%d of %d check(s) failed.\n' "$failed" "$ran"
+  printf '\npassed %d, skipped %d, failed %d.\n' "$((ran - failed))" "$skipped" "$failed"
   exit 1
+fi
+
+if [ "$skipped" -ne 0 ]; then
+  printf '\npassed %d, skipped %d, failed 0.\n' "$ran" "$skipped"
+  exit 0
 fi
 
 printf '\nAll %d check(s) passed.\n' "$ran"
