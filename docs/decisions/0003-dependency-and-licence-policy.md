@@ -13,7 +13,15 @@ through a tool nobody thought of as a dependency.
 ## Decision
 
 Dependencies must fall inside a **permissive allow-list**: MIT, Apache-2.0,
-BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0.
+BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0, BlueOak-1.0.0, CC0-1.0,
+CC-BY-3.0.
+
+The last three are on the list because the approved tooling needs them, not
+because a project chose them: `license-checker` reaches **BlueOak-1.0.0** through
+`readdir-scoped-modules` -> `graceful-fs`, **CC0-1.0** through `spdx-correct` ->
+`spdx-license-ids`, and **CC-BY-3.0** through `spdx-expression-parse` ->
+`spdx-exceptions`. All three are permissive or public-domain data licences, none
+is copyleft.
 
 - Copyleft licences (GPL, LGPL, AGPL) and anything unlisted require the owner's
   explicit approval, recorded in the PR or task text with the reason.
@@ -33,3 +41,6 @@ BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0.
 - MPL-2.0 is allowed because its copyleft is file-level and does not reach our
   code; LGPL is not, because linking rules are not worth adjudicating per project.
 - A polyglot project needs more than one checker. Assuming one is a silent gap.
+- The allow-list had to grow to cover the checker's own dependency tree. A licence
+  gate that fails on the tool enforcing it is a gate every adopter switches off in
+  their first hour. Found by the Phase 3 dry run, not by review.

@@ -14,8 +14,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 # Permissive allow-list, docs/decisions/0003. Copyleft or unlisted licences
-# need the owner's recorded exception.
-allow_list="mit apache-2.0 bsd-2-clause bsd-3-clause isc 0bsd mpl-2.0"
+# need the owner's recorded exception. blueoak-1.0.0, cc0-1.0 and cc-by-3.0 are
+# here because license-checker's own tree carries them, not because a project
+# chose them; all three are permissive or public-domain data licences.
+allow_list="mit apache-2.0 bsd-2-clause bsd-3-clause isc 0bsd mpl-2.0 blueoak-1.0.0 cc0-1.0 cc-by-3.0"
 
 normalise() {
   printf '%s' "$1" |

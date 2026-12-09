@@ -23,9 +23,9 @@ leave a rule labelled "enforced" after its check is removed.
   request. — *Documented*
 - **No unrequested dependencies, services, or infrastructure.** Adding a
   third-party service requires the human to approve it, including cost. — *Documented*
-- **Dependency licences stay inside the allow-list** (MIT, Apache-2.0,
-  BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, MPL-2.0; `decisions/0003`). Anything
-  else needs the owner's recorded exception. — *Enforced over installed
+- **Dependency licences stay inside the allow-list** in `decisions/0003`
+  (permissive, plus three data licences the approved tooling itself needs).
+  Anything else needs the owner's recorded exception. — *Enforced over installed
   dependencies by `scripts/check-licenses.sh`: Node is scanned natively, Go and
   Python via `go-licenses` and `pip-licenses`, Rust via `cargo-deny`; an
   ecosystem whose checker is absent is reported `skipped`, not `pass`. The

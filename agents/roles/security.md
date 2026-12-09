@@ -21,8 +21,8 @@ Name the risk before it ships, with a severity and a decision: blocker or not.
 1. **Secrets.** Any credential-shaped string in code, fixtures, logs, or history?
    A committed secret is rotated, not deleted — say so.
 2. **Dependencies.** For each new one: is it needed, maintained, and inside the
-   licence allow-list (MIT, Apache-2.0, BSD-2, BSD-3, ISC, 0BSD, MPL-2.0)? GPL,
-   LGPL and AGPL need the owner's recorded exception. Check transitive
+   licence allow-list in `docs/decisions/0003`? GPL, LGPL and AGPL need the
+   owner's recorded exception. Check transitive
    dependencies too — the licence that matters is rarely the one you asked for.
 3. **Data.** Does anything real (user data, credentials, tokens) reach fixtures,
    tests, logs, or error messages? Synthetic data only.
