@@ -61,10 +61,15 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 
 1. Copy the tree, keep `AGENTS.md` at the root.
 2. Pick a stack; update **Stack**, **Commands**, `docs/architecture.md`.
-3. Add format/lint/typecheck/test commands and wire them into `scripts/verify.sh`.
-4. Delete the template-only docs you do not need, and the placeholder `README`s
+3. Add format/lint/typecheck/test commands and wire them into `scripts/verify.sh`,
+   then set `REQUIRE_TOOLING=1` in the pipeline so a green build cannot mean
+   "nothing ran".
+4. Optionally install the pre-commit hook so `verify.sh` runs before every
+   commit: `./scripts/install-hooks.sh` (`--force` replaces an existing hook).
+   Nothing is installed automatically, and `git commit --no-verify` bypasses it.
+5. Delete the template-only docs you do not need, and the placeholder `README`s
    in `src/` and `tests/` once real code exists.
-5. Work through [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md), then delete it.
+6. Work through [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md), then delete it.
 
 ## Status
 

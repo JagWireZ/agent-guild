@@ -83,6 +83,8 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | Task        | Command |
 | ----------- | ------- |
 | Verify      | `./scripts/verify.sh` |
+| Verify (strict) | `REQUIRE_TOOLING=1 ./scripts/verify.sh` |
+| Install git hook | `./scripts/install-hooks.sh` |
 | Format      | _not configured yet_ |
 | Lint        | _not configured yet_ |
 | Typecheck   | _not configured yet_ |

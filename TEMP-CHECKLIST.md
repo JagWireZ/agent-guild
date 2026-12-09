@@ -74,7 +74,7 @@ Tooling and policy decisions are recorded; the checks they imply are not written
 - [x] Add `REQUIRE_TOOLING=1` strict mode to `verify.sh` so a pipeline cannot pass with zero checks
 - [ ] Add a provider adapter in an *instantiated project only* — never in this template — *adopter action; cannot be ticked here; H6 means GitHub Actions and GitLab CI, so two adapters*
 - [ ] Branch protection on the default branch: verify gate **required**, no direct pushes, review required (provider-specific name, same effect) — *adopter action; cannot be ticked here; must be set on each host*
-- [ ] Pre-commit hook calling `scripts/verify.sh` (opt-in install script)
+- [x] Pre-commit hook calling `scripts/verify.sh` (opt-in install script)
 - [ ] Secret scanning (gitleaks) wired into verify + CI — *tool decided in `decisions/0002`; preinstalled only, `skipped` when absent*
 - [ ] Diff-scope check: fail when files outside the task's declared paths change — *opt-in via `SCOPE_PATHS` per H5*
 - [ ] Dependency policy: allow-list, licence check, "no new deps without approval" check — *policy decided in `decisions/0003`; no check exists*
