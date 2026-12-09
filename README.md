@@ -1,4 +1,6 @@
-# Agentic Team Baseline
+# Agents on Deck
+
+*Your software crew, from build to launch.*
 
 A copy-me template for working with a team of AI coding agents. Not an
 application: it is the scaffolding that makes agents predictable — a written

@@ -1,7 +1,8 @@
 # AGENTS.md
 
 This is the contract for any AI agent working in this repository, and the root
-document of a **baseline template for hiring an agentic coding team**. Read this
+document of **Agents on Deck** — your software crew, from build to launch. It is
+a baseline template for hiring an agentic coding team. Read this
 first, then `README.md` and `docs/guardrails.md`. If a rule here conflicts with a
 more specific `AGENTS.md` deeper in the tree, the deeper file wins.
 

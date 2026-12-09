@@ -2,8 +2,8 @@
 
 Two things live under this name, kept separate on purpose:
 
-1. **The template** — this repository: a scaffolding kit for hiring an agentic
-   team. Stable, generic, no product code.
+1. **The template** — this repository, **Agents on Deck**: a scaffolding kit for
+   hiring an agentic team. Stable, generic, no product code.
 2. **The product** — whatever a project built from the template becomes. That
    section is blank until a stack is chosen.
 
