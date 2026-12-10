@@ -15,6 +15,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -
 root="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
 PROJECT_ROOT="${PROJECT_ROOT:-$root}"
 cd "$PROJECT_ROOT" || exit 1
+# Fixtures are self-contained: each one resolves its own root from its own
+# script location, so a host root inherited from the caller must not reach them.
+unset PROJECT_ROOT
 work="$(mktemp -d "${TMPDIR:-/tmp}/agents-on-deck-selftest.XXXXXX")" || {
   printf 'selftest: could not create a temporary directory\n' >&2
   exit 1
