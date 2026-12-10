@@ -10,9 +10,20 @@
 # Changed means: anything that differs from the base, plus untracked files, so
 # the check holds before a commit exists. Paths are read from git unquoted
 # (core.quotepath=false) so a non-ASCII filename is matched on its real name.
+#
+# Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
+# this script's folder) is the repository the check acts on. Every git call runs
+# as `git -C "$PROJECT_ROOT"`, so a crew that lives in a subfolder checks the
+# host repository rather than its own.
 set -uo pipefail
 
-cd "$(dirname "$0")/.." || exit 1
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
+requested_root="${PROJECT_ROOT:-$SCRIPT_DIR/..}"
+PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
+  printf 'error: PROJECT_ROOT is not a directory: %s\n' "$requested_root" >&2
+  exit 1
+}
+cd "$PROJECT_ROOT" || exit 1
 
 usage() {
   printf 'usage: %s [--base REF] PATH...\n\n' "$0"
@@ -56,7 +67,7 @@ if [ "${#allowed[@]}" -eq 0 ]; then
   exit 2
 fi
 
-if ! git rev-parse --git-dir >/dev/null 2>&1; then
+if ! git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
   printf 'error: not a git repository\n' >&2
   exit 1
 fi
@@ -65,18 +76,18 @@ fi
 # default. Falling back to plain master lets the check pass vacuously on the
 # default branch, which is the failure this resolution exists to prevent.
 if [ -z "$base" ]; then
-  if git rev-parse --verify --quiet origin/master >/dev/null 2>&1; then
-    base="$(git merge-base HEAD origin/master 2>/dev/null || printf 'origin/master')"
-  elif git rev-parse --verify --quiet master >/dev/null 2>&1; then
+  if git -C "$PROJECT_ROOT" rev-parse --verify --quiet origin/master >/dev/null 2>&1; then
+    base="$(git -C "$PROJECT_ROOT" merge-base HEAD origin/master 2>/dev/null || printf 'origin/master')"
+  elif git -C "$PROJECT_ROOT" rev-parse --verify --quiet master >/dev/null 2>&1; then
     base="master"
-  elif git rev-parse --verify --quiet origin/HEAD >/dev/null 2>&1; then
-    base="$(git rev-parse --abbrev-ref origin/HEAD)"
+  elif git -C "$PROJECT_ROOT" rev-parse --verify --quiet origin/HEAD >/dev/null 2>&1; then
+    base="$(git -C "$PROJECT_ROOT" rev-parse --abbrev-ref origin/HEAD)"
   else
     base="master"
   fi
 fi
 
-if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
+if ! git -C "$PROJECT_ROOT" rev-parse --verify --quiet "$base^{commit}" >/dev/null; then
   printf 'error: base ref "%s" does not exist; pass --base REF\n' "$base" >&2
   exit 1
 fi
@@ -113,15 +124,16 @@ while IFS= read -r -d '' file; do
   if [ "$already" -eq 0 ]; then changed+=("$file"); fi
 done < <(
   {
-    git -c core.quotepath=false diff --name-only -z "$base" --
-    git -c core.quotepath=false ls-files --others --exclude-standard -z
+    git -C "$PROJECT_ROOT" -c core.quotepath=false diff --name-only -z "$base" --
+    git -C "$PROJECT_ROOT" -c core.quotepath=false ls-files --others --exclude-standard -z
   }
 )
 
 if [ "${#changed[@]}" -eq 0 ]; then
-  head_sha="$(git rev-parse HEAD 2>/dev/null || true)"
-  base_sha="$(git rev-parse "$base^{commit}" 2>/dev/null || true)"
-  if [ -n "$head_sha" ] && [ "$head_sha" = "$base_sha" ] && [ -z "$(git status --porcelain)" ]; then
+  head_sha="$(git -C "$PROJECT_ROOT" rev-parse HEAD 2>/dev/null || true)"
+  base_sha="$(git -C "$PROJECT_ROOT" rev-parse "$base^{commit}" 2>/dev/null || true)"
+  if [ -n "$head_sha" ] && [ "$head_sha" = "$base_sha" ] &&
+    [ -z "$(git -C "$PROJECT_ROOT" status --porcelain)" ]; then
     printf 'error: scope check has nothing to compare: %s is HEAD and the tree is clean.\n' "$base" >&2
     printf 'Run the task on a branch, or pass --base <sha> from the task brief.\n' >&2
     printf 'A green scope check on the base branch proves nothing.\n' >&2

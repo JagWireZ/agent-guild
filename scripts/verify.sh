@@ -10,9 +10,20 @@
 #
 # Optional checks report exit 3 when they could not run; that is counted as
 # "skipped", never as a pass.
+#
+# Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
+# this script's folder) is the project the checks run against. Sibling checks
+# and shipped assets are found via SCRIPT_DIR, never via the current directory,
+# so a host wrapper can point this script at the host root.
 set -uo pipefail
 
-cd "$(dirname "$0")/.." || exit 1
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
+requested_root="${PROJECT_ROOT:-$SCRIPT_DIR/..}"
+PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
+  printf 'error: PROJECT_ROOT is not a directory: %s\n' "$requested_root" >&2
+  exit 1
+}
+cd "$PROJECT_ROOT" || exit 1
 
 only=""
 list=0
@@ -165,25 +176,25 @@ run_check "secrets" check_secrets
 
 # Dependency licenses (docs/decisions/0003). Exit 3 from the checker means
 # nothing could be inspected, which is a skip.
-run_check "licenses" bash scripts/check-licenses.sh
+run_check "licenses" bash "$SCRIPT_DIR/check-licenses.sh"
 
 # Documentation invariants: links, ADR index, catalogs, layout, stale refs.
-if [ -f scripts/check-docs.sh ]; then
-  run_check "docs" bash scripts/check-docs.sh
+if [ -f "$SCRIPT_DIR/check-docs.sh" ]; then
+  run_check "docs" bash "$SCRIPT_DIR/check-docs.sh"
 fi
 
 # Regression tests for the checks themselves. Not a project check: strict mode
 # must still mean "the adopter's stack was verified", not "the template's
 # scripts pass".
-if [ -f scripts/selftest.sh ]; then
-  run_check "selftest" bash scripts/selftest.sh
+if [ -f "$SCRIPT_DIR/selftest.sh" ]; then
+  run_check "selftest" bash "$SCRIPT_DIR/selftest.sh"
 fi
 
 # Diff scope (opt-in): SCOPE_PATHS is a space-separated list of allowed paths
 # or globs. Unset means nothing is checked; it is never called Enforced.
 if [ -n "${SCOPE_PATHS:-}" ]; then
   read -r -a scope_paths <<<"$SCOPE_PATHS"
-  run_check "scope" bash scripts/check-scope.sh "${scope_paths[@]}"
+  run_check "scope" bash "$SCRIPT_DIR/check-scope.sh" "${scope_paths[@]}"
 fi
 
 if [ "$list" -eq 1 ]; then

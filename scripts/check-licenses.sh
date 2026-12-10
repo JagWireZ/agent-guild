@@ -17,9 +17,20 @@
 #         exception is on the list below.
 # Parentheses are honoured, so "(MIT OR Apache-2.0) AND GPL-3.0" is denied.
 # An expression this parser cannot read completely fails closed.
+#
+# Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
+# this script's folder) is the project whose dependencies are inspected. The
+# allow-list below ships inside this script, so nothing is read relative to the
+# project root.
 set -uo pipefail
 
-cd "$(dirname "$0")/.." || exit 1
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
+requested_root="${PROJECT_ROOT:-$SCRIPT_DIR/..}"
+PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
+  printf 'error: PROJECT_ROOT is not a directory: %s\n' "$requested_root" >&2
+  exit 1
+}
+cd "$PROJECT_ROOT" || exit 1
 
 # Permissive allow-list, docs/decisions/0003. Copyleft or unlisted licenses
 # need the owner's recorded exception. blueoak-1.0.0, cc0-1.0 and cc-by-3.0 are

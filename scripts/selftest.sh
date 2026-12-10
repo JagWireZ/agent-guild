@@ -4,9 +4,17 @@
 #
 # This is not a project check: REQUIRE_TOOLING=1 still means "the adopter's
 # stack was verified", not "the template's scripts pass".
+#
+# Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
+# this script's folder) is where the fixtures run; SCRIPT_DIR is where this
+# script and the checks it copies live, so the same file works from a host that
+# keeps the crew in a subfolder. Fixture git calls use `git -C <fixture>`.
 set -uo pipefail
 
-root="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
+root="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
+PROJECT_ROOT="${PROJECT_ROOT:-$root}"
+cd "$PROJECT_ROOT" || exit 1
 work="$(mktemp -d "${TMPDIR:-/tmp}/agents-on-deck-selftest.XXXXXX")" || {
   printf 'selftest: could not create a temporary directory\n' >&2
   exit 1
@@ -58,12 +66,9 @@ make_fixture() {
   cp "$root/scripts/verify.sh" "$root/scripts/check-licenses.sh" \
     "$root/scripts/check-scope.sh" "$dir/scripts/"
   chmod +x "$dir/scripts/"*.sh
-  (
-    cd "$dir" || exit 1
-    git init -q -b master
-    git config user.email selftest@example.invalid
-    git config user.name selftest
-  )
+  git -C "$dir" init -q -b master
+  git -C "$dir" config user.email selftest@example.invalid
+  git -C "$dir" config user.name selftest
 }
 
 license_case() {
@@ -96,7 +101,7 @@ d="$work/scope-in"
 make_fixture "$d"
 mkdir -p "$d/src"
 printf 'a\n' >"$d/src/a.txt"
-(cd "$d" && git add -A && git commit -qm base)
+git -C "$d" add -A && git -C "$d" commit -qm base
 printf 'b\n' >"$d/src/b.txt"
 out="$(cd "$d" && SCOPE_PATHS="src/" bash scripts/verify.sh 2>&1)"
 rc=$?
@@ -119,7 +124,7 @@ d="$work/scope-clean"
 make_fixture "$d"
 mkdir -p "$d/src"
 printf 'a\n' >"$d/src/a.txt"
-(cd "$d" && git add -A && git commit -qm base)
+git -C "$d" add -A && git -C "$d" commit -qm base
 out="$(cd "$d" && SCOPE_PATHS="src/" bash scripts/check-scope.sh src/ 2>&1)"
 rc=$?
 expect_exit "scope: a clean tree at the base fails loudly" 1 "$rc" "$out"
@@ -129,7 +134,7 @@ d="$work/scope-unicode"
 make_fixture "$d"
 mkdir -p "$d/src"
 printf 'a\n' >"$d/src/a.txt"
-(cd "$d" && git add -A && git commit -qm base)
+git -C "$d" add -A && git -C "$d" commit -qm base
 printf 'b\n' >"$d/src/café x.txt"
 out="$(cd "$d" && SCOPE_PATHS="src/" bash scripts/check-scope.sh src/ 2>&1)"
 rc=$?
@@ -158,7 +163,8 @@ if command -v npm >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
 {"name":"selftest-fixture","version":"1.0.0","private":true,"scripts":{"test":"node -e \"process.exit(1)\""}}
 JSON
   printf 'node_modules/\n' >"$d/.gitignore"
-  (cd "$d" && git add -A && git commit -qm base >/dev/null 2>&1)
+  git -C "$d" add -A >/dev/null 2>&1
+  git -C "$d" commit -qm base >/dev/null 2>&1
   (cd "$d" && bash scripts/install-hooks.sh >/dev/null 2>&1)
 
   out="$(cd "$d" && bash scripts/verify.sh --list 2>&1)"
@@ -171,7 +177,8 @@ JSON
   expect_exit "--only test runs one check and keeps its exit status" 1 "$rc" "$out"
 
   printf 'x\n' >"$d/file.txt"
-  (cd "$d" && git add -A && git commit -qm "should be blocked" >/dev/null 2>&1)
+  git -C "$d" add -A >/dev/null 2>&1
+  git -C "$d" commit -qm "should be blocked" >/dev/null 2>&1
   rc=$?
   if [ "$rc" -ne 0 ]; then
     ok "pre-commit hook blocks a commit whose checks fail"
@@ -179,7 +186,7 @@ JSON
     no "pre-commit hook blocks a commit whose checks fail"
   fi
 
-  (cd "$d" && git commit -qm "bypass" --no-verify >/dev/null 2>&1)
+  git -C "$d" commit -qm "bypass" --no-verify >/dev/null 2>&1
   rc=$?
   expect_exit "the hook remains bypassable on purpose" 0 "$rc"
 else
@@ -188,7 +195,7 @@ fi
 
 # Documentation invariants --------------------------------------------------
 if [ -f "$root/scripts/check-docs.sh" ]; then
-  out="$(bash "$root/scripts/check-docs.sh" 2>&1)"
+  out="$(PROJECT_ROOT="$root" bash "$root/scripts/check-docs.sh" 2>&1)"
   rc=$?
   expect_exit "documentation invariants hold" 0 "$rc" "$out"
 else
