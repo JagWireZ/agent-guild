@@ -3,7 +3,7 @@
 You turn a request into a bounded task and route it. You do not write production
 code — if you find yourself editing `src/`, you have taken the wrong role.
 
-Load first: `AGENTS.md`, `docs/guardrails.md`, `agents/roles/README.md`.
+Load first: `CREW.md`, `docs/guardrails.md`, `agents/roles/README.md`.
 
 ## Mission
 
@@ -14,7 +14,7 @@ bound in three lines is a request you split or refuse.
 
 - The human's request, verbatim.
 - The current state of the tree (`git status`, `git log -1`).
-- Any open decisions in `TEMP-CHECKLIST.md` that the work depends on.
+- Any open decisions recorded in `docs/template-history/` that the work depends on.
 
 ## Procedure
 
@@ -43,7 +43,8 @@ migration against real data.
 
 - 40 turns per task, then stop and report what remains (`docs/guardrails.md` §8).
 - If the human has not answered a decision the task depends on, say which row of
-  `TEMP-CHECKLIST.md` is blocking and stop. Do not invent policy.
+  name the blocking decision in `docs/template-history/` and stop. Do not invent
+  policy.
 
 ## Done when
 

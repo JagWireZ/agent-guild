@@ -15,6 +15,11 @@
 # this script's folder) is the project the checks run against. Sibling checks
 # and shipped assets are found via SCRIPT_DIR, never via the current directory,
 # so a host wrapper can point this script at the host root.
+#
+# Modes: CREW_MODE=crew|host. The host wrapper exports `host`; left unset, the
+# mode follows PROJECT_ROOT — the crew root is crew mode, any other root is host
+# mode. Crew mode checks the crew repository itself, including `selftest.sh`;
+# host mode checks the host and never wires the crew's own selftest in.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
@@ -24,6 +29,24 @@ PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
   exit 1
 }
 cd "$PROJECT_ROOT" || exit 1
+
+CREW_ROOT="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
+if [ -n "${CREW_MODE:-}" ]; then
+  crew_mode="$CREW_MODE"
+elif [ "$PROJECT_ROOT" = "$CREW_ROOT" ]; then
+  crew_mode=crew
+else
+  crew_mode=host
+fi
+case "$crew_mode" in
+  crew | host) ;;
+  *)
+    printf 'error: CREW_MODE must be crew or host, got %s\n' "$crew_mode" >&2
+    exit 2
+    ;;
+esac
+CREW_MODE="$crew_mode"
+export CREW_MODE
 
 only=""
 list=0
@@ -179,14 +202,16 @@ run_check "secrets" check_secrets
 run_check "licenses" bash "$SCRIPT_DIR/check-licenses.sh"
 
 # Documentation invariants: links, ADR index, catalogs, layout, stale refs.
+# CREW_MODE (exported above) tells the checker whether to scan this crew or the
+# host that keeps it in a subfolder.
 if [ -f "$SCRIPT_DIR/check-docs.sh" ]; then
   run_check "docs" bash "$SCRIPT_DIR/check-docs.sh"
 fi
 
-# Regression tests for the checks themselves. Not a project check: strict mode
-# must still mean "the adopter's stack was verified", not "the template's
-# scripts pass".
-if [ -f "$SCRIPT_DIR/selftest.sh" ]; then
+# Regression tests for the checks themselves. Crew mode only: a host run must
+# never execute the crew's own selftest. Not a project check either way, so
+# strict mode still means "the adopter's stack was verified".
+if [ "$CREW_MODE" = "crew" ] && [ -f "$SCRIPT_DIR/selftest.sh" ]; then
   run_check "selftest" bash "$SCRIPT_DIR/selftest.sh"
 fi
 
@@ -211,7 +236,7 @@ if [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
   if [ "$tooling" -eq 0 ]; then
     printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
     printf 'Configure lint/typecheck/test and wire them into this script (see\n'
-    printf 'AGENTS.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
+    printf 'CREW.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
     exit 1
   fi
   if [ "$tooling_tests" -eq 0 ]; then
@@ -223,7 +248,7 @@ fi
 
 if [ "$tooling" -eq 0 ] && [ "$ran" -eq 0 ]; then
   printf '\nNo project check ran. Add lint/typecheck/test commands and wire them\n'
-  printf 'into this script (see AGENTS.md). Treating as a pass for a fresh repo.\n'
+  printf 'into this script (see CREW.md). Treating as a pass for a fresh repo.\n'
   if [ "$skipped" -ne 0 ]; then
     printf 'skipped: %d (not a pass)\n' "$skipped"
   fi

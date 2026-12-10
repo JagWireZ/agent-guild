@@ -35,4 +35,8 @@ fi
 
 PROJECT_ROOT="$HOST_ROOT"
 export PROJECT_ROOT
+# The crew's verify.sh checks the host's docs in host mode: the crew folder's own
+# links and catalogs are checked in the crew repository, not from here.
+CREW_MODE=host
+export CREW_MODE
 exec bash "$crew/scripts/verify.sh" "$@"

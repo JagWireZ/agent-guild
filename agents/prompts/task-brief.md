@@ -14,8 +14,8 @@ Tester, then Reviewer (never the author). Human gates are named below.
 
 - Baseline: commit `<sha>`, `<clean | dirty>` tree.
 - `<command>` currently `<what it does>` — quote the output, not a summary.
-- Relevant open decisions: `<TEMP-CHECKLIST.md row>` — if one is unanswered, stop
-  and name it. Do not invent policy to unblock yourself.
+- Relevant open decisions: `<decision record, or the blocking question>` — if one
+  is unanswered, stop and name it. Do not invent policy to unblock yourself.
 
 ## Declared paths
 
@@ -31,7 +31,7 @@ and anything outside it is scope creep even when it is an improvement.
 ## Slices
 
 One at a time, each its own commit (`type: imperative summary`, one line, no
-authorship). Tick the matching box in `TEMP-CHECKLIST.md` in the same change that
+authorship). Tick the matching box in the task list in the same change that
 implements it — never before.
 
 ### Slice 1 — <name>

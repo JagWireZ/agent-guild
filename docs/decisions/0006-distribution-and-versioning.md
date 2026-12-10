@@ -26,9 +26,9 @@ second host, mirror it. The mirror is never edited.
 ## Consequences
 
 - Upgrades are diff-and-apply, so the changelog must be honest about
-  template-only files — including this README, `docs/template-history/`,
-  `TEMP-CHECKLIST.md`, and anything under `agents/` an adopter is meant to
-  rewrite.
+  template-only files — including this README, `docs/template-history/` (which
+  holds the retired decision log), and anything under `agents/` an adopter is
+  meant to rewrite.
 - Tags are the only upgrade boundary. A change that lands without a version bump
   is, in practice, invisible.
 - The scaffolder is deferred, not rejected. Revisit when adoption volume makes

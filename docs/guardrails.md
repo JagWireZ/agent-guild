@@ -9,7 +9,7 @@ document is the registry: every rule, its level, and its owner.
 | Level | Meaning | Breaking it means |
 | --- | --- | --- |
 | **Enforced** | A command fails, or the action is technically impossible without a human | `scripts/verify.sh` exits non-zero, or the action was blocked |
-| **Documented** | Written here and in `AGENTS.md`; a human reviews the diff | Reviewer must call it out explicitly |
+| **Documented** | Written here and in `CREW.md`; a human reviews the diff | Reviewer must call it out explicitly |
 | **Advisory** | Guidance and taste; not mechanically checked | Discussed in review, not a failure |
 
 Never upgrade a rule to "enforced" without a command that proves it, and never
@@ -73,7 +73,7 @@ leave a rule labeled "enforced" after its check is removed.
 
 - **Never claim a check you did not run.** Report skipped, failed, and unrun
   checks explicitly. — *Documented*
-- **No false "done".** The definition of done in `AGENTS.md` is the only bar. — *Documented*
+- **No false "done".** The definition of done in `CREW.md` is the only bar. — *Documented*
 - **No weakening of checks to make them pass** (skipped tests, relaxed
   assertions, error swallowing, lint suppressions). If the requested behavior
   needs it, say so and verify that behavior directly. — *Documented*
@@ -144,7 +144,7 @@ command in this repository proves them, so they stay `Documented`.*
 ## Gaps
 
 The following are accepted gaps in the baseline. Each is tracked in
-`TEMP-CHECKLIST.md`; promote them here as their enforcement lands:
+`docs/template-history/`; promote them here as their enforcement lands:
 
 - No pipeline executes `verify.sh` automatically: "enforced" currently means
   "enforced when run", or when the opt-in pre-commit hook is installed.

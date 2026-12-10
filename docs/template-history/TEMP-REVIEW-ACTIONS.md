@@ -1,9 +1,9 @@
 # TEMP-REVIEW-ACTIONS
 
-**Temporary working file.** Action list derived from the 2026-12-08 review,
-verified against the tree on 2026-12-09. Delete when every applicable box is
-ticked. Reproductions ran in scratch copies; no tracked file was touched by the
-review.
+**Temporary working file, retired into `docs/template-history/` on 2026-12-10.**
+Action list derived from the 2026-12-08 review, verified against the tree on
+2026-12-09. Delete when every applicable box is ticked. Reproductions ran in
+scratch copies; no tracked file was touched by the review.
 
 Legend: `[x]` done · `[ ]` open · `[-]` declined / deferred with a reason.
 
@@ -60,7 +60,7 @@ Legend: `[x]` done · `[ ]` open · `[-]` declined / deferred with a reason.
 - [x] **13. License exception path** — `WITH` supported (`llvm-exception`), and
       ADR 0003 records the owner-exception path for other valid ids.
 - [x] **14. `scripts/check-docs.sh`** — links, ADR index, skill and role
-      catalogs, `AGENTS.md` layout, stale references.
+      catalogs, `CREW.md` layout, stale references.
 - [x] **15. Role catalog duplication** — table and staffing sequence only;
       missions and hiring bars live in the role files.
 - [x] **16. Stack-neutral skills** — `verify.sh --only <check>` (with `test` as

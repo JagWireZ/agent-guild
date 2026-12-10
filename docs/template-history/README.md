@@ -9,6 +9,10 @@ depends on it.
   scanning and the license allow-list.
 - [`build-skills-library.md`](./build-skills-library.md) — the Phase 3 work
   order that authored and ran the eleven skills.
+- [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md) — the retired human-decision log and
+  the build checklist it gated; kept as the record, no longer a live task list.
+- [`TEMP-REVIEW-ACTIONS.md`](./TEMP-REVIEW-ACTIONS.md) — the 2026-12-08 review's
+  action list, its fixes and its verification run.
 - [`validation.md`](./validation.md) — the recorded end-to-end dry runs, kept
   because the checklist file that held them is temporary.
 

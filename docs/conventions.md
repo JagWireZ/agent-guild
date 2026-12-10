@@ -17,8 +17,8 @@ chosen; delete what does not apply rather than leaving contradictions.
 - Tests mirror source paths: `src/foo/bar.ts` → `tests/foo/bar.test.ts`.
 - Agent assets: `agents/skills/<verb-noun>.md`, `agents/prompts/<task>.md`,
   `agents/workflows/<process>.md`, `agents/roles/<role>.md`.
-- Docs are lowercase except `AGENTS.md` and `README.md`, which stay uppercase by
-  convention.
+- Docs are lowercase except `AGENTS.md`, `CREW.md` and `README.md`, which stay
+  uppercase by convention.
 
 ## Writing docs and skills
 

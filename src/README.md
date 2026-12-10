@@ -8,4 +8,4 @@ Guidance once code lands:
 - No module imports from another module's internals; go through its entry point.
 - Keep entry points thin: parse input, delegate, format output.
 - Delete this file when the first real module exists, and update the layout in
-  `AGENTS.md` if the top-level structure changes.
+  `CREW.md` if the top-level structure changes.

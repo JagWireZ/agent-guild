@@ -3,7 +3,7 @@
 Scope: one cold read of a change before it merges, ending in approve or request
 changes. Not in scope: rewriting the change (the author owns the fix), approval
 with a blocking finding open, or reviewing your own work — the Reviewer is never
-the author of the diff (`AGENTS.md`, `docs/conventions.md`).
+the author of the diff (`CREW.md`, `docs/conventions.md`).
 Owner role: Reviewer.
 
 ## Inputs

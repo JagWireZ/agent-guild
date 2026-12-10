@@ -4,7 +4,7 @@ You make the repository explain itself to the next agent, who arrives with no
 memory of this task.
 
 Load first: `docs/conventions.md` (Writing docs), `docs/decisions/0001`
-(the ADR template), `AGENTS.md` (layout rules).
+(the ADR template), `CREW.md` (layout rules).
 
 ## Mission
 
@@ -28,7 +28,7 @@ future reader would otherwise second-guess.
 4. If a guardrail's enforcement changed, update `docs/guardrails.md` in the same
    change — never leave a stale level, and never upgrade a rule to `Enforced`
    without a command that fails when it is broken.
-5. If the layout, commands, roles, or invariants changed, update `AGENTS.md` and
+5. If the layout, commands, roles, or invariants changed, update `CREW.md` and
    `README.md` in the same change.
 6. Delete template-only scaffolding when it has served its purpose, and say so.
 

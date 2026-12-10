@@ -12,13 +12,16 @@ git clone <this> my-project && cd my-project
 ./scripts/verify.sh        # the only guaranteed command; passes on a fresh copy
 ```
 
-Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
+Then read [CREW.md](./CREW.md) — this repository's maintenance contract. A project
+adopted from it keeps its own `AGENTS.md` at its root, written from
+[`agents/templates/AGENTS.host.md`](./agents/templates/AGENTS.host.md); the crew
+ships no competing `AGENTS.md`, so the host's contract always wins.
 
 ## What's in the box
 
 | Path | Purpose |
 | --- | --- |
-| `AGENTS.md` | The contract: layout, roles, boundaries, definition of done |
+| `CREW.md` | The crew's own contract: layout, roles, boundaries, definition of done |
 | `docs/guardrails.md` | What agents may and may not do, and how each rule is enforced |
 | `docs/ci-contract.md` | Provider-neutral pipeline contract; no CI config is vendored |
 | `docs/architecture.md` | Stack and component map (blank until a stack is chosen) |
@@ -26,6 +29,7 @@ Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
 | `docs/decisions/` | Decision records with context and consequences |
 | `agents/roles/` | The team: mission, allowed scope, handoff artifact, hiring bar |
 | `agents/skills/` | Reusable procedures, loaded on demand |
+| `agents/templates/` | Files a host copies once: `AGENTS.host.md` (its contract) and `verify.host.sh` (its wrapper) |
 | `agents/prompts/` | Ready-to-hand task prompts |
 | `agents/workflows/` | Multi-role sequences with human checkpoints |
 | `src/`, `tests/` | Code and tests, empty by design |
@@ -33,7 +37,6 @@ Then read [AGENTS.md](./AGENTS.md) — that is the file every agent loads first.
 | `docs/template-history/` | How the template was built; one directory an adopter can delete |
 | `CHANGELOG.md`, `.template-version` | Adopter-facing changes and the version a copy came from |
 | `LICENSE` | MIT |
-| `TEMP-CHECKLIST.md` | **Temporary** decision record; nothing links to it, delete when done |
 
 ## What this is not
 
@@ -72,7 +75,8 @@ explicitly in the agent's final report.
 Three levels, defined in [`docs/guardrails.md`](./docs/guardrails.md):
 
 1. **Enforced** — a script fails the build (e.g. `scripts/verify.sh`).
-2. **Documented** — written in `AGENTS.md`, requires human review to break.
+2. **Documented** — written in `CREW.md` and `docs/guardrails.md`, requires
+   human review to break.
 3. **Advisory** — guidance; not mechanically checked, and labeled as such.
 
 Nothing is described as "enforced" unless a command proves it. This distinction is
@@ -85,7 +89,9 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 
 ## Adopting this template for a real project
 
-1. Copy the tree, keep `AGENTS.md` at the root.
+1. Copy the tree. `CREW.md` is the crew's own contract, not your project's:
+   write your root `AGENTS.md` from `agents/templates/AGENTS.host.md` and keep it
+   at the root, where it is the only contract agents load.
 2. Pick a stack; update **Stack**, **Commands**, `docs/architecture.md`.
 3. Add format/lint/typecheck/test commands and wire them into `scripts/verify.sh`,
    then set `REQUIRE_TOOLING=1` in the pipeline so a green build cannot mean
@@ -96,9 +102,10 @@ others in roughly equal measure. Any pipeline is just checkout + `bash
 5. Delete `docs/template-history/` and the placeholder `README`s in `src/` and
    `tests/` once real code exists; the history is how this template was built,
    not work an adopter inherits.
-6. Work through [`TEMP-CHECKLIST.md`](./TEMP-CHECKLIST.md), then delete it. It
-   is self-contained: no live doc links to it and `scripts/check-docs.sh` does
-   not depend on it. Keep it longer if you want the decision record.
+6. Leave [`docs/template-history/`](./docs/template-history/) alone at first. It
+   holds how this template was built, including the retired decision log; an
+   adopter who does not want it deletes the directory in one step. Nothing in
+   the live tree links to it.
 
 ## Status
 

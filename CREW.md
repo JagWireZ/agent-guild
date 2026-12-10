@@ -1,17 +1,21 @@
-# AGENTS.md
+# CREW.md
 
-This is the contract for any AI agent working in this repository, and the root
-document of **Agents on Deck** — your software crew, from build to launch. It is
-a baseline template for hiring an agentic coding team. Read this
-first, then `README.md` and `docs/guardrails.md`. If a rule here conflicts with a
-more specific `AGENTS.md` deeper in the tree, the deeper file wins.
+This is the contract for any AI agent working on **Agents on Deck** itself — the
+crew, not a project that adopts it. It is a baseline template for hiring an
+agentic coding team. Read this first, then `README.md` and `docs/guardrails.md`.
+
+It is not a host's contract. A project that adopts the crew keeps its own
+`AGENTS.md` at its root, written from `agents/templates/AGENTS.host.md`, and that
+is the only contract an agent loads there. This repository ships no `AGENTS.md`,
+so a crew checkout can never override the host's.
 
 ## What this repository is
 
 A copy-me starting point, not an application. It ships the parts of a working
 relationship with AI agents that are expensive to retrofit:
 
-- a written contract (`AGENTS.md`) with explicit boundaries and a definition of done,
+- a written contract (`CREW.md`, plus a host-facing template) with explicit
+  boundaries and a definition of done,
 - guardrails with named enforcement levels (`docs/guardrails.md`),
 - a role catalog so agents are staffed deliberately instead of generically
   (`agents/roles/`),
@@ -33,12 +37,11 @@ introduces it.
 
 ```
 .
-├── AGENTS.md              # agent contract (start here)
+├── CREW.md                # this crew's maintenance contract (not a host's)
 ├── README.md              # human-facing overview and quickstart
 ├── LICENSE                # MIT
 ├── CHANGELOG.md           # adopter-facing changes; what a copy must do
 ├── .template-version      # version a copy was taken from
-├── TEMP-CHECKLIST.md      # temporary decision record, delete when complete
 ├── docs/                  # durable knowledge, not code
 │   ├── architecture.md    # how the system is put together
 │   ├── conventions.md     # naming, commits, testing, review
@@ -50,6 +53,7 @@ introduces it.
 │   ├── roles/             # who we "hire": mission, scope, handoff, hiring bar
 │   ├── prompts/           # self-contained task prompts with done criteria
 │   ├── skills/            # reusable procedures, loaded on demand
+│   ├── templates/         # files a host copies once: AGENTS.host.md, verify.host.sh
 │   └── workflows/         # multi-role sequences with human checkpoints
 ├── src/                   # production code (split by module as it grows)
 ├── tests/                 # tests mirroring src/
@@ -66,6 +70,8 @@ Placement rules:
 
 - Production code in `src/`; tests in `tests/` mirroring the `src/` path.
 - Anything an agent needs to repeat goes in `agents/skills/`, not in chat.
+- A file a host copies once at adoption (its contract, its wrapper) ships in
+  `agents/templates/`; it is a template, never the crew's own contract or wrapper.
 - Anything an agent must never get wrong goes in `docs/guardrails.md` and, where
   possible, into `scripts/verify.sh`.
 - Decisions with no cheap reversal go in `docs/decisions/` as
@@ -106,6 +112,11 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | Typecheck   | _not configured yet_ |
 | Test        | _not configured yet_ |
 | Run locally | _not configured yet_ |
+
+`scripts/check-docs.sh` runs in crew mode by default. A host can point it at its
+own tree — `CREW_MODE=host PROJECT_ROOT=<host> ./scripts/check-docs.sh` — and
+`verify.sh` derives the mode the same way: the crew root is crew mode, any other
+`PROJECT_ROOT` is host mode, and the host wrapper exports `host`.
 
 ## Working as a team
 

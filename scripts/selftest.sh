@@ -16,8 +16,10 @@ root="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
 PROJECT_ROOT="${PROJECT_ROOT:-$root}"
 cd "$PROJECT_ROOT" || exit 1
 # Fixtures are self-contained: each one resolves its own root from its own
-# script location, so a host root inherited from the caller must not reach them.
+# script location, so a host root or mode inherited from the caller must not
+# reach them (verify.sh exports both before it runs this file).
 unset PROJECT_ROOT
+unset CREW_MODE
 work="$(mktemp -d "${TMPDIR:-/tmp}/agents-on-deck-selftest.XXXXXX")" || {
   printf 'selftest: could not create a temporary directory\n' >&2
   exit 1
@@ -203,6 +205,39 @@ if [ -f "$root/scripts/check-docs.sh" ]; then
   expect_exit "documentation invariants hold" 0 "$rc" "$out"
 else
   skipped "documentation invariants (scripts/check-docs.sh absent)"
+fi
+
+# Host mode: a host checks its own docs, never the crew folder's -------------
+if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md" ]; then
+  d="$work/hostmode"
+  crew="$d/agents-on-deck"
+  mkdir -p "$crew/scripts" "$crew/docs" "$d/scripts" "$d/crew-local"
+  cp "$root/scripts/verify.sh" "$root/scripts/check-licenses.sh" \
+    "$root/scripts/check-scope.sh" "$root/scripts/check-docs.sh" "$crew/scripts/"
+  printf 'printf "SELFTEST RAN\\n"\n' >"$crew/scripts/selftest.sh"
+  printf '# Crew docs\n\n[broken](./missing.md)\n' >"$crew/docs/index.md"
+  cp "$root/agents/templates/AGENTS.host.md" "$d/AGENTS.md"
+  : >"$d/agents-on-deck.conf"
+
+  out="$(PROJECT_ROOT="$d" bash "$crew/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: host mode passes without scanning the crew folder" 0 "$rc" "$out"
+  expect_not_contains "docs: host mode never reports a crew-only link" 'missing\.md' "$out"
+
+  out="$(PROJECT_ROOT="$crew" bash "$crew/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: crew mode still fails on that link" 1 "$rc" "$out"
+  expect_contains "docs: crew mode names the broken link" 'missing\.md' "$out"
+
+  out="$(PROJECT_ROOT="$d" bash "$crew/scripts/verify.sh" 2>&1)"
+  rc=$?
+  expect_exit "host verify run passes against the host tree" 0 "$rc" "$out"
+  expect_not_contains "host verify run never wires in the crew selftest" 'SELFTEST RAN' "$out"
+
+  out="$(PROJECT_ROOT="$crew" bash "$crew/scripts/verify.sh" --only selftest 2>&1)"
+  expect_contains "crew verify run does wire in the crew selftest" 'SELFTEST RAN' "$out"
+else
+  skipped "host-mode documentation checks (scripts or host template absent)"
 fi
 
 printf '\nselftest: %d passed, %d failed, %d skipped.\n' "$pass" "$fail" "$skip"

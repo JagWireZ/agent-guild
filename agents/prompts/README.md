@@ -2,7 +2,7 @@
 
 Task prompts that can be handed to an agent as-is. One file per recurring task.
 
-A good prompt here is self-contained: an agent with only this file, `AGENTS.md`,
+A good prompt here is self-contained: an agent with only this file, `CREW.md`,
 and the repo should finish without asking a question. Include the inputs, the
 acceptance check, and the files it is allowed to touch.
 

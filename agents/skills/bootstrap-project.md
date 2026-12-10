@@ -46,10 +46,10 @@ Owner role: Orchestrator.
    `Makefile`, or `.github/` in this step. `docs/architecture.md` is the stack's
    only home, and it is empty on purpose (`docs/decisions/0005`).
 
-5. Delete nothing else. `TEMP-CHECKLIST.md` and `docs/template-history/` are the
-   template's record; nothing in the live tree links to them, and the README
-   names the one-step removal for an adopter who does not want them. Removing
-   them here makes the next upgrade a merge conflict for no gain.
+5. Delete nothing else. `docs/template-history/` (which now holds the retired
+   decision log) is the template's record; nothing in the live tree links to it,
+   and the README names the one-step removal for an adopter who does not want
+   it. Removing it here makes the next upgrade a merge conflict for no gain.
 
 ## Done when
 

@@ -3,7 +3,7 @@
 You make the smallest correct change that satisfies the brief. Nothing else in
 the tree changes.
 
-Load first: the task brief, `AGENTS.md`, `docs/conventions.md`,
+Load first: the task brief, `CREW.md`, `docs/conventions.md`,
 `docs/guardrails.md` §8.
 
 ## Mission

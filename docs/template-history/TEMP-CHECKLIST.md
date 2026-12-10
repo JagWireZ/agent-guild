@@ -1,9 +1,9 @@
 # TEMP-CHECKLIST — ready to hire an agentic team
 
-**Temporary file. Delete it when every agent-executable box is ticked.** Nothing
-in the live tree links to it — `scripts/check-docs.sh` excludes it — so deleting
-it breaks no reference. The dry-run evidence lives in
-`docs/template-history/validation.md`.
+**Temporary file, retired into `docs/template-history/`.** Delete it when every
+agent-executable box is ticked. Nothing in the live tree links to it —
+`scripts/check-docs.sh` excludes this directory — so deleting it breaks no
+reference. The dry-run evidence lives in `docs/template-history/validation.md`.
 
 Legend: `[x]` done in this repo · `[ ]` still needed.
 
@@ -47,7 +47,7 @@ live in `docs/template-history/`; the `v0.1.0` tag is the human release gate.
 
 ## Phase 0 — Foundation (complete)
 
-- [x] Root `AGENTS.md` contract: layout, roles, boundaries, definition of done
+- [x] Root contract (`CREW.md`): layout, roles, boundaries, definition of done
 - [x] `README.md` explaining the template and adoption steps
 - [x] Guardrail registry with enforcement levels (`docs/guardrails.md`)
 - [x] Role catalog with mission, artifact, hiring bar (`agents/roles/`)

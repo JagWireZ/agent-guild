@@ -13,14 +13,15 @@ Three layers, each with a job:
 
 | Layer | Files | Job |
 | --- | --- | --- |
-| Contract | `AGENTS.md`, `agents/roles/` | Say who may do what, and when work is done |
+| Contract | `CREW.md`, `agents/templates/AGENTS.host.md`, `agents/roles/` | Say who may do what, and when work is done |
 | Guardrails | `docs/guardrails.md`, `scripts/verify.sh`, `.gitignore` | Stop the wrong thing from landing |
 | Knowledge | `docs/`, `agents/skills/`, `agents/prompts/` | Preserve context across agents and sessions |
 
 Design rules for the template itself:
 
-- **One source of truth per rule.** A boundary lives in `AGENTS.md`, its
-  enforcement in `docs/guardrails.md`; nowhere else. Duplicated rules drift.
+- **One source of truth per rule.** A boundary lives in `CREW.md` (mirrored by the
+  host template's copy for adopters), its enforcement in `docs/guardrails.md`;
+  nowhere else. Duplicated rules drift.
 - **Enforcement is a command or it is a label.** Never call something "enforced"
   without a check that fails.
 - **Every path is documented.** A directory an agent cannot find is a directory
