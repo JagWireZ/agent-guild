@@ -25,19 +25,20 @@ name, plus the four small files it owns:
 ```
 my-project/
 ├── AGENTS.md            # thin host contract: names the crew, the config, verify
-├── crew.config          # the roster: roles, skills per role, stack notes, version
+├── agents-on-deck.conf  # the roster: roles, skills per role, stack notes, version
 ├── scripts/
-│   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec crew/scripts/verify.sh
+│   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec agents-on-deck/scripts/verify.sh
 ├── crew-local/          # optional overlay: project-specific roles and skills
-└── crew/                # Agents on Deck: submodule, clone or plain copy
+└── agents-on-deck/      # Agents on Deck: submodule, clone or plain copy
     ├── agents/
     ├── docs/
     └── scripts/
 ```
 
-The names `crew/`, `crew.config` and `crew-local/` are fixed because the config
-and both contracts reference them. They stay visible and are not `.agents/`,
-which the community skills installer (`npx skills add`) already owns.
+The names `agents-on-deck/`, `agents-on-deck.conf` and `crew-local/` are fixed
+because the config and both contracts reference them. They stay visible and are
+not `.agents/`, which the community skills installer (`npx skills add`) already
+owns.
 
 **Delivery.** A git submodule is the recommended form; `git clone` and a plain
 copy are supported with the identical layout. Nothing in the crew may depend on
@@ -45,15 +46,16 @@ being the repository root or on having its own git history: scripts resolve a
 `PROJECT_ROOT` (environment variable wins, else the parent of the script folder)
 and run every git call as `git -C "$PROJECT_ROOT"`.
 
-**Config scope.** `crew.config` defines the agent team only — enabled roles,
+**Config scope.** `agents-on-deck.conf` defines the agent team only — enabled roles,
 skills per role, `skills.all`, stack notes, the crew version, the folder names,
 and run limits. It holds no project facts, no secrets, no URLs or paths outside
 the project. Project facts belong in the host's own `docs/`.
 
-**Config format.** One `key=value` per line, `#` comments, values
-space-separated. Unknown keys, duplicate keys and malformed lines fail. The
-format is parseable by the repo's bash tooling and by `node` without a new
-dependency ([0003](./0003-dependency-and-license-policy.md)).
+**Config format.** `agents-on-deck.conf` holds one `key=value` per line, `#`
+comments, values space-separated. Unknown keys, duplicate keys and malformed
+lines fail. The format is parseable by the repo's bash tooling and by `node`
+without a new dependency
+([0003](./0003-dependency-and-license-policy.md)).
 
 **Skill resolution.** The Orchestrator reads the config first, resolves each
 enabled role's skills (`skills.all` plus `skills.<role>`, overlay precedence)
@@ -85,8 +87,8 @@ fails the build. With no config it reports `skipped` (exit 3) — never a pass.
 
 **Nested contract.** This repository's maintainers' contract is renamed from
 `AGENTS.md` to `CREW.md`, and a host-facing template ships as
-`agents/templates/AGENTS.host.md`. A host checkout of `crew/` therefore contains
-no `AGENTS.md`, and the host's root `AGENTS.md` is the only contract an agent
+`agents/templates/AGENTS.host.md`. A host checkout of `agents-on-deck/` therefore
+contains no `AGENTS.md`, and the host's root `AGENTS.md` is the only contract an agent
 loads. The crew's `selftest.sh` runs in the crew repo only and is not wired into
 a host's `verify.sh`.
 
