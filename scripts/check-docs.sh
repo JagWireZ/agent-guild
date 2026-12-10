@@ -91,7 +91,7 @@ done < <(sed -nE 's/^[^[:space:]]*── ([^[:space:]]+).*/\1/p' AGENTS.md)
 
 for entry in */; do
   entry="${entry%/}"
-  case "$entry" in .git | node_modules | .freebuff) continue ;; esac
+  case "$entry" in .git | node_modules | .freebuff | tmp) continue ;; esac
   grep -qE "^[^[:space:]]*── ${entry}/" AGENTS.md ||
     bad "top-level path $entry/ is missing from the AGENTS.md layout"
 done
