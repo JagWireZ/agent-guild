@@ -35,3 +35,12 @@ second host, mirror it. The mirror is never edited.
   the copy-me step the actual bottleneck.
 - No publishing infrastructure, registry account, or release credential is
   needed, so nothing here creates a new secret to manage.
+
+## Update: delivery as a configured crew folder (2026-12-10)
+
+[0007](./0007-crew-as-subfolder.md) adds a second distribution model: the tree
+can be adopted as a `crew/` folder inside a host project, delivered by git
+submodule (recommended), `git clone`, or plain copy, with the same layout in all
+three. For those adopters an upgrade is **pin-and-replace** — move the submodule
+SHA or tag — rather than only diff-and-apply. The changelog written for copy
+adopters and the tag-as-upgrade-boundary rule still apply to every form.

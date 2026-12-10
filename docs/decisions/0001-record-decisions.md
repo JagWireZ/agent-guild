@@ -14,6 +14,7 @@ Index:
 | 0004 | Hosting and default branch              | accepted |
 | 0005 | First project stack                     | accepted |
 | 0006 | Distribution and versioning             | accepted |
+| 0007 | The crew is a configurable subfolder    | accepted |
 
 ## Template
 
