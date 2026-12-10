@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: orchestrator docs-keeper
+stacks: any
+-->
+
 # Choose the stack
 
 Scope: record the first project's stack in one ADR, then reflect it in the stack

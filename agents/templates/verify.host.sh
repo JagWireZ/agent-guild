@@ -9,7 +9,7 @@
 # Install: copy this file to <host>/scripts/verify.sh (chmod +x), or run it with
 # `bash scripts/verify.sh`. In this repository it is a template only.
 #
-# The crew folder is named in one place, crew_dir in agents-on-deck.conf. The
+# The crew folder is named in one place, crew_dir in guild.conf. The
 # literal default below is the fallback for a host whose config is absent or
 # does not set crew_dir, and it must stay equal to the config's documented
 # default.
@@ -18,8 +18,8 @@ set -uo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
 HOST_ROOT="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
 
-crew_dir="agents-on-deck"
-config="$HOST_ROOT/agents-on-deck.conf"
+crew_dir="agent-guild"
+config="$HOST_ROOT/guild.conf"
 if [ -f "$config" ]; then
   configured="$(sed -n 's/^[[:space:]]*crew_dir[[:space:]]*=[[:space:]]*//p' "$config" |
     sed -e 's/[[:space:]]*$//' | sed -n '1p')"
@@ -29,7 +29,7 @@ fi
 crew="$HOST_ROOT/$crew_dir"
 if [ ! -f "$crew/scripts/verify.sh" ]; then
   printf 'error: crew verify script not found: %s\n' "$crew/scripts/verify.sh" >&2
-  printf 'Install the crew at %s/, or set crew_dir in agents-on-deck.conf.\n' "$crew_dir" >&2
+  printf 'Install the crew at %s/, or set crew_dir in guild.conf.\n' "$crew_dir" >&2
   exit 1
 fi
 

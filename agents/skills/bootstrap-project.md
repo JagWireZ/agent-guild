@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: orchestrator
+stacks: any
+-->
+
 # Bootstrap a project from the template
 
 Scope: turn a copy of this template into an empty project with its own history and
@@ -39,7 +44,7 @@ Owner role: Orchestrator.
    (`docs/conventions.md`):
 
    ```bash
-   git add -A && git commit -m "chore: bootstrap from agents-on-deck"
+   git add -A && git commit -m "chore: bootstrap from agent-guild"
    ```
 
 4. Stay stack-free. Do not add `package.json`, `pyproject.toml`, a lockfile, a

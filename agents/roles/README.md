@@ -8,9 +8,12 @@ Roles are assigned, never assumed. An agent may hold one role per task unless th
 Orchestrator explicitly combines them — and never combines Implementer with
 Reviewer.
 
-All seven roles are staffed on the first project, one agent each. Security joins
-every dependency, secret, or configuration change; Docs keeper and Release are
-invoked per task rather than per change.
+Roles come from the project's `guild.conf` (`roles=`), not from a fixed
+list, subject to the Reviewer floor: a Reviewer whenever an Implementer is
+enabled, and never the author of the change. Security joins every dependency,
+secret, or configuration change when it is enabled; Docs keeper and Release are
+invoked per task rather than per change. A role the config does not enable is
+not staffed, and a project with no config has no roster at all.
 
 **One source of truth.** This file is the catalog and the staffing sequence.
 Each role's mission, procedure, artifact, gates and limits live only in its

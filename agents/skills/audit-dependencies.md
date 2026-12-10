@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: security
+stacks: any
+-->
+
 # Audit dependencies
 
 Scope: a verdict per **direct** dependency — need, maintenance, license, risk —

@@ -8,7 +8,7 @@
 #                   the folder that ships this script.
 #   host            a host project that keeps the crew in a subfolder: the host's
 #                   own Markdown, ADR index, catalogs and layout are checked,
-#                   crew_dir/ (default agents-on-deck) and overlay_dir/ (default
+#                   crew_dir/ (default agent-guild) and overlay_dir/ (default
 #                   crew-local) are excluded from the link, ADR and reference
 #                   scans, the crew's own catalogs are not required, and the
 #                   host contract is AGENTS.md at the host root.
@@ -47,15 +47,15 @@ esac
 
 # The crew folder and the overlay are the host's content by delivery, not by
 # authorship: their links and references belong to a crew-mode run. The two
-# names come from agents-on-deck.conf with the same documented defaults the host
+# names come from guild.conf with the same documented defaults the host
 # wrapper uses; the full parser arrives with the config validator.
-crew_dir="agents-on-deck"
+crew_dir="agent-guild"
 overlay_dir="crew-local"
-if [ "$mode" = "host" ] && [ -f "$PROJECT_ROOT/agents-on-deck.conf" ]; then
-  configured="$(sed -n 's/^[[:space:]]*crew_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/agents-on-deck.conf" |
+if [ "$mode" = "host" ] && [ -f "$PROJECT_ROOT/guild.conf" ]; then
+  configured="$(sed -n 's/^[[:space:]]*crew_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/guild.conf" |
     sed -e 's/[[:space:]]*$//' | sed -n '1p')"
   if [ -n "$configured" ]; then crew_dir="$configured"; fi
-  configured="$(sed -n 's/^[[:space:]]*overlay_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/agents-on-deck.conf" |
+  configured="$(sed -n 's/^[[:space:]]*overlay_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/guild.conf" |
     sed -e 's/[[:space:]]*$//' | sed -n '1p')"
   if [ -n "$configured" ]; then overlay_dir="$configured"; fi
 fi
@@ -178,7 +178,13 @@ if [ -f "$contract" ]; then
 
   for path in "$PROJECT_ROOT"/*/; do
     entry="$(basename "$path")"
-    case "$entry" in .git | node_modules | .freebuff | tmp) continue ;; esac
+    # Generated and tool-owned directories are not project layout: every Python
+    # host grows __pycache__/ and caches the moment a check runs, and requiring
+    # a contract line for each would make the docs check fail for no reason.
+    case "$entry" in
+      .git | node_modules | .freebuff | tmp) continue ;;
+      .venv | venv | __pycache__ | .pytest_cache | .mypy_cache | .ruff_cache | *.egg-info) continue ;;
+    esac
     if [ "$mode" = "host" ] &&
       { [ "$entry" = "$crew_dir" ] || [ "$entry" = "$overlay_dir" ]; }; then
       continue

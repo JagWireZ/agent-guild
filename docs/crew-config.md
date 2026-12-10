@@ -1,0 +1,123 @@
+# The crew config: `guild.conf`
+
+A host project that adopts the crew keeps one small file at its root,
+`guild.conf`. It defines **the agent team only**: which roles are
+staffed, which skills each role may use, which stack notes apply, and the run
+limits. It holds no project facts, no secrets, no URLs and no paths outside the
+project — those belong in the host's own `docs/`. The decision behind it is
+[0007](./decisions/0007-crew-as-subfolder.md).
+
+`scripts/check-crew.sh` validates the file, and `scripts/verify.sh` runs it as
+the `crew` check. A host with no config gets exit `3` from that check, which
+`verify.sh` counts as **skipped** — never as a pass.
+
+## Example
+
+```ini
+# guild.conf: the agent team only. No project facts.
+crew_version=0.3.0
+crew_dir=agent-guild
+overlay_dir=crew-local
+
+roles=orchestrator implementer tester reviewer security docs-keeper release
+
+skills.all=handoff
+skills.orchestrator=bootstrap-project choose-stack
+skills.implementer=add-feature fix-bug wire-verify
+skills.tester=add-test fix-bug
+skills.reviewer=review-diff
+skills.security=audit-dependencies
+skills.docs-keeper=record-decision
+skills.release=prepare-release
+
+stack_notes=node
+
+max_attempts=3
+max_turns=40
+```
+
+Every skill listed here names the role above it (or `any`) in its own header. The
+draft roster in the direction file also put `record-decision` under
+`skills.orchestrator`; that skill's header names the Docs keeper, so the `crew`
+check rejects it — which is the rule working, not a wording choice.
+
+## Keys
+
+| Key | Meaning | Validation |
+| --- | --- | --- |
+| `crew_version` | The crew version this project pinned | Required; must equal the crew folder's `.template-version` |
+| `crew_dir` | The delivered crew folder, relative to the project root | Defaults to `agent-guild`; the folder must exist |
+| `overlay_dir` | The optional project overlay | Defaults to `crew-local`; need not exist |
+| `roles` | Enabled roles, space-separated | Required; each needs `agents/roles/<role>.md` in the crew or the overlay |
+| `skills.<role>` | Skills that role may use | Each must exist in `agents/skills/` or the overlay, and its header must name that role or `any` |
+| `skills.all` | Skills every enabled role may use | Same existence and header check; no owner match required |
+| `stack_notes` | Stack notes to load from `agents/skills/stacks/` | Each needs `agents/skills/stacks/<name>.md` in the crew or the overlay |
+| `max_attempts` | Attempts per failing check | A number no greater than 3 |
+| `max_turns` | Agent turns per task | A number no greater than 40 |
+
+`roles` and `crew_version` are required: a file that sets neither describes no
+team and pins no crew, so it cannot be validated.
+
+The role floor is checked here, not by prose: `implementer` without `reviewer`
+fails the `crew` check. The Reviewer is still never the author of the change
+under review — no command proves author identity, so that half stays
+`Documented` (`docs/guardrails.md` §7).
+
+## Format and parser rules
+
+- One `key=value` per line. `#` starts a comment and must be on its own line;
+  blank lines are ignored.
+- Values are space-separated words. `crew_version`, `crew_dir`, `overlay_dir`,
+  `max_attempts` and `max_turns` take exactly one word; `roles`,
+  `skills.<role>`, `skills.all` and `stack_notes` take lists.
+- An unknown key, a duplicate key, or a line that is neither a comment nor
+  `key=value` fails, naming the line — a typo cannot silently disable a check.
+- A value may not contain a URL (`://`), start with `/`, or contain a `..`
+  segment: the file describes a team, not a location. Secrets are refused the
+  same way as anywhere else in the repository (`docs/guardrails.md` §3).
+- The same name in `overlay_dir` and `crew_dir` resolves to the overlay, so a
+  project can replace a role, skill or stack note without editing the crew.
+- The format is read by bash and by `node` with no new dependency
+  ([0003](./decisions/0003-dependency-and-license-policy.md)).
+
+## Skill headers
+
+Every file in `agents/skills/*.md` opens with a machine-readable block, so the
+validator never parses prose:
+
+```markdown
+<!-- crew-skill
+owner: implementer tester
+stacks: any
+-->
+```
+
+- `owner:` — one or more role names from `agents/roles/`, space-separated, or
+  `any`. A role may only be configured with a skill that names it or says `any`.
+- `stacks:` — stack notes that apply, or `any`.
+
+A listed skill with no block, an empty or malformed `owner:`/`stacks:` line, or
+an owner that names neither the configured role nor `any` fails the `crew`
+check. The human catalog stays in `agents/skills/README.md`; the header is the
+part a script reads.
+
+## Overlay
+
+`crew-local/` (or whatever `overlay_dir` names) mirrors the crew's relative
+paths: `agents/roles/<role>.md`, `agents/skills/<skill>.md`,
+`agents/skills/stacks/<name>.md`. It is optional, it is never required to exist,
+and it is never edited *into* the crew folder — that keeps the pin clean enough
+for a submodule upgrade to be a version move.
+
+## Exit status and enforcement
+
+| Status | Meaning |
+| --- | --- |
+| `0` | The config is valid against this crew and overlay |
+| `1` | At least one problem; every message names `guild.conf:<line>` and quotes the line |
+| `3` | No config at all: reported `skipped` by `verify.sh`, never passed |
+
+`PROJECT_ROOT` decides which config is validated, so a host wrapper validates the
+host's roster while the crew's own checks still run against the crew repository.
+Run it alone with `./scripts/check-crew.sh`, or through the gate with
+`./scripts/verify.sh --only crew`.

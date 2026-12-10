@@ -1,6 +1,6 @@
 # CREW.md
 
-This is the contract for any AI agent working on **Agents on Deck** itself — the
+This is the contract for any AI agent working on **Agent Guild** itself — the
 crew, not a project that adopts it. It is a baseline template for hiring an
 agentic coding team. Read this first, then `README.md` and `docs/guardrails.md`.
 
@@ -47,8 +47,15 @@ introduces it.
 │   ├── conventions.md     # naming, commits, testing, review
 │   ├── guardrails.md      # what agents may/may not do, and how it is enforced
 │   ├── ci-contract.md     # what any pipeline must do; provider-independent
+│   ├── crew-config.md     # the host roster file: keys, format, validation
 │   ├── decisions/         # one ADR per irreversible or surprising choice
 │   └── template-history/  # how this template was built; adopters delete it
+│       ├── README.md
+│       ├── TEMP-CHECKLIST.md       # retired build checklist (was at the root)
+│       ├── TEMP-REVIEW-ACTIONS.md  # retired review actions (was at the root)
+│       ├── build-skills-library.md
+│       ├── make-guardrails-enforced.md
+│       └── validation.md
 ├── agents/                # the agentic team
 │   ├── roles/             # who we "hire": mission, scope, handoff, hiring bar
 │   ├── prompts/           # self-contained task prompts with done criteria
@@ -61,10 +68,29 @@ introduces it.
     ├── verify.sh          # the one command that must pass before "done"
     ├── selftest.sh        # regression tests for the checks themselves
     ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
+    ├── check-crew.sh      # host roster: roles, skills, stack notes, limits
     ├── install-hooks.sh   # opt-in pre-commit hook -> verify.sh
     ├── check-scope.sh     # opt-in diff-scope check (SCOPE_PATHS)
     └── check-licenses.sh  # dependency license allow-list
 ```
+
+Every path above exists in this repository; `check-docs.sh` fails if a listed
+path is missing or a top-level path is unlisted. A project that adopts the crew
+keeps a different, smaller root — its own files, which are templates here and
+never this repository's own layout:
+
+| Host path | Source |
+| --- | --- |
+| `AGENTS.md` | copy of `agents/templates/AGENTS.host.md`, rewritten for the project |
+| `guild.conf` | written from the schema in `docs/crew-config.md` |
+| `scripts/verify.sh` | copy of `agents/templates/verify.host.sh` |
+| `agent-guild/` | this repository: submodule, clone or plain copy |
+| `crew-local/` | optional overlay at crew-relative paths; a name in both resolves to the overlay |
+
+A crew checkout contains no `AGENTS.md`, so the host's root `AGENTS.md` is the
+only contract an agent loads. Those host paths are deliberately not entries in
+the tree above: this repository does not run as a host, and its layout check
+would rightly report them missing.
 
 Placement rules:
 
@@ -105,6 +131,7 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | Check scope     | `SCOPE_PATHS="src/ tests/" ./scripts/verify.sh` |
 | Check licenses  | `./scripts/check-licenses.sh` |
 | Check docs      | `./scripts/check-docs.sh` |
+| Check crew config | `./scripts/check-crew.sh` |
 | Self-test       | `./scripts/selftest.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
 | Format      | _not configured yet_ |
@@ -120,10 +147,12 @@ own tree — `CREW_MODE=host PROJECT_ROOT=<host> ./scripts/check-docs.sh` — an
 
 ## Working as a team
 
-Agents are staffed by role, defined in `agents/roles/`. Do not take on a role you
-were not given; request a handoff instead. All seven roles are staffed on a
-project, one agent each; the sequence below is the default path through them.
-The default sequence is:
+Agents are staffed by role, defined in `agents/roles/`, and the roster comes from
+the project's `guild.conf` (`roles=`) rather than a fixed list. Do not
+take on a role you were not given; request a handoff instead. The role floor
+holds whatever the config says: a Reviewer whenever an Implementer is enabled,
+and never the author of the change. The sequence below is the default path
+through the enabled roles:
 
 ```
 Orchestrator → Implementer → Tester → Reviewer → (human gate) → Release
@@ -133,8 +162,9 @@ Orchestrator → Implementer → Tester → Reviewer → (human gate) → Releas
 - The **Orchestrator** owns scope: it says what is in and out of the task.
 - Each handoff carries an artifact: plan, diff, test report, or review notes. No
   verbal handoffs.
-- Skills are opt-in, not ambient: load the skill named for the task, and say
-  which one you used in the final message.
+- Skills are opt-in, not ambient: the Orchestrator resolves them from the
+  config and names them in the brief's **Skills** section; load the ones named
+  for your role, and say which you used in the final message.
 
 ## Guardrails (summary)
 

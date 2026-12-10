@@ -5,11 +5,11 @@ Template: copy this file to a host project's root as `AGENTS.md` and replace eve
 crew's own contract.
 
 This is the contract for any AI agent working in **<project>**, and the only
-contract loaded here. Read it first, then `agents-on-deck.conf`, the task brief,
+contract loaded here. Read it first, then `guild.conf`, the task brief,
 and `docs/guardrails.md`.
 
 The crew — roles, skills, workflows and the check scripts — lives in
-`agents-on-deck/`, a pinned copy of Agents on Deck (a git submodule by
+`agent-guild/`, a pinned copy of Agent Guild (a git submodule by
 preference). It is vendor content: read it, never edit it. Project-specific roles
 and skills go in the optional `crew-local/` overlay, at the same relative paths;
 a name present in both resolves to the overlay.
@@ -19,10 +19,10 @@ a name present in both resolves to the overlay.
 ```
 <project>/
 ├── AGENTS.md              # this contract (start here)
-├── agents-on-deck.conf    # the agent team: roles, skills, stack notes, limits
+├── guild.conf             # the agent team: roles, skills, stack notes, limits
 ├── scripts/
 │   └── verify.sh          # thin wrapper: sets PROJECT_ROOT, runs the crew's verify
-└── agents-on-deck/        # the crew: agents/, docs/, scripts/
+└── agent-guild/           # the crew: agents/, docs/, scripts/
 ```
 
 `crew-local/` appears only if you create the overlay. Add your own top-level
@@ -45,7 +45,7 @@ pass. `REQUIRE_TOOLING=1` turns a run with no project check into a failure, and
 
 ## Working as a team
 
-Agents are staffed by the roles enabled in `agents-on-deck.conf`; the
+Agents are staffed by the roles enabled in `guild.conf`; the
 Orchestrator reads that file, resolves each role's skills and names them in the
 task brief. A `reviewer` is required whenever an `implementer` is enabled, and the
 Reviewer is never the author of the change under review.
@@ -60,7 +60,7 @@ task, and say which one you used in the final message.
 
 ## Guardrails (summary)
 
-The registry with enforcement levels is the crew's `agents-on-deck/docs/guardrails.md`.
+The registry with enforcement levels is the crew's `agent-guild/docs/guardrails.md`.
 The config may tighten a limit; loosening one is an explicit, called-out change.
 The five human gates and the attempt/turn ceilings are not configurable.
 

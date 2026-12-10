@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: reviewer
+stacks: any
+-->
+
 # Review a diff
 
 Scope: one cold read of a change before it merges, ending in approve or request

@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: any
+stacks: any
+-->
+
 # Hand off a task
 
 Scope: transfer a task between roles so the next agent continues with no chat

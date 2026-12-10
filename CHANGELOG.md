@@ -4,6 +4,99 @@ Written for adopters: each entry says what a copy of the template must change,
 not what changed here. Versions follow SemVer; the `.template-version` file
 records the version a copy was taken from.
 
+## [0.3.0] — 2026-12-10
+
+The project is now **Agent Guild**. Only the names changed: the layout, the config
+keys and the checks are the ones `0.2.0` shipped. Entries below use the current
+names throughout: each records what that version's work added, and no tag was
+ever created under any of them.
+
+### Changed
+
+- The project and its crew folder are **Agent Guild** and `agent-guild/`.
+- The host roster is `guild.conf`. Its keys, schema, parser rules and validation
+  are unchanged (`docs/crew-config.md`).
+- `crew_dir` defaults to `agent-guild`, and `crew_version` must equal
+  `.template-version`, now `0.3.0`.
+
+### Upgrade notes
+
+No released version precedes this one: the tag is still the owner's gate, and no
+earlier name was ever tagged. If you are tracking the working tree, set
+`crew_version=0.3.0` in `guild.conf` and re-run `./scripts/verify.sh`; a
+`crew_version` that disagrees with `.template-version` fails the `crew` check.
+
+## [0.2.0] — 2026-12-10
+
+The crew can now live inside an existing project as an `agent-guild/`
+subfolder instead of replacing that project's tree. Submodule, clone and plain
+copy all use the same layout and the same commands.
+
+### Added
+
+- `guild.conf`: the host's roster — `crew_version`, `crew_dir`,
+  `overlay_dir`, `roles`, `skills.<role>`, `skills.all`, `stack_notes`,
+  `max_attempts`, `max_turns`. Schema and parser rules: `docs/crew-config.md`.
+- `scripts/check-crew.sh`, wired into `verify.sh` as the `crew` check. It
+  validates the roster and fails, naming the line, on a missing role, skill or
+  stack note, a skill whose owner header names another role, `implementer`
+  without `reviewer`, a limit above 3 attempts or 40 turns, a `crew_version`
+  that disagrees with the crew's `.template-version`, an unknown or duplicate
+  key, and a malformed or non-local value. Existing CI gains the check without
+  any change: no config reports `skipped` (exit 3), and a skip is never a pass.
+- `agents/templates/`: `AGENTS.host.md`, the host's contract, and
+  `verify.host.sh`, the host's thin `scripts/verify.sh` wrapper.
+- A machine-readable header block at the top of every `agents/skills/*.md`,
+  declaring the owning role and the stacks it applies to. The human catalog
+  stays in `agents/skills/README.md`.
+- `agents/skills/stacks/python.md`: the Python commands `verify.sh` already
+  discovers (`ruff check .`, `mypy .`, `pytest -q`, `pip-licenses`). No skill
+  has been run on Python, so the catalog marks every skill `Draft` for that
+  stack; only Node is proven (`docs/decisions/0005`).
+
+### Changed
+
+- The crew's contract is `CREW.md`, not `AGENTS.md`, and a crew checkout ships
+  no `AGENTS.md`. A host's root `AGENTS.md` is therefore the only contract
+  loaded, and a nested file can no longer override it.
+- Every script resolves `PROJECT_ROOT` (the environment wins, else the parent of
+  the script folder) and runs git as `git -C "$PROJECT_ROOT"`, so the checks act
+  on the host from a subfolder, a clone, a copy or a submodule.
+- The roster drives staffing and skills: there is no fixed seven-role team. The
+  Orchestrator reads the config first, resolves `skills.<role>` plus
+  `skills.all` with overlay precedence, and names them in the brief's new
+  **Skills** section. The Reviewer floor still applies.
+- `check-docs.sh` has crew and host modes; `verify.sh` derives the mode and runs
+  `selftest.sh` only in crew mode, so a host never wires in the crew's own
+  regression suite.
+- `TEMP-CHECKLIST.md` and `TEMP-REVIEW-ACTIONS.md` moved to
+  `docs/template-history/`; generated directories (`__pycache__`, `.venv`,
+  caches, `node_modules`) no longer count as project layout.
+
+### Upgrade notes
+
+A copy of 0.1.0 is a repository root; 0.2.0 is a crew a host keeps in a subfolder.
+Moving a copy forward:
+
+1. Write your root `AGENTS.md` from `agents/templates/AGENTS.host.md`. The crew's
+   old `AGENTS.md` is now `CREW.md` — rename it rather than keeping two
+   contracts in one tree.
+2. Move the crew into `agent-guild/` (submodule, clone or copy; commands in
+   `README.md`). Keeping it at the repository root still works and still runs:
+   the checks are project-root aware either way.
+3. Add `guild.conf` with `crew_version=0.2.0` and your roster.
+4. If the crew moved, replace the root `scripts/verify.sh` with
+   `agents/templates/verify.host.sh`; the crew's own scripts now live under
+   `agent-guild/scripts/`. A root-layout copy needs no change here.
+5. Delete the old root `TEMP-CHECKLIST.md` and `TEMP-REVIEW-ACTIONS.md`; they
+   are now under `docs/template-history/`, or delete that directory entirely.
+6. Re-run `./scripts/verify.sh`. The new `crew` check reports `skipped` until a
+   config exists, and `--list` now includes `crew`.
+
+Submodule and clone adopters upgrade by moving the pin: check out the new tag,
+bump `crew_version` to match `.template-version`, re-run `verify.sh`, commit the
+pointer.
+
 ## [0.1.0] — 2026-12-09
 
 First published version.

@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: docs-keeper
+stacks: any
+-->
+
 # Record a decision
 
 Scope: a five-minute ADR for one expensive-to-reverse choice, numbered and

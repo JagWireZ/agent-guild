@@ -13,9 +13,27 @@ Tester, then Reviewer (never the author). Human gates are named below.
 ## State when this brief was written
 
 - Baseline: commit `<sha>`, `<clean | dirty>` tree.
+- Roster: `guild.conf` pins `<crew_version>` and enables `<roles>`;
+  `./scripts/verify.sh --only crew` exits `<0, or the failure>`.
 - `<command>` currently `<what it does>` — quote the output, not a summary.
 - Relevant open decisions: `<decision record, or the blocking question>` — if one
   is unanswered, stop and name it. Do not invent policy to unblock yourself.
+
+## Skills
+
+Resolved by the Orchestrator from `guild.conf` before this brief was
+written: each enabled role's `skills.<role>` line plus `skills.all`, and the
+`stack_notes` entries, with the overlay (`overlay_dir`, default `crew-local/`)
+winning over the crew folder's copy. Load the skills named here:
+
+| Role | Skills | Stack notes |
+| --- | --- | --- |
+| `<role>` | `<skill>`, `<skill>` | `<note, or none>` |
+
+Write the skill names only, plus the path when the overlay overrides a file
+(`crew-local/agents/skills/<skill>.md`); a reader should not have to derive them
+from the config. A role with no skills keeps its row and says `none`. Do not
+write "the appropriate skills" — that is not a handoff.
 
 ## Declared paths
 

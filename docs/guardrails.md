@@ -112,10 +112,17 @@ leave a rule labeled "enforced" after its check is removed.
 - **Roles are assigned explicitly**; an agent does not self-promote into a role.
   — *Documented*
 - **Skills are named** in the final report when used. — *Advisory*
-- **All seven roles are staffed on the first project**, one agent per role.
-  Security sees every dependency, secret, or configuration change; Docs keeper
-  and Release are invoked per task. Implementer and Reviewer are never the same
-  agent on one change.
+- **Roles come from the config**: `roles=` in `guild.conf` names the
+  staffed roles, so the team is the roster the project asked for, not a fixed
+  seven. Security sees every dependency, secret, or configuration change when it
+  is enabled; Docs keeper and Release are invoked per task. — *Documented for
+  the roster as a whole; whether an agent actually holds the role is not
+  observable.*
+- **The role floor holds:** a Reviewer whenever an Implementer is enabled, and
+  the Reviewer is never the author of the change. — *Enforced for the floor by
+  `scripts/check-crew.sh`: a config with `implementer` and no `reviewer` fails
+  the `crew` check, and `verify.sh` counts it as a failure. Author identity stays
+  **Documented**: no command proves who wrote a change.*
 
 ### 8. Tool use and cost
 
@@ -140,6 +147,28 @@ Limits, sized to stop a runaway agent rather than a legitimate one:
 — *Documented. The attempt and turn caps are enforced by the harness that runs
 an agent, not by `scripts/verify.sh`, which cannot police its own budget. No
 command in this repository proves them, so they stay `Documented`.*
+
+### Limits the config may tighten
+
+A host's `guild.conf` may set the two caps **below** these defaults,
+never above. Schema: [`crew-config.md`](./crew-config.md).
+
+| Key | Default and ceiling | Configurable |
+| --- | --- | --- |
+| `max_attempts` | 3 | Down only; a value above 3 fails the `crew` check |
+| `max_turns` | 40 | Down only; a value above 40 fails the `crew` check |
+
+The five human gates in §2 are not keys at all: no config value adds, removes or
+weakens one, and the ceilings themselves (3 and 40) are fixed. A lower limit is a
+tightening and needs no approval; moving a ceiling needs the human and a change
+to this registry.
+
+`scripts/check-crew.sh`, run by `verify.sh` as the `crew` check, *Enforces* the
+file's own rules: unknown keys, duplicate keys, malformed lines, missing values,
+URLs or absolute paths, a missing role, skill or stack note, the Reviewer floor
+(an `implementer` with no `reviewer`), and both ceilings. It does not enforce
+obedience: whether a harness honours a lowered cap is outside this repository,
+so the caps stay `Documented` as enforcement.
 
 ## Gaps
 

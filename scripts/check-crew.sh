@@ -1,0 +1,373 @@
+#!/usr/bin/env bash
+# Validate a host's guild.conf against the crew folder and the overlay.
+# Schema, keys and every message this script can print: docs/crew-config.md.
+#
+# Exit status: 0 the config is valid; 1 at least one problem, each naming the
+# file and the offending line; 3 no config at all, which verify.sh counts as
+# skipped and never as a pass; 2 PROJECT_ROOT is not a directory.
+#
+# Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
+# this script's folder) is the host whose config is validated. The crew's roles,
+# skills and stack notes are read from <PROJECT_ROOT>/<crew_dir>/, and the
+# optional overlay from <PROJECT_ROOT>/<overlay_dir>/; a name present in both
+# resolves to the overlay. Nothing here calls git, so the same file works in a
+# submodule, a clone and a plain copy.
+set -uo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)" || exit 1
+requested_root="${PROJECT_ROOT:-$SCRIPT_DIR/..}"
+PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
+  printf 'error: PROJECT_ROOT is not a directory: %s\n' "$requested_root" >&2
+  exit 2
+}
+cd "$PROJECT_ROOT" || exit 2
+
+config="$PROJECT_ROOT/guild.conf"
+if [ ! -f "$config" ]; then
+  printf 'no guild.conf at %s; the crew check has nothing to validate (skipped).\n' "$config"
+  exit 3
+fi
+
+fail=0
+
+# bad <line> <problem> [raw line] -- a problem tied to a parsed line.
+bad() {
+  fail=$((fail + 1))
+  printf '  FAIL: guild.conf:%s: %s' "$1" "$2"
+  [ -n "${3:-}" ] && printf ' -- %s' "$3"
+  printf '\n'
+}
+
+# problem <text> -- a problem with the file as a whole (a missing key, say).
+problem() {
+  fail=$((fail + 1))
+  printf '  FAIL: guild.conf: %s\n' "$1"
+}
+
+# at_line <line> <raw> <text> -- name the line when there is one, else the file.
+at_line() {
+  local line="$1" raw="$2"
+  shift 2
+  if [ -n "$line" ]; then
+    bad "$line" "$*" "$raw"
+  else
+    problem "$*"
+  fi
+}
+
+trim() {
+  local v="$1"
+  v="${v#"${v%%[![:space:]]*}"}"
+  v="${v%"${v##*[![:space:]]}"}"
+  printf '%s' "$v"
+}
+
+count_words() {
+  local n=0 w
+  for w in $1; do n=$((n + 1)); done
+  printf '%s' "$n"
+}
+
+crew_version=""
+crew_dir="agent-guild"
+overlay_dir="crew-local"
+roles=""
+stack_notes=""
+max_attempts=""
+max_turns=""
+line_crew_version=""
+raw_crew_version=""
+line_crew_dir=""
+raw_crew_dir=""
+line_overlay_dir=""
+raw_overlay_dir=""
+line_roles=""
+raw_roles=""
+line_stack_notes=""
+raw_stack_notes=""
+line_max_attempts=""
+raw_max_attempts=""
+line_max_turns=""
+raw_max_turns=""
+skill_entries=""
+seen_keys=" "
+
+lineno=0
+while IFS= read -r raw || [ -n "$raw" ]; do
+  lineno=$((lineno + 1))
+  line="$(trim "$raw")"
+  [ -n "$line" ] || continue
+  case "$line" in '#'*) continue ;; esac
+
+  case "$line" in
+    *=*) ;;
+    *)
+      bad "$lineno" "line is neither a comment nor key=value" "$raw"
+      continue
+      ;;
+  esac
+
+  key="$(trim "${line%%=*}")"
+  value="$(trim "${line#*=}")"
+
+  case "$key" in
+    '' | *[!A-Za-z0-9._-]*)
+      bad "$lineno" "malformed key '$key'" "$raw"
+      continue
+      ;;
+  esac
+
+  case " $seen_keys " in
+    *" $key "*)
+      bad "$lineno" "duplicate key '$key'" "$raw"
+      continue
+      ;;
+  esac
+  seen_keys="$seen_keys$key "
+
+  case "$key" in
+    crew_version | crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | skills.all | skills.*) ;;
+    *)
+      bad "$lineno" "unknown key '$key'" "$raw"
+      continue
+      ;;
+  esac
+
+  case "$key" in
+    crew_version | crew_dir | overlay_dir | max_attempts | max_turns)
+      case "$value" in
+        '')
+          bad "$lineno" "$key needs a value" "$raw"
+          continue
+          ;;
+        *' '*)
+          bad "$lineno" "$key takes one value, not a list" "$raw"
+          continue
+          ;;
+      esac
+      ;;
+  esac
+
+  case "$value" in
+    *://*)
+      bad "$lineno" 'values may not contain URLs' "$raw"
+      continue
+      ;;
+  esac
+  case " $value " in
+    *' /'*)
+      bad "$lineno" 'values may not be absolute paths' "$raw"
+      continue
+      ;;
+    *' ..'*)
+      bad "$lineno" 'values may not point outside the project' "$raw"
+      continue
+      ;;
+  esac
+
+  case "$key" in
+    crew_version)
+      crew_version="$value"
+      line_crew_version="$lineno"
+      raw_crew_version="$raw"
+      ;;
+    crew_dir)
+      crew_dir="$value"
+      line_crew_dir="$lineno"
+      raw_crew_dir="$raw"
+      ;;
+    overlay_dir)
+      overlay_dir="$value"
+      line_overlay_dir="$lineno"
+      raw_overlay_dir="$raw"
+      ;;
+    roles)
+      roles="$value"
+      line_roles="$lineno"
+      raw_roles="$raw"
+      ;;
+    stack_notes)
+      stack_notes="$value"
+      line_stack_notes="$lineno"
+      raw_stack_notes="$raw"
+      ;;
+    max_attempts)
+      max_attempts="$value"
+      line_max_attempts="$lineno"
+      raw_max_attempts="$raw"
+      ;;
+    max_turns)
+      max_turns="$value"
+      line_max_turns="$lineno"
+      raw_max_turns="$raw"
+      ;;
+    skills.*)
+      skill_entries="${skill_entries}${key#skills.}"$'\x1f'"${value}"$'\x1f'"${lineno}"$'\x1f'"${raw}"$'\n'
+      ;;
+  esac
+done <"$config"
+
+# Required keys --------------------------------------------------------------
+[ -n "$crew_version" ] ||
+  problem 'crew_version is required: it pins the crew version this host expects'
+[ -n "$roles" ] ||
+  problem 'roles is required: a roster with no roles staffs nobody'
+
+# Crew folder and pinned version --------------------------------------------
+crew_root="$PROJECT_ROOT/$crew_dir"
+crew_present=1
+if [ ! -d "$crew_root" ]; then
+  crew_present=0
+  at_line "$line_crew_dir" "$raw_crew_dir" "crew_dir '$crew_dir' does not exist"
+fi
+
+if [ "$crew_present" -eq 1 ] && [ -n "$crew_version" ]; then
+  version_file="$crew_root/.template-version"
+  if [ ! -f "$version_file" ]; then
+    at_line "$line_crew_version" "$raw_crew_version" \
+      "the crew folder has no .template-version to compare crew_version with"
+  else
+    crew_version_actual="$(trim "$(sed -n '1p' "$version_file")")"
+    if [ "$crew_version" != "$crew_version_actual" ]; then
+      at_line "$line_crew_version" "$raw_crew_version" \
+        "crew_version $crew_version does not match the crew's .template-version ($crew_version_actual)"
+    fi
+  fi
+fi
+
+# Roles and the Reviewer floor ----------------------------------------------
+if [ "$crew_present" -eq 1 ] && [ -n "$roles" ]; then
+  for role in $roles; do
+    case "$role" in
+      *[!a-z0-9-]*)
+        bad "$line_roles" "malformed role name '$role'" "$raw_roles"
+        continue
+        ;;
+    esac
+    if [ ! -f "$crew_root/agents/roles/$role.md" ] &&
+      [ ! -f "$PROJECT_ROOT/$overlay_dir/agents/roles/$role.md" ]; then
+      bad "$line_roles" "role '$role' has no agents/roles/$role.md and no overlay file" "$raw_roles"
+    fi
+  done
+
+  case " $roles " in
+    *" implementer "*)
+      case " $roles " in
+        *" reviewer "*) ;;
+        *) bad "$line_roles" 'implementer is enabled without reviewer (the Reviewer floor)' "$raw_roles" ;;
+      esac
+      ;;
+  esac
+fi
+
+# Skills: existence, then the declared owner role ---------------------------
+skill_count=0
+if [ "$crew_present" -eq 1 ] && [ -n "$skill_entries" ]; then
+  while IFS=$'\x1f' read -r skill_role skill_value skill_line skill_raw; do
+    [ -n "$skill_role" ] || continue
+    if [ -z "$skill_value" ]; then
+      bad "$skill_line" "skills.$skill_role needs at least one skill" "$skill_raw"
+      continue
+    fi
+    if [ "$skill_role" != "all" ]; then
+      case " $roles " in
+        *" $skill_role "*) ;;
+        *)
+          bad "$skill_line" "skills.$skill_role names a role that 'roles' does not enable" "$skill_raw"
+          continue
+          ;;
+      esac
+    fi
+    for skill in $skill_value; do
+      skill_count=$((skill_count + 1))
+      skill_file=""
+      if [ -f "$PROJECT_ROOT/$overlay_dir/agents/skills/$skill.md" ]; then
+        skill_file="$PROJECT_ROOT/$overlay_dir/agents/skills/$skill.md"
+      elif [ -f "$crew_root/agents/skills/$skill.md" ]; then
+        skill_file="$crew_root/agents/skills/$skill.md"
+      fi
+      if [ -z "$skill_file" ]; then
+        bad "$skill_line" "skill '$skill' has no agents/skills/$skill.md and no overlay file" "$skill_raw"
+        continue
+      fi
+
+      block="$(sed -n '/<!-- crew-skill/,/-->/p' "$skill_file")"
+      if [ -z "$block" ]; then
+        bad "$skill_line" "skill '$skill' has no <!-- crew-skill --> header" "$skill_raw"
+        continue
+      fi
+      owner="$(printf '%s\n' "$block" |
+        sed -n 's/^[[:space:]]*owner[[:space:]]*:[[:space:]]*//p' | sed -n '1p')"
+      stacks="$(printf '%s\n' "$block" |
+        sed -n 's/^[[:space:]]*stacks[[:space:]]*:[[:space:]]*//p' | sed -n '1p')"
+      if [ -z "$owner" ]; then
+        bad "$skill_line" "skill '$skill' has no owner: line in its header" "$skill_raw"
+        continue
+      fi
+      case "$owner" in
+        *[!a-z0-9\ -]*)
+          bad "$skill_line" "skill '$skill' declares a malformed owner: '$owner'" "$skill_raw"
+          continue
+          ;;
+      esac
+      if [ -z "$stacks" ]; then
+        bad "$skill_line" "skill '$skill' has no stacks: line in its header" "$skill_raw"
+        continue
+      fi
+      if [ "$skill_role" != "all" ] && [ "$owner" != "any" ]; then
+        case " $owner " in
+          *" $skill_role "*) ;;
+          *)
+            bad "$skill_line" "skill '$skill' declares owner '$owner', but skills.$skill_role lists it" "$skill_raw"
+            continue
+            ;;
+        esac
+      fi
+    done
+  done <<<"$skill_entries"
+fi
+
+# Stack notes ---------------------------------------------------------------
+if [ "$crew_present" -eq 1 ] && [ -n "$stack_notes" ]; then
+  for note in $stack_notes; do
+    if [ ! -f "$crew_root/agents/skills/stacks/$note.md" ] &&
+      [ ! -f "$PROJECT_ROOT/$overlay_dir/agents/skills/stacks/$note.md" ]; then
+      bad "$line_stack_notes" \
+        "stack note '$note' has no agents/skills/stacks/$note.md and no overlay file" "$raw_stack_notes"
+    fi
+  done
+fi
+
+# Limits: numbers, and never above the guardrail ceiling ---------------------
+if [ -n "$max_attempts" ]; then
+  case "$max_attempts" in
+    *[!0-9]*)
+      bad "$line_max_attempts" "max_attempts must be a number, got '$max_attempts'" "$raw_max_attempts"
+      ;;
+    *)
+      if [ "$max_attempts" -gt 3 ]; then
+        bad "$line_max_attempts" "max_attempts $max_attempts exceeds the guardrail ceiling of 3" "$raw_max_attempts"
+      fi
+      ;;
+  esac
+fi
+if [ -n "$max_turns" ]; then
+  case "$max_turns" in
+    *[!0-9]*)
+      bad "$line_max_turns" "max_turns must be a number, got '$max_turns'" "$raw_max_turns"
+      ;;
+    *)
+      if [ "$max_turns" -gt 40 ]; then
+        bad "$line_max_turns" "max_turns $max_turns exceeds the guardrail ceiling of 40" "$raw_max_turns"
+      fi
+      ;;
+  esac
+fi
+
+if [ "$fail" -ne 0 ]; then
+  printf 'crew: %d problem(s) in guild.conf.\n' "$fail"
+  exit 1
+fi
+
+printf 'crew: guild.conf is valid (%s roles, %s skill reference(s), %s stack note(s)).\n' \
+  "$(count_words "$roles")" "$skill_count" "$(count_words "$stack_notes")"

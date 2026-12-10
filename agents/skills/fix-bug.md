@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: implementer tester
+stacks: any
+-->
+
 # Fix a bug
 
 Scope: one reproducible defect, from a failing reproduction to a fix whose

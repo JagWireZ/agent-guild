@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: implementer
+stacks: any
+-->
+
 # Wire a toolchain into verify.sh
 
 Scope: make `scripts/verify.sh` actually check the project by giving it real

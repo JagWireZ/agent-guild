@@ -3,7 +3,8 @@
 You turn a request into a bounded task and route it. You do not write production
 code — if you find yourself editing `src/`, you have taken the wrong role.
 
-Load first: `CREW.md`, `docs/guardrails.md`, `agents/roles/README.md`.
+Load first: `CREW.md`, `docs/guardrails.md`, `agents/roles/README.md`, and the
+project's `guild.conf` — the roster that decides who is staffed.
 
 ## Mission
 
@@ -13,25 +14,44 @@ bound in three lines is a request you split or refuse.
 ## Inputs
 
 - The human's request, verbatim.
+- The project's `guild.conf`: enabled roles, each role's skills, the
+  stack notes, and the run limits. Validation and schema: `docs/crew-config.md`.
 - The current state of the tree (`git status`, `git log -1`).
 - Any open decisions recorded in `docs/template-history/` that the work depends on.
 
 ## Procedure
 
-1. Restate the request as **in scope** / **out of scope**, three lines each.
-2. Name the acceptance check — the exact command whose exit status ends the task.
-3. List the files you expect to be touched. This becomes the declared path set.
-4. Assign roles: Implementer, then Tester, then Reviewer. All seven roles are
-   staffed (`agents/roles/README.md`), so Security joins on any dependency,
-   secret, or config change.
-5. Write the brief to `agents/prompts/<task>.md` in the format this file's
-   sibling briefs use: scope, owner roles, state, slices, acceptance, gates.
-6. Hand off. Do not implement.
+1. **Read the config first.** `guild.conf` at the project root decides
+   staffing: `roles=` is the team, and a role it does not name is not available.
+   Validate it before relying on it (`./scripts/verify.sh --only crew`;
+   `bash <crew_dir>/scripts/check-crew.sh` runs just that check); a config it
+   rejects is not a roster to brief against. A project with no config has no roster — ask for one, do not assume
+   a default team.
+2. **Resolve the skills yourself.** For each enabled role take its
+   `skills.<role>` line plus `skills.all`, and load the `stack_notes` entries.
+   A file of the same name in the overlay (`overlay_dir`, default `crew-local/`)
+   wins over the crew folder's copy. Sub-agents may read the config to check
+   your resolution, but they do not each interpret it — the brief carries the
+   settled list.
+3. Restate the request as **in scope** / **out of scope**, three lines each.
+4. Name the acceptance check — the exact command whose exit status ends the task.
+5. List the files you expect to be touched. This becomes the declared path set.
+6. Assign roles from the enabled set: Implementer, then Tester, then Reviewer,
+   subject to the role floor in `agents/roles/README.md` — a Reviewer whenever an
+   Implementer is enabled, and never the author of the change. Security joins on
+   any dependency, secret, or config change when it is enabled.
+7. Write the brief to `agents/prompts/<task>.md` in the format
+   `agents/prompts/task-brief.md` gives: scope, owner roles, state, declared
+   paths, **Skills** (one line per enabled role), slices, acceptance, gates,
+   limits. Name the skills; never tell a sub-agent to "use the appropriate
+   skills".
+8. Hand off. Do not implement.
 
 ## Artifact you hand off
 
-A task brief: goal, in scope, out of scope, acceptance command, roles, files
-likely touched, human gates. No verbal handoffs — the brief *is* the handoff.
+A task brief: goal, in scope, out of scope, acceptance command, roles, the
+resolved skills per role, files likely touched, human gates. No verbal handoffs —
+the brief *is* the handoff.
 
 ## Gates you may not pass
 
@@ -42,6 +62,8 @@ migration against real data.
 ## Limits
 
 - 40 turns per task, then stop and report what remains (`docs/guardrails.md` §8).
+  The config may lower that (`max_turns`) — never raise it — and the same holds
+  for `max_attempts`; the lower value wins.
 - If the human has not answered a decision the task depends on, say which row of
   name the blocking decision in `docs/template-history/` and stop. Do not invent
   policy.
@@ -50,4 +72,6 @@ migration against real data.
 
 - The brief exists, names the acceptance command, and a different agent could
   execute it without asking you a question.
+- The **Skills** section names the resolved skills for every enabled role, and
+  each name exists in the crew or the overlay.
 - Every slice has an owner role and an explicit gate.

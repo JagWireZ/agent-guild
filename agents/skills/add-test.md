@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: tester
+stacks: any
+-->
+
 # Add a test for existing behavior
 
 Scope: cover behavior that already ships and has no test, and prove the test can

@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: release
+stacks: any
+-->
+
 # Prepare a release
 
 Scope: notes, a rollback line and an approval log for a verified change, ready for

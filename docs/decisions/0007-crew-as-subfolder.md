@@ -25,17 +25,17 @@ name, plus the four small files it owns:
 ```
 my-project/
 ├── AGENTS.md            # thin host contract: names the crew, the config, verify
-├── agents-on-deck.conf  # the roster: roles, skills per role, stack notes, version
+├── guild.conf           # the roster: roles, skills per role, stack notes, version
 ├── scripts/
-│   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec agents-on-deck/scripts/verify.sh
+│   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec agent-guild/scripts/verify.sh
 ├── crew-local/          # optional overlay: project-specific roles and skills
-└── agents-on-deck/      # Agents on Deck: submodule, clone or plain copy
+└── agent-guild/         # Agent Guild: submodule, clone or plain copy
     ├── agents/
     ├── docs/
     └── scripts/
 ```
 
-The names `agents-on-deck/`, `agents-on-deck.conf` and `crew-local/` are fixed
+The names `agent-guild/`, `guild.conf` and `crew-local/` are fixed
 because the config and both contracts reference them. They stay visible and are
 not `.agents/`, which the community skills installer (`npx skills add`) already
 owns.
@@ -46,12 +46,12 @@ being the repository root or on having its own git history: scripts resolve a
 `PROJECT_ROOT` (environment variable wins, else the parent of the script folder)
 and run every git call as `git -C "$PROJECT_ROOT"`.
 
-**Config scope.** `agents-on-deck.conf` defines the agent team only — enabled roles,
+**Config scope.** `guild.conf` defines the agent team only — enabled roles,
 skills per role, `skills.all`, stack notes, the crew version, the folder names,
 and run limits. It holds no project facts, no secrets, no URLs or paths outside
 the project. Project facts belong in the host's own `docs/`.
 
-**Config format.** `agents-on-deck.conf` holds one `key=value` per line, `#`
+**Config format.** `guild.conf` holds one `key=value` per line, `#`
 comments, values space-separated. Unknown keys, duplicate keys and malformed
 lines fail. The format is parseable by the repo's bash tooling and by `node`
 without a new dependency
@@ -87,7 +87,7 @@ fails the build. With no config it reports `skipped` (exit 3) — never a pass.
 
 **Nested contract.** This repository's maintainers' contract is renamed from
 `AGENTS.md` to `CREW.md`, and a host-facing template ships as
-`agents/templates/AGENTS.host.md`. A host checkout of `agents-on-deck/` therefore
+`agents/templates/AGENTS.host.md`. A host checkout of `agent-guild/` therefore
 contains no `AGENTS.md`, and the host's root `AGENTS.md` is the only contract an agent
 loads. The crew's `selftest.sh` runs in the crew repo only and is not wired into
 a host's `verify.sh`.
@@ -110,3 +110,11 @@ a host's `verify.sh`.
   later.
 - Every path and command this decision adds must be documented in `CREW.md`,
   `README.md` and `CHANGELOG.md` in the change that adds it.
+
+## Names
+
+The names above are final (`0.3.0`, 2026-12-10): the project is **Agent Guild**,
+its crew folder is `agent-guild/` and the host roster is `guild.conf`, with
+`crew-local/` for the overlay. An earlier draft of this decision used different
+names; nothing was tagged or published under them, so there is no alias to keep
+and no migration to document.

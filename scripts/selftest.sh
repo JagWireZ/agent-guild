@@ -20,7 +20,7 @@ cd "$PROJECT_ROOT" || exit 1
 # reach them (verify.sh exports both before it runs this file).
 unset PROJECT_ROOT
 unset CREW_MODE
-work="$(mktemp -d "${TMPDIR:-/tmp}/agents-on-deck-selftest.XXXXXX")" || {
+work="$(mktemp -d "${TMPDIR:-/tmp}/agent-guild-selftest.XXXXXX")" || {
   printf 'selftest: could not create a temporary directory\n' >&2
   exit 1
 }
@@ -210,14 +210,14 @@ fi
 # Host mode: a host checks its own docs, never the crew folder's -------------
 if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md" ]; then
   d="$work/hostmode"
-  crew="$d/agents-on-deck"
+  crew="$d/agent-guild"
   mkdir -p "$crew/scripts" "$crew/docs" "$d/scripts" "$d/crew-local"
   cp "$root/scripts/verify.sh" "$root/scripts/check-licenses.sh" \
     "$root/scripts/check-scope.sh" "$root/scripts/check-docs.sh" "$crew/scripts/"
   printf 'printf "SELFTEST RAN\\n"\n' >"$crew/scripts/selftest.sh"
   printf '# Crew docs\n\n[broken](./missing.md)\n' >"$crew/docs/index.md"
   cp "$root/agents/templates/AGENTS.host.md" "$d/AGENTS.md"
-  : >"$d/agents-on-deck.conf"
+  : >"$d/guild.conf"
 
   out="$(PROJECT_ROOT="$d" bash "$crew/scripts/check-docs.sh" 2>&1)"
   rc=$?
@@ -238,6 +238,191 @@ if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/agents/templates/AGENTS.h
   expect_contains "crew verify run does wire in the crew selftest" 'SELFTEST RAN' "$out"
 else
   skipped "host-mode documentation checks (scripts or host template absent)"
+fi
+
+# Crew config validator ------------------------------------------------------
+# Every case builds its own roster and its own minimal crew tree, so nothing
+# depends on this repository's own guild.conf (there is none).
+if [ -f "$root/scripts/check-crew.sh" ]; then
+  crew_skill() { # dir name owner
+    local dir="$1" name="$2" owner="$3"
+    {
+      printf '<!-- crew-skill\n'
+      printf 'owner: %s\n' "$owner"
+      printf 'stacks: any\n'
+      printf -- '-->\n\n'
+      printf '# %s\n\nScope: fixture skill.\n' "$name"
+    } >"$dir/crew/agents/skills/$name.md"
+  }
+
+  crew_fixture() { # dir
+    local dir="$1" role
+    mkdir -p "$dir/scripts" "$dir/crew/agents/roles" "$dir/crew/agents/skills/stacks"
+    cp "$root/scripts/check-crew.sh" "$dir/scripts/"
+    printf '0.2.0\n' >"$dir/crew/.template-version"
+    for role in orchestrator implementer tester reviewer; do
+      printf '# %s\n' "$role" >"$dir/crew/agents/roles/$role.md"
+    done
+    crew_skill "$dir" handoff any
+    crew_skill "$dir" add-feature implementer
+    crew_skill "$dir" review-diff reviewer
+    printf '# Node stack notes\n' >"$dir/crew/agents/skills/stacks/node.md"
+  }
+
+  crew_config() { # dir
+    cat >"$1/guild.conf" <<'CONF'
+# fixture roster
+crew_version=0.2.0
+crew_dir=crew
+roles=orchestrator implementer reviewer
+skills.all=handoff
+skills.implementer=add-feature
+skills.reviewer=review-diff
+stack_notes=node
+max_attempts=2
+max_turns=10
+CONF
+  }
+
+  # Portable in-place edit: BSD sed has no `-i ''` that GNU sed accepts.
+  crew_edit() {
+    local file="$1"
+    shift
+    sed "$@" "$file" >"$file.new" && mv "$file.new" "$file"
+  }
+
+  crew_case() { # name want dir [pattern]
+    local name="$1" want="$2" dir="$3" pattern="${4:-}" out rc
+    out="$(cd "$dir" && bash scripts/check-crew.sh 2>&1)"
+    rc=$?
+    expect_exit "crew: $name" "$want" "$rc" "$out"
+    if [ -n "$pattern" ]; then
+      expect_contains "crew: $name names the offending line" "$pattern" "$out"
+    fi
+  }
+
+  d="$work/crew-valid"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_case "a valid config passes" 0 "$d" 'guild\.conf is valid'
+
+  d="$work/crew-none"
+  crew_fixture "$d"
+  crew_case "no config is skipped with exit 3" 3 "$d" 'no guild\.conf'
+
+  d="$work/crew-verify"
+  crew_fixture "$d"
+  cp "$root/scripts/verify.sh" "$d/scripts/"
+  out="$(cd "$d" && bash scripts/verify.sh --only crew 2>&1)"
+  rc=$?
+  expect_exit "crew: verify --only crew exits 0 when there is no config" 0 "$rc" "$out"
+  expect_contains "crew: verify counts a missing config as skipped" '    skipped' "$out"
+  expect_not_contains "crew: verify never counts a missing config as ok" '    ok' "$out"
+
+  d="$work/crew-role"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer reviewer ghost/'
+  crew_case "a role with no file fails" 1 "$d" 'guild\.conf:[0-9]+: .*ghost'
+
+  d="$work/crew-skill"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^skills.implementer=.*/skills.implementer=add-feature ghost-skill/'
+  crew_case "a skill that does not exist fails" 1 "$d" 'guild\.conf:[0-9]+: .*ghost-skill'
+
+  d="$work/crew-stack"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^stack_notes=.*/stack_notes=python/'
+  crew_case "a stack note that does not exist fails" 1 "$d" 'guild\.conf:[0-9]+: .*python'
+
+  d="$work/crew-reviewer"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer/'
+  crew_case "implementer without reviewer fails the floor" 1 "$d" 'guild\.conf:[0-9]+: .*Reviewer floor'
+
+  d="$work/crew-attempts"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^max_attempts=.*/max_attempts=4/'
+  crew_case "max_attempts above the ceiling fails" 1 "$d" 'guild\.conf:[0-9]+: .*max_attempts 4'
+
+  d="$work/crew-turns"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^max_turns=.*/max_turns=forty/'
+  crew_case "a non-numeric max_turns fails" 1 "$d" 'guild\.conf:[0-9]+: .*max_turns must be a number'
+
+  d="$work/crew-version"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^crew_version=.*/crew_version=9.9.9/'
+  crew_case "a crew_version mismatch fails" 1 "$d" 'guild\.conf:[0-9]+: .*9\.9\.9'
+
+  d="$work/crew-dir"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^crew_dir=.*/crew_dir=missing-crew/'
+  crew_case "a missing crew_dir fails" 1 "$d" 'guild\.conf:[0-9]+: .*missing-crew'
+
+  d="$work/crew-unknown"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'staffing=all\n' >>"$d/guild.conf"
+  crew_case "an unknown key fails" 1 "$d" 'guild\.conf:[0-9]+: .*staffing'
+
+  d="$work/crew-owner"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/guild.conf" 's/^skills.implementer=.*/skills.orchestrator=add-feature/'
+  crew_case "a skill owned by another role fails" 1 "$d" 'guild\.conf:[0-9]+: .*declares owner'
+
+  d="$work/crew-duplicate"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'roles=reviewer\n' >>"$d/guild.conf"
+  crew_case "a duplicate key fails" 1 "$d" 'guild\.conf:[0-9]+: .*duplicate key'
+
+  d="$work/crew-malformed"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'roles orchestrator\n' >>"$d/guild.conf"
+  crew_case "a line that is not key=value fails" 1 "$d" 'guild\.conf:[0-9]+: .*neither a comment'
+
+  d="$work/crew-url"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'overlay_dir=https://example.invalid/crew\n' >>"$d/guild.conf"
+  crew_case "a URL in a value fails" 1 "$d" 'guild\.conf:[0-9]+: .*URLs'
+
+  d="$work/crew-noheader"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/crew/agents/skills/add-feature.md" '1,5d'
+  crew_case "a skill with no header fails" 1 "$d" 'guild\.conf:[0-9]+: .*has no <!-- crew-skill'
+
+  d="$work/crew-badheader"
+  crew_fixture "$d"
+  crew_config "$d"
+  crew_edit "$d/crew/agents/skills/add-feature.md" 's/^owner: implementer$/owner: Implementer!*/'
+  crew_case "a malformed owner header fails" 1 "$d" 'guild\.conf:[0-9]+: .*malformed owner'
+
+  d="$work/crew-overlay"
+  crew_fixture "$d"
+  crew_config "$d"
+  mkdir -p "$d/overlay/agents/skills" "$d/overlay/agents/roles"
+  printf '# tester\n' >"$d/overlay/agents/roles/tester.md"
+  {
+    printf '<!-- crew-skill\nowner: tester\nstacks: any\n-->\n\n# extra\n'
+  } >"$d/overlay/agents/skills/extra.md"
+  printf 'overlay_dir=overlay\n' >>"$d/guild.conf"
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer reviewer tester/'
+  crew_edit "$d/guild.conf" 's/^skills.all=.*/skills.all=handoff extra/'
+  crew_case "the overlay supplies a role and a skill" 0 "$d" 'guild\.conf is valid'
+else
+  skipped "crew config validator (scripts/check-crew.sh absent)"
 fi
 
 printf '\nselftest: %d passed, %d failed, %d skipped.\n' "$pass" "$fail" "$skip"

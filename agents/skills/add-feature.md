@@ -1,3 +1,8 @@
+<!-- crew-skill
+owner: implementer
+stacks: any
+-->
+
 # Add a scoped feature
 
 Scope: take one feature request from an approved path set to a passing check,
