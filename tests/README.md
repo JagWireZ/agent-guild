@@ -10,5 +10,5 @@ they go in `tests/foo/bar.test.ts`. Subdirectories:
 No runner is configured yet. When you add one, wire it into `scripts/verify.sh`
 that same change — a test command nobody runs is not coverage.
 
-Test reports belong to the Tester role (`agents/roles/`): the command run, its
+Test reports belong to the Gauntlet role (`agents/roles/`): the command run, its
 exit status, and anything that could not run.

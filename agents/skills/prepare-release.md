@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: release
+owner: dispatcher
 stacks: any
 -->
 
@@ -8,7 +8,7 @@ stacks: any
 Scope: notes, a rollback line and an approval log for a verified change, ready for
 the human gate. Not in scope: tagging, pushing, publishing or deploying — this
 skill stops one step before all four (`docs/guardrails.md` §2).
-Owner role: Release.
+Owner role: Dispatcher.
 
 ## Inputs
 

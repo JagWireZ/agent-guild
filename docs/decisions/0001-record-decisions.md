@@ -15,6 +15,7 @@ Index:
 | 0005 | First project stack                     | accepted |
 | 0006 | Distribution and versioning             | accepted |
 | 0007 | The crew is a configurable subfolder    | accepted |
+| 0008 | Roles are named by call sign            | accepted |
 
 ## Template
 

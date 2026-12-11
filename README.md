@@ -26,6 +26,7 @@ ships no competing `AGENTS.md`, so the host's contract always wins.
 | `docs/ci-contract.md` | Provider-neutral pipeline contract; no CI config is vendored |
 | `docs/architecture.md` | Stack and component map (blank until a stack is chosen) |
 | `docs/conventions.md` | Naming, commits, testing, review |
+| `docs/meet-the-team.md` | The roster in plain language: a portrait, one paragraph and one handoff per role |
 | `docs/decisions/` | Decision records with context and consequences |
 | `agents/roles/` | The team: mission, allowed scope, handoff artifact, hiring bar |
 | `agents/skills/` | Reusable procedures, loaded on demand |
@@ -59,18 +60,19 @@ Stated plainly, because each of these gets assumed:
   migrations against real data stay with a human, and nothing here performs
   them.
 - **Not a guarantee of correct code.** It makes agents predictable and
-  checkable, not right. Reviewer independence only holds if you staff it.
+  checkable, not right. Inspector independence only holds if you staff it.
 
 ## How the team is structured
 
 ```
-Orchestrator → Implementer → Tester → Reviewer → human gate → Release
+Captain → Builder → Gauntlet → Inspector → human gate → Dispatcher
 ```
 
 Roles are staffed, not assumed. The catalog in [`agents/roles/`](./agents/roles/)
 states for each role what it owns, what it must not touch, and the artifact it
-hands over. The reviewer is never the author. Skills are opt-in and named
-explicitly in the agent's final report.
+hands over. The inspector is never the author. Skills are opt-in and named
+explicitly in the agent's final report. For a plain-language tour with a portrait
+per role, see [`docs/meet-the-team.md`](./docs/meet-the-team.md).
 
 ## Guardrails
 

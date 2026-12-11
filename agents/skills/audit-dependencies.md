@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: security
+owner: sentinel
 stacks: any
 -->
 
@@ -10,7 +10,7 @@ against the allow-list in `docs/decisions/0003`. Not in scope: installing,
 upgrading or removing anything (the owner approves every dependency), and
 re-scanning the whole tree by hand — `scripts/check-licenses.sh` already covers
 transitive dependencies, which is where the surprises live.
-Owner role: Security.
+Owner role: Sentinel.
 
 ## Inputs
 

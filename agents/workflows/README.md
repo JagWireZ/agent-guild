@@ -25,10 +25,10 @@ Roles: <role> → <role> → human → <role>
 <observable end state>
 ```
 
-## Reviewer independence
+## Inspector independence
 
 The agent that wrote a change never reviews it. Encode it against the agent, not
-the run: if one agent holds several roles on a task, Reviewer is the one slot it
+the run: if one agent holds several roles on a task, Inspector is the one slot it
 cannot hold. A diff reviewed by its own author is unreviewed, and the change is
 reported as such rather than approved.
 

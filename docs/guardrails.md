@@ -9,7 +9,7 @@ document is the registry: every rule, its level, and its owner.
 | Level | Meaning | Breaking it means |
 | --- | --- | --- |
 | **Enforced** | A command fails, or the action is technically impossible without a human | `scripts/verify.sh` exits non-zero, or the action was blocked |
-| **Documented** | Written here and in `CREW.md`; a human reviews the diff | Reviewer must call it out explicitly |
+| **Documented** | Written here and in `CREW.md`; a human reviews the diff | Inspector must call it out explicitly |
 | **Advisory** | Guidance and taste; not mechanically checked | Discussed in review, not a failure |
 
 Never upgrade a rule to "enforced" without a command that proves it, and never
@@ -106,7 +106,7 @@ leave a rule labeled "enforced" after its check is removed.
 
 ### 7. Team
 
-- **Reviewer is not the author.** — *Documented. `agents/workflows/` states the
+- **Inspector is not the author.** — *Documented. `agents/workflows/` states the
   convention but ships no executable workflow, so nothing fails when it is
   broken; the human gate is the enforcement.*
 - **Roles are assigned explicitly**; an agent does not self-promote into a role.
@@ -114,13 +114,13 @@ leave a rule labeled "enforced" after its check is removed.
 - **Skills are named** in the final report when used. — *Advisory*
 - **Roles come from the config**: `roles=` in `guild.conf` names the
   staffed roles, so the team is the roster the project asked for, not a fixed
-  seven. Security sees every dependency, secret, or configuration change when it
-  is enabled; Docs keeper and Release are invoked per task. — *Documented for
+  seven. Sentinel sees every dependency, secret, or configuration change when it
+  is enabled; Scribe and Dispatcher are invoked per task. — *Documented for
   the roster as a whole; whether an agent actually holds the role is not
   observable.*
-- **The role floor holds:** a Reviewer whenever an Implementer is enabled, and
-  the Reviewer is never the author of the change. — *Enforced for the floor by
-  `scripts/check-crew.sh`: a config with `implementer` and no `reviewer` fails
+- **The role floor holds:** an Inspector whenever a Builder is enabled, and
+  the Inspector is never the author of the change. — *Enforced for the floor by
+  `scripts/check-crew.sh`: a config with `builder` and no `inspector` fails
   the `crew` check, and `verify.sh` counts it as a failure. Author identity stays
   **Documented**: no command proves who wrote a change.*
 
@@ -165,8 +165,8 @@ to this registry.
 
 `scripts/check-crew.sh`, run by `verify.sh` as the `crew` check, *Enforces* the
 file's own rules: unknown keys, duplicate keys, malformed lines, missing values,
-URLs or absolute paths, a missing role, skill or stack note, the Reviewer floor
-(an `implementer` with no `reviewer`), and both ceilings. It does not enforce
+URLs or absolute paths, a missing role, skill or stack note, the Inspector floor
+(a `builder` with no `inspector`), and both ceilings. It does not enforce
 obedience: whether a harness honours a lowered cap is outside this repository,
 so the caps stay `Documented` as enforcement.
 

@@ -13,7 +13,7 @@ the skill they expect the agent to load.
 
 | Prompt | Role | Purpose |
 | --- | --- | --- |
-| [`task-brief.md`](./task-brief.md) | Orchestrator | Template: scope, declared paths, slices with acceptance commands, human gates, limits |
+| [`task-brief.md`](./task-brief.md) | Captain | Template: scope, declared paths, slices with acceptance commands, human gates, limits |
 
 The Phase 1 and Phase 3 work orders that built this template now live in
 [`docs/template-history/`](../../docs/template-history/); they are history, not

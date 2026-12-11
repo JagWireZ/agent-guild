@@ -37,7 +37,7 @@ Design rules for the template itself:
 ## Invariants
 
 - `./scripts/verify.sh` exits 0 on a fresh clone with no setup.
-- The reviewer is never the author of the change under review.
+- The inspector is never the author of the change under review.
 - No rule is listed with a level stronger than its enforcement.
 - Documentation references resolve: `scripts/check-docs.sh` fails on a broken
   relative link, an unlisted ADR, role or skill, or a stale checklist reference.

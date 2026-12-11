@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: implementer
+owner: builder
 stacks: any
 -->
 
@@ -11,7 +11,7 @@ adding dependencies the stack does not need, choosing the stack
 (`choose-stack` does that), or editing `verify.sh`'s discovery logic — if the
 discovery cannot see your toolchain, that is a template bug to report, not to
 patch around here.
-Owner role: Implementer.
+Owner role: Builder.
 
 ## Inputs
 

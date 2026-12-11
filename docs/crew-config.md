@@ -19,16 +19,16 @@ crew_version=0.3.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 
-roles=orchestrator implementer tester reviewer security docs-keeper release
+roles=captain builder gauntlet inspector sentinel scribe dispatcher
 
 skills.all=handoff
-skills.orchestrator=bootstrap-project choose-stack
-skills.implementer=add-feature fix-bug wire-verify
-skills.tester=add-test fix-bug
-skills.reviewer=review-diff
-skills.security=audit-dependencies
-skills.docs-keeper=record-decision
-skills.release=prepare-release
+skills.captain=bootstrap-project choose-stack
+skills.builder=add-feature fix-bug wire-verify
+skills.gauntlet=add-test fix-bug
+skills.inspector=review-diff
+skills.sentinel=audit-dependencies
+skills.scribe=record-decision
+skills.dispatcher=prepare-release
 
 stack_notes=node
 
@@ -38,7 +38,7 @@ max_turns=40
 
 Every skill listed here names the role above it (or `any`) in its own header. The
 draft roster in the direction file also put `record-decision` under
-`skills.orchestrator`; that skill's header names the Docs keeper, so the `crew`
+`skills.captain`; that skill's header names the Scribe, so the `crew`
 check rejects it — which is the rule working, not a wording choice.
 
 ## Keys
@@ -58,8 +58,8 @@ check rejects it — which is the rule working, not a wording choice.
 `roles` and `crew_version` are required: a file that sets neither describes no
 team and pins no crew, so it cannot be validated.
 
-The role floor is checked here, not by prose: `implementer` without `reviewer`
-fails the `crew` check. The Reviewer is still never the author of the change
+The role floor is checked here, not by prose: `builder` without `inspector`
+fails the `crew` check. The Inspector is still never the author of the change
 under review — no command proves author identity, so that half stays
 `Documented` (`docs/guardrails.md` §7).
 
@@ -87,7 +87,7 @@ validator never parses prose:
 
 ```markdown
 <!-- crew-skill
-owner: implementer tester
+owner: builder gauntlet
 stacks: any
 -->
 ```

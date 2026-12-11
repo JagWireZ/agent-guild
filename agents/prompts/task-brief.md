@@ -7,8 +7,9 @@ bracket. Delete any section that genuinely does not apply and say why in
 Scope: <one sentence: what this task changes>. Not in scope: <the adjacent thing
 someone will assume is included>.
 
-Owner role: Orchestrator wrote this brief. It hands work to Implementer, then
-Tester, then Reviewer (never the author). Human gates are named below.
+Owner role: Captain wrote this brief. It hands work to Builder, then Gauntlet,
+then Inspector (never the author). Sentinel and Scribe join when the change
+touches their areas. Human gates are named below.
 
 ## State when this brief was written
 
@@ -21,7 +22,7 @@ Tester, then Reviewer (never the author). Human gates are named below.
 
 ## Skills
 
-Resolved by the Orchestrator from `guild.conf` before this brief was
+Resolved by the Captain from `guild.conf` before this brief was
 written: each enabled role's `skills.<role>` line plus `skills.all`, and the
 `stack_notes` entries, with the overlay (`overlay_dir`, default `crew-local/`)
 winning over the crew folder's copy. Load the skills named here:

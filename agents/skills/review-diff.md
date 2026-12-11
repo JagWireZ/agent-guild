@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: reviewer
+owner: inspector
 stacks: any
 -->
 
@@ -7,9 +7,9 @@ stacks: any
 
 Scope: one cold read of a change before it merges, ending in approve or request
 changes. Not in scope: rewriting the change (the author owns the fix), approval
-with a blocking finding open, or reviewing your own work — the Reviewer is never
+with a blocking finding open, or reviewing your own work — the Inspector is never
 the author of the diff (`CREW.md`, `docs/conventions.md`).
-Owner role: Reviewer.
+Owner role: Inspector.
 
 ## Inputs
 

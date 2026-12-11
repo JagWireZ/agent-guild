@@ -23,7 +23,7 @@ Every skill file opens with a block the validator reads, so
 
 ```markdown
 <!-- crew-skill
-owner: implementer tester
+owner: builder gauntlet
 stacks: any
 -->
 ```
@@ -41,16 +41,16 @@ A skill listed in `guild.conf` with no block, an empty `owner:` or
 
 | Skill | Owner role | Trigger | Node | Python |
 | --- | --- | --- | --- | --- |
-| `bootstrap-project` | Orchestrator | Empty repo, no stack chosen | Active | Draft |
-| `choose-stack` | Orchestrator + Docs keeper | Before the first line of code | Active | Draft |
-| `wire-verify` | Implementer | New tooling added; `verify.sh` must learn it | Active | Draft |
-| `add-feature` | Implementer | Scoped feature request | Active | Draft |
-| `fix-bug` | Implementer + Tester | Reproducible defect | Active | Draft |
-| `add-test` | Tester | Behavior exists without coverage | Active | Draft |
-| `review-diff` | Reviewer | Before any merge | Active | Draft |
-| `audit-dependencies` | Security | New dependency proposed | Active | Draft |
-| `record-decision` | Docs keeper | Expensive-to-reverse choice | Active | Draft |
-| `prepare-release` | Release | Verified change ready to ship | Active | Draft |
+| `bootstrap-project` | Captain | Empty repo, no stack chosen | Active | Draft |
+| `choose-stack` | Captain + Scribe | Before the first line of code | Active | Draft |
+| `wire-verify` | Builder | New tooling added; `verify.sh` must learn it | Active | Draft |
+| `add-feature` | Builder | Scoped feature request | Active | Draft |
+| `fix-bug` | Builder + Gauntlet | Reproducible defect | Active | Draft |
+| `add-test` | Gauntlet | Behavior exists without coverage | Active | Draft |
+| `review-diff` | Inspector | Before any merge | Active | Draft |
+| `audit-dependencies` | Sentinel | New dependency proposed | Active | Draft |
+| `record-decision` | Scribe | Expensive-to-reverse choice | Active | Draft |
+| `prepare-release` | Dispatcher | Verified change ready to ship | Active | Draft |
 | `handoff` | Any | Task moves between roles | Active | Draft |
 
 Statuses are stated **per stack**, `Planned` → `Draft` → `Active`, because proof

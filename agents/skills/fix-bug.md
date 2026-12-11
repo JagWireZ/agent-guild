@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: implementer tester
+owner: builder gauntlet
 stacks: any
 -->
 
@@ -9,7 +9,7 @@ Scope: one reproducible defect, from a failing reproduction to a fix whose
 regression test would have caught it. Not in scope: refactoring the defect did
 not require, fixing by deleting the assertion, or "fixing" a suspicion you could
 not reproduce.
-Owner role: Implementer, with the Tester for the reproduction.
+Owner role: Builder, with the Gauntlet for the reproduction.
 
 ## Inputs
 

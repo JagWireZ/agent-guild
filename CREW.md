@@ -48,6 +48,8 @@ introduces it.
 │   ├── guardrails.md      # what agents may/may not do, and how it is enforced
 │   ├── ci-contract.md     # what any pipeline must do; provider-independent
 │   ├── crew-config.md     # the host roster file: keys, format, validation
+│   ├── meet-the-team.md   # the roster in plain language, one portrait per role
+│   ├── avatars/           # portraits used by meet-the-team.md
 │   ├── decisions/         # one ADR per irreversible or surprising choice
 │   └── template-history/  # how this template was built; adopters delete it
 │       ├── README.md
@@ -150,19 +152,22 @@ own tree — `CREW_MODE=host PROJECT_ROOT=<host> ./scripts/check-docs.sh` — an
 Agents are staffed by role, defined in `agents/roles/`, and the roster comes from
 the project's `guild.conf` (`roles=`) rather than a fixed list. Do not
 take on a role you were not given; request a handoff instead. The role floor
-holds whatever the config says: a Reviewer whenever an Implementer is enabled,
+holds whatever the config says: an Inspector whenever a Builder is enabled,
 and never the author of the change. The sequence below is the default path
 through the enabled roles:
 
 ```
-Orchestrator → Implementer → Tester → Reviewer → (human gate) → Release
+Captain → Builder → Gauntlet → Inspector → (human gate) → Dispatcher
 ```
 
-- The **Reviewer** must not be the agent that wrote the change.
-- The **Orchestrator** owns scope: it says what is in and out of the task.
+Sentinel and Scribe join when the change touches security or docs; a release is
+prepared by Dispatcher and the human owner controls publishing.
+
+- The **Inspector** must not be the agent that wrote the change.
+- The **Captain** owns scope: it says what is in and out of the task.
 - Each handoff carries an artifact: plan, diff, test report, or review notes. No
   verbal handoffs.
-- Skills are opt-in, not ambient: the Orchestrator resolves them from the
+- Skills are opt-in, not ambient: the Captain resolves them from the
   config and names them in the brief's **Skills** section; load the ones named
   for your role, and say which you used in the final message.
 

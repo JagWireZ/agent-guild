@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: tester
+owner: gauntlet
 stacks: any
 -->
 
@@ -9,7 +9,7 @@ Scope: cover behavior that already ships and has no test, and prove the test can
 fail. Not in scope: changing the behavior to suit the test (that is `fix-bug` or
 `add-feature`), asserting internals, or keeping a test that passes with the
 behavior removed.
-Owner role: Tester.
+Owner role: Gauntlet.
 
 ## Inputs
 

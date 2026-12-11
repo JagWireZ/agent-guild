@@ -4,6 +4,24 @@ Written for adopters: each entry says what a copy of the template must change,
 not what changed here. Versions follow SemVer; the `.template-version` file
 records the version a copy was taken from.
 
+## [Unreleased]
+
+### Changed
+
+- Roles are named by call sign — `captain`, `builder`, `gauntlet`, `inspector`,
+  `sentinel`, `scribe`, `dispatcher` — with the craft kept as the role's
+  description (`docs/decisions/0008`). The role files, the skill `owner:`
+  headers and the catalog all use the call signs; the Inspector floor keeps its
+  meaning (`builder` requires `inspector`).
+
+### Upgrade notes
+
+- Rename the values in `guild.conf`: `roles=`, every `skills.<role>` key, and
+  any overlay skill's `owner:` line. The old craft names are gone, so a stale
+  roster fails the `crew` check rather than silently staffing nobody.
+- `docs/template-history/` still uses the old names; it is history and needs no
+  edit.
+
 ## [0.3.0] — 2026-12-10
 
 The project is now **Agent Guild**. Only the names changed: the layout, the config

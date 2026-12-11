@@ -260,12 +260,12 @@ if [ -f "$root/scripts/check-crew.sh" ]; then
     mkdir -p "$dir/scripts" "$dir/crew/agents/roles" "$dir/crew/agents/skills/stacks"
     cp "$root/scripts/check-crew.sh" "$dir/scripts/"
     printf '0.2.0\n' >"$dir/crew/.template-version"
-    for role in orchestrator implementer tester reviewer; do
+    for role in captain builder gauntlet inspector; do
       printf '# %s\n' "$role" >"$dir/crew/agents/roles/$role.md"
     done
     crew_skill "$dir" handoff any
-    crew_skill "$dir" add-feature implementer
-    crew_skill "$dir" review-diff reviewer
+    crew_skill "$dir" add-feature builder
+    crew_skill "$dir" review-diff inspector
     printf '# Node stack notes\n' >"$dir/crew/agents/skills/stacks/node.md"
   }
 
@@ -274,10 +274,10 @@ if [ -f "$root/scripts/check-crew.sh" ]; then
 # fixture roster
 crew_version=0.2.0
 crew_dir=crew
-roles=orchestrator implementer reviewer
+roles=captain builder inspector
 skills.all=handoff
-skills.implementer=add-feature
-skills.reviewer=review-diff
+skills.builder=add-feature
+skills.inspector=review-diff
 stack_notes=node
 max_attempts=2
 max_turns=10
@@ -322,13 +322,13 @@ CONF
   d="$work/crew-role"
   crew_fixture "$d"
   crew_config "$d"
-  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer reviewer ghost/'
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=captain builder inspector ghost/'
   crew_case "a role with no file fails" 1 "$d" 'guild\.conf:[0-9]+: .*ghost'
 
   d="$work/crew-skill"
   crew_fixture "$d"
   crew_config "$d"
-  crew_edit "$d/guild.conf" 's/^skills.implementer=.*/skills.implementer=add-feature ghost-skill/'
+  crew_edit "$d/guild.conf" 's/^skills.builder=.*/skills.builder=add-feature ghost-skill/'
   crew_case "a skill that does not exist fails" 1 "$d" 'guild\.conf:[0-9]+: .*ghost-skill'
 
   d="$work/crew-stack"
@@ -337,11 +337,11 @@ CONF
   crew_edit "$d/guild.conf" 's/^stack_notes=.*/stack_notes=python/'
   crew_case "a stack note that does not exist fails" 1 "$d" 'guild\.conf:[0-9]+: .*python'
 
-  d="$work/crew-reviewer"
+  d="$work/crew-inspector"
   crew_fixture "$d"
   crew_config "$d"
-  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer/'
-  crew_case "implementer without reviewer fails the floor" 1 "$d" 'guild\.conf:[0-9]+: .*Reviewer floor'
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=captain builder/'
+  crew_case "builder without inspector fails the floor" 1 "$d" 'guild\.conf:[0-9]+: .*Inspector floor'
 
   d="$work/crew-attempts"
   crew_fixture "$d"
@@ -376,19 +376,19 @@ CONF
   d="$work/crew-owner"
   crew_fixture "$d"
   crew_config "$d"
-  crew_edit "$d/guild.conf" 's/^skills.implementer=.*/skills.orchestrator=add-feature/'
+  crew_edit "$d/guild.conf" 's/^skills.builder=.*/skills.captain=add-feature/'
   crew_case "a skill owned by another role fails" 1 "$d" 'guild\.conf:[0-9]+: .*declares owner'
 
   d="$work/crew-duplicate"
   crew_fixture "$d"
   crew_config "$d"
-  printf 'roles=reviewer\n' >>"$d/guild.conf"
+  printf 'roles=inspector\n' >>"$d/guild.conf"
   crew_case "a duplicate key fails" 1 "$d" 'guild\.conf:[0-9]+: .*duplicate key'
 
   d="$work/crew-malformed"
   crew_fixture "$d"
   crew_config "$d"
-  printf 'roles orchestrator\n' >>"$d/guild.conf"
+  printf 'roles captain\n' >>"$d/guild.conf"
   crew_case "a line that is not key=value fails" 1 "$d" 'guild\.conf:[0-9]+: .*neither a comment'
 
   d="$work/crew-url"
@@ -406,19 +406,19 @@ CONF
   d="$work/crew-badheader"
   crew_fixture "$d"
   crew_config "$d"
-  crew_edit "$d/crew/agents/skills/add-feature.md" 's/^owner: implementer$/owner: Implementer!*/'
+  crew_edit "$d/crew/agents/skills/add-feature.md" 's/^owner: builder$/owner: Builder!*/'
   crew_case "a malformed owner header fails" 1 "$d" 'guild\.conf:[0-9]+: .*malformed owner'
 
   d="$work/crew-overlay"
   crew_fixture "$d"
   crew_config "$d"
   mkdir -p "$d/overlay/agents/skills" "$d/overlay/agents/roles"
-  printf '# tester\n' >"$d/overlay/agents/roles/tester.md"
+  printf '# gauntlet\n' >"$d/overlay/agents/roles/gauntlet.md"
   {
-    printf '<!-- crew-skill\nowner: tester\nstacks: any\n-->\n\n# extra\n'
+    printf '<!-- crew-skill\nowner: gauntlet\nstacks: any\n-->\n\n# extra\n'
   } >"$d/overlay/agents/skills/extra.md"
   printf 'overlay_dir=overlay\n' >>"$d/guild.conf"
-  crew_edit "$d/guild.conf" 's/^roles=.*/roles=orchestrator implementer reviewer tester/'
+  crew_edit "$d/guild.conf" 's/^roles=.*/roles=captain builder inspector gauntlet/'
   crew_edit "$d/guild.conf" 's/^skills.all=.*/skills.all=handoff extra/'
   crew_case "the overlay supplies a role and a skill" 0 "$d" 'guild\.conf is valid'
 else

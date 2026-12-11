@@ -235,7 +235,7 @@ if [ "$crew_present" -eq 1 ] && [ -n "$crew_version" ]; then
   fi
 fi
 
-# Roles and the Reviewer floor ----------------------------------------------
+# Roles and the Inspector floor ---------------------------------------------
 if [ "$crew_present" -eq 1 ] && [ -n "$roles" ]; then
   for role in $roles; do
     case "$role" in
@@ -251,10 +251,10 @@ if [ "$crew_present" -eq 1 ] && [ -n "$roles" ]; then
   done
 
   case " $roles " in
-    *" implementer "*)
+    *" builder "*)
       case " $roles " in
-        *" reviewer "*) ;;
-        *) bad "$line_roles" 'implementer is enabled without reviewer (the Reviewer floor)' "$raw_roles" ;;
+        *" inspector "*) ;;
+        *) bad "$line_roles" 'builder is enabled without inspector (the Inspector floor)' "$raw_roles" ;;
       esac
       ;;
   esac

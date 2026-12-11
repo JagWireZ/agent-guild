@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: orchestrator
+owner: captain
 stacks: any
 -->
 
@@ -9,7 +9,7 @@ Scope: turn a copy of this template into an empty project with its own history a
 no stack chosen yet. Not in scope: choosing the stack (`choose-stack`), writing
 the first feature (`add-feature`), or removing template-only docs — the upgrade
 path does that, not your hands.
-Owner role: Orchestrator.
+Owner role: Captain.
 
 ## Inputs
 

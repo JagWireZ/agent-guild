@@ -43,4 +43,4 @@ settles.
 - False positives are triaged by a human, because nothing verifies whether a
   match is live. Expect allowlist entries in a `.gitleaks.toml` for fixtures.
 - The `skipped` path is load-bearing: a log that says `skipped` is not a clean
-  log, and a reviewer must read it that way.
+  log, and an inspector must read it that way.

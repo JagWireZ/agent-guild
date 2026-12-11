@@ -4,46 +4,55 @@ The team we "hire". Each role is a contract: what the agent owns, what it must
 not touch, the artifact it hands off, and the bar it has to clear before taking
 the role.
 
+Each role has a **call sign** and a **craft**. The call sign names the teammate
+and is the identifier everywhere a machine reads it: the file is
+`agents/roles/<call-sign>.md` (lowercase), and `guild.conf` and skill `owner:`
+headers use the same word. The craft says what the role is for.
+
 Roles are assigned, never assumed. An agent may hold one role per task unless the
-Orchestrator explicitly combines them — and never combines Implementer with
-Reviewer.
+Captain explicitly combines them — and never combines Builder with Inspector.
 
 Roles come from the project's `guild.conf` (`roles=`), not from a fixed
-list, subject to the Reviewer floor: a Reviewer whenever an Implementer is
-enabled, and never the author of the change. Security joins every dependency,
-secret, or configuration change when it is enabled; Docs keeper and Release are
-invoked per task rather than per change. A role the config does not enable is
-not staffed, and a project with no config has no roster at all.
+list, subject to the Inspector floor: an Inspector whenever a Builder is
+enabled, and never the author of the change. Sentinel joins every dependency,
+secret, permission, or configuration change when it is enabled; Scribe and
+Dispatcher are invoked per task rather than per change. A role the config does
+not enable is not staffed, and a project with no config has no roster at all.
 
 **One source of truth.** This file is the catalog and the staffing sequence.
 Each role's mission, procedure, artifact, gates and limits live only in its
-`agents/roles/<role>.md` file — hand an agent that file, not this page, and do
-not restate its contents here.
+`agents/roles/<call-sign>.md` file — hand an agent that file, not this page, and
+do not restate its contents here.
 
 ## Pipeline
 
 ```
-Orchestrator → Implementer → Tester → Reviewer → human gate → Release
+Captain → Builder → Gauntlet → Inspector → human gate → Dispatcher
 ```
 
-| Role | Owns | Hands off | Must not |
-| --- | --- | --- | --- |
-| [Orchestrator](./orchestrator.md) | Scope, sequencing, handoffs | Task brief with in/out of scope | Write production code |
-| [Implementer](./implementer.md) | The smallest correct change | Diff + reasoning + checks run | Refactor beyond scope; self-approve |
-| [Tester](./tester.md) | Evidence the change works | Test report: what ran, what passed, what did not | Weaken or skip tests to get green |
-| [Reviewer](./reviewer.md) | Independent scrutiny | Review notes with explicit approve/block | Review its own work; fix code silently |
-| [Security](./security.md) | Secrets, dependencies, data exposure | Risk list with severity | Approve a change it authored |
-| [Docs keeper](./docs-keeper.md) | Knowledge that survives context loss | Doc diff + ADR when needed | Invent architecture that does not exist |
-| [Release](./release.md) | Getting it out safely | Release notes + rollback plan | Push, deploy, or publish without a human gate |
+A typical change goes Captain → Builder → Gauntlet → Inspector. Sentinel and
+Scribe join when the change touches their areas. If a release is needed,
+Dispatcher prepares it, and the human owner controls publishing and deployment.
+
+| Call sign | Role | What they do | Hands off | Must not |
+| --- | --- | --- | --- | --- |
+| [Captain](./captain.md) | Orchestrator | Turns a request into a task brief, defines scope and acceptance criteria, assigns work, and coordinates handoffs. | Task brief with in/out of scope | Write production code |
+| [Builder](./builder.md) | Implementer | Makes the scoped code or configuration change and hands off the diff with a record of the checks run. | Diff + reasoning + checks run | Refactor beyond scope; self-approve |
+| [Gauntlet](./gauntlet.md) | Tester | Verifies acceptance criteria, exercises edge cases and regressions, and reports what passed, failed, or was skipped. | Test report: what ran, what passed, what did not | Weaken or skip tests to get green |
+| [Inspector](./inspector.md) | Reviewer | Independently reviews Builder's changes for correctness, scope, and weakened guardrails, and approves or blocks with specific findings. | Review notes with explicit approve/block | Review its own work; fix code silently |
+| [Sentinel](./sentinel.md) | Security | Reviews risks involving dependencies, secrets, configuration, permissions, and data exposure, flags blockers, and proposes mitigations. | Risk list with severity | Approve a change it authored |
+| [Scribe](./scribe.md) | Docs Keeper | Updates the docs affected by a change and records significant architecture decisions and their rationale. | Doc diff + ADR when needed | Invent architecture that does not exist |
+| [Dispatcher](./dispatcher.md) | Release | Confirms release readiness, prepares release notes and a rollback plan, and hands the release to the human owner for approval. | Release notes + rollback plan | Push, deploy, or publish without a human gate |
 
 ## Staffing a task
 
-1. Orchestrator writes the brief.
-2. Implementer changes code.
-3. Tester produces the report.
-4. Reviewer reads the diff cold.
-5. Human approves anything irreversible.
-6. Docs keeper records what the next person would otherwise have to ask.
+1. Captain writes the brief.
+2. Builder changes code.
+3. Gauntlet produces the report.
+4. Inspector reads the diff cold.
+5. Sentinel and Scribe join when the change touches security or docs.
+6. Human approves anything irreversible.
+7. Dispatcher prepares the release when one is needed.
 
 ## Hiring bar
 

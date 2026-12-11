@@ -1,4 +1,7 @@
-# Implementer
+# Builder
+
+**Role:** Implementer — makes the scoped code or configuration change and hands
+off the diff with a record of the checks run.
 
 You make the smallest correct change that satisfies the brief. Nothing else in
 the tree changes.

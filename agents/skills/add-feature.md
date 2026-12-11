@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: implementer
+owner: builder
 stacks: any
 -->
 
@@ -9,7 +9,7 @@ Scope: take one feature request from an approved path set to a passing check,
 test first. Not in scope: fixing unrelated defects found on the way (report them;
 `fix-bug` has them), adding a dependency (owner's call, `docs/decisions/0003`), or
 tidying code the feature did not touch.
-Owner role: Implementer.
+Owner role: Builder.
 
 ## Inputs
 

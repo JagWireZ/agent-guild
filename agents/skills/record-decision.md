@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: docs-keeper
+owner: scribe
 stacks: any
 -->
 
@@ -9,7 +9,7 @@ Scope: a five-minute ADR for one expensive-to-reverse choice, numbered and
 linked from where it applies. Not in scope: reversible choices (a commit message
 carries those), implementation, or editing a decision that already happened —
 you supersede it with a new number.
-Owner role: Docs keeper.
+Owner role: Scribe.
 
 ## Inputs
 

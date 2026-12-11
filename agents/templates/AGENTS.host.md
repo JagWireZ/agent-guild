@@ -46,12 +46,12 @@ pass. `REQUIRE_TOOLING=1` turns a run with no project check into a failure, and
 ## Working as a team
 
 Agents are staffed by the roles enabled in `guild.conf`; the
-Orchestrator reads that file, resolves each role's skills and names them in the
-task brief. A `reviewer` is required whenever an `implementer` is enabled, and the
-Reviewer is never the author of the change under review.
+Captain reads that file, resolves each role's skills and names them in the
+task brief. An `inspector` is required whenever a `builder` is enabled, and the
+Inspector is never the author of the change under review.
 
 ```
-Orchestrator → Implementer → Tester → Reviewer → (human gate) → Release
+Captain → Builder → Gauntlet → Inspector → (human gate) → Dispatcher
 ```
 
 Each handoff carries an artifact: plan, diff, test report, or review notes. No

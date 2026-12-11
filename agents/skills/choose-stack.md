@@ -1,5 +1,5 @@
 <!-- crew-skill
-owner: orchestrator docs-keeper
+owner: captain scribe
 stacks: any
 -->
 
@@ -8,7 +8,7 @@ stacks: any
 Scope: record the first project's stack in one ADR, then reflect it in the stack
 table. Not in scope: installing any of it (that is `wire-verify`), and changing
 the template's neutrality — only the instantiated project gets a stack.
-Owner role: Orchestrator, with the Docs keeper.
+Owner role: Captain, with the Scribe.
 
 ## Inputs
 
