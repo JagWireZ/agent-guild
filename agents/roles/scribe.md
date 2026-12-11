@@ -33,7 +33,8 @@ future reader would otherwise second-guess.
    without a command that fails when it is broken.
 5. If the layout, commands, roles, or invariants changed, update `CREW.md` and
    `README.md` in the same change.
-6. Delete template-only scaffolding when it has served its purpose, and say so.
+6. Delete scaffolding a change left behind when it has served its purpose, and
+   say so. The crew folder is vendor content: never edit or prune it from a host.
 
 ## Artifact you hand off
 

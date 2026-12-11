@@ -15,6 +15,6 @@ the skill they expect the agent to load.
 | --- | --- | --- |
 | [`task-brief.md`](./task-brief.md) | Captain | Template: scope, declared paths, slices with acceptance commands, human gates, limits |
 
-The Phase 1 and Phase 3 work orders that built this template now live in
-[`docs/template-history/`](../../docs/template-history/); they are history, not
-tasks an adopter inherits.
+The Phase 1 and Phase 3 work orders that built this crew now live in
+[`docs/template-history/`](../../docs/template-history/); they are crew-internal
+history, not tasks a host inherits.

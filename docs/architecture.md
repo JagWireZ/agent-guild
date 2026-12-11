@@ -1,13 +1,12 @@
 # Architecture
 
-Two things live under this name, kept separate on purpose:
+Agent Guild is a library, not a product: a crew of agent roles, a written
+contract, guardrails, and the scripts that enforce them. A host hires it as a
+pinned `agent-guild/` folder and upgrades by moving the pin
+([0009](./decisions/0009-hiring-as-a-pinned-crew.md)). Nothing here describes any
+host's stack; each host owns its own `docs/architecture.md`.
 
-1. **The template** — this repository, **Agent Guild**: a scaffolding kit for
-   hiring an agentic team. Stable, generic, no product code.
-2. **The product** — whatever a project built from the template becomes. That
-   section is blank until a stack is chosen.
-
-## The template
+## The crew
 
 Three layers, each with a job:
 
@@ -17,11 +16,11 @@ Three layers, each with a job:
 | Guardrails | `docs/guardrails.md`, `scripts/verify.sh`, `.gitignore` | Stop the wrong thing from landing |
 | Knowledge | `docs/`, `agents/skills/`, `agents/prompts/` | Preserve context across agents and sessions |
 
-Design rules for the template itself:
+Design rules for the crew itself:
 
 - **One source of truth per rule.** A boundary lives in `CREW.md` (mirrored by the
-  host template's copy for adopters), its enforcement in `docs/guardrails.md`;
-  nowhere else. Duplicated rules drift.
+  host scaffold for hosts), its enforcement in `docs/guardrails.md`; nowhere
+  else. Duplicated rules drift.
 - **Enforcement is a command or it is a label.** Never call something "enforced"
   without a check that fails.
 - **Every path is documented.** A directory an agent cannot find is a directory
@@ -29,14 +28,44 @@ Design rules for the template itself:
 - **Skills are opt-in.** Loading everything wastes context; the agent pulls the
   skill named for the task and reports which one it used.
 - **No product opinions.** No bundled framework, no pre-committed database. The
-  template must be adoptable by a Python API or a Rust CLI without deletion work.
+  crew must fit a Python API or a Rust CLI without deletion work, and it ships no
+  `src/` or `tests/` of its own.
 - **No platform opinions.** No CI provider, no hosting config, no issue-template
   conventions. Integrations are adapters described by a contract
-  (`docs/ci-contract.md`) and written in the instantiated project.
+  (`docs/ci-contract.md`) and written in the host project.
+- **Host-owned files are written once.** `scripts/hire.sh` writes `AGENTS.md`,
+  `scripts/verify.sh` and `guild.conf` from the crew it is pinned to; it never
+  overwrites, never creates the optional overlay, and has no upgrade duty.
+
+## How a host carries the crew
+
+```
+my-project/
+├── AGENTS.md            # thin host contract: names the crew, the config, verify
+├── guild.conf           # the roster: roles, skills per role, stack notes, version
+├── scripts/
+│   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec the crew's verify
+├── crew-local/          # optional overlay: project-specific roles and skills
+└── agent-guild/         # the crew: agents/, docs/, scripts/ — vendor content
+```
+
+- `agent-guild/` is the pinned crew. A host never edits it: a local edit is lost
+  on the next pin move and marks the pin dirty.
+- `scripts/verify.sh` is the host wrapper. It resolves the host root, exports
+  `PROJECT_ROOT=host` and `CREW_MODE=host`, and execs
+  `agent-guild/scripts/verify.sh`. Every pipeline and every agent runs the
+  wrapper, never the crew's copy directly.
+- `guild.conf` selects the roster. `crew-local/` extends it; the crew folder is
+  not the place for a host-specific role or skill. Schema and precedence:
+  `docs/crew-config.md`.
+- The full host story — what to read, what you own, upgrade and support — is
+  `docs/hiring.md`.
 
 ## Invariants
 
-- `./scripts/verify.sh` exits 0 on a fresh clone with no setup.
+- `./scripts/verify.sh` exits 0 on a fresh crew clone with no setup.
+- A host's `scripts/verify.sh` is the wrapper; running the crew's copy directly
+  from a host root reports a missing roster and no project checks.
 - The inspector is never the author of the change under review.
 - No rule is listed with a level stronger than its enforcement.
 - Documentation references resolve: `scripts/check-docs.sh` fails on a broken
@@ -45,29 +74,4 @@ Design rules for the template itself:
   claim by making it fail first.
 - Deleting content never requires reading chat history to know what was lost.
 - A pipeline needs only checkout + `bash ./scripts/verify.sh`; no provider file
-  exists in the template to drift or to conflict with the adopter's choice.
-
-## The product
-
-Status: **not yet designed.**
-
-### Overview
-
-_What the system does, in two or three sentences._
-
-### Stack
-
-| Concern | Choice | Notes |
-| --- | --- | --- |
-| Language | _TBD_ | |
-| Runtime | _TBD_ | |
-| Datastore | _TBD_ | |
-| Test runner | _TBD_ | |
-
-### Components
-
-_One bullet per module under `src/`: what it owns, and what it must not reach into._
-
-### Data flow
-
-_How a request or unit of work moves through the system._
+  exists in the crew to drift or to conflict with the host's choice.

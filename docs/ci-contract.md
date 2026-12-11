@@ -1,21 +1,24 @@
 # CI contract
 
-**This template vendors no pipeline.** Pipelines are provider-specific — GitHub
+**The crew ships no pipeline.** Pipelines are provider-specific — GitHub
 Actions, GitLab CI, Azure DevOps, AWS CodePipeline/CodeBuild, Jenkins, Buildkite,
-TeamCity — and any file we committed would be wrong for most adopters and dead
+TeamCity — and any file committed here would be wrong for most hosts and dead
 weight for the rest.
 
-What the template owns is the *contract*: the command a pipeline must run and the
-exit status it must trust. Providers are adapters, written in an instantiated
-project, never here.
+What the crew owns is the *contract*: the command a pipeline must run and the
+exit status it must trust. Providers are adapters, written in the host project,
+never here.
 
 ## The contract
 
 A pipeline is compliant when it does all of the following:
 
-1. Runs `bash ./scripts/verify.sh` from the repository root, on a **clean
-   checkout**. Use `bash` explicitly: the executable bit does not survive zip
-   exports, Windows checkouts, or some artifact stores.
+1. Runs the **host wrapper** `bash ./scripts/verify.sh` from the host root, on a
+   **clean checkout**. Never `agent-guild/scripts/verify.sh`: the crew's copy
+   resolves `PROJECT_ROOT` from its own location, so a host that calls it
+   directly checks the crew folder instead of the project. Use `bash`
+   explicitly: the executable bit does not survive zip exports, Windows
+   checkouts, or some artifact stores.
 2. Treats the **exit status as the gate**: `0` passes, anything else fails the
    build. Never parse prose.
 3. Is **non-interactive**: no TTY, no prompts, no pagers, no editor launch. A
@@ -25,17 +28,17 @@ A pipeline is compliant when it does all of the following:
 5. Requires **no secrets**. If a check needs credentials it must report
    `skipped` explicitly — a skip is not a pass, and the log must say so.
 6. Assumes a **Linux x86_64 agent** with `bash` and standard POSIX tools. Windows
-   agents need Git Bash or WSL; document that in the instantiated project rather
-   than rewriting the script.
+   agents need Git Bash or WSL; document that in the host project rather than
+   rewriting the script.
 
-Nine of ten stacks are covered by these rules without a single line of
+Most stacks are covered by these rules without a single line of
 provider-specific YAML.
 
 ## Strict mode
 
 `scripts/verify.sh` exits `0` when a repository has no tooling configured, so a
-fresh copy passes out of the box. In a pipeline that becomes a green check that
-proves nothing.
+freshly hired host passes out of the box. In a pipeline that becomes a green
+check that proves nothing.
 
 Set `REQUIRE_TOOLING=1` and that changes: when zero project checks ran, the
 script prints why and exits non-zero. A pipeline sets it as soon as the project
@@ -49,9 +52,9 @@ A skipped optional scanner does not satisfy strict mode: a scan that reported
 `skipped` because its binary is absent is not a project check. Strict mode also
 requires at least one **test** check: lint and typecheck alone can be green in a
 project where nothing works. Leaving `REQUIRE_TOOLING` unset preserves the
-fresh-copy behavior (`0` with zero project checks).
+fresh-hire behavior (`0` with zero project checks).
 
-## Adapters (illustrative — do not commit to this repo)
+## Adapters (illustrative — do not commit to the crew repository)
 
 **GitHub Actions** — `.github/workflows/verify.yml`
 
@@ -121,14 +124,14 @@ policy. Until that gate is on, the guardrail is *Documented*, not *Enforced*:
 
 The default branch here is `master`, kept deliberately
 (`docs/decisions/0004`) — the examples match it, so do not "fix" them to `main`.
-When an adopter uses both GitHub Actions and GitLab CI, both adapters get
-committed and **the same policy is set on each host**. Two forges means two
+When a host uses both GitHub Actions and GitLab CI, both adapters get committed
+in the host and **the same policy is set on each forge**. Two forges means two
 places to forget; the contract stays single, only the enforcement is duplicated.
-Neither adapter nor branch policy can exist in this repository.
+Neither adapter nor branch policy can exist in the crew repository.
 
-## Decisions the adopter makes, per project
+## Decisions the host makes
 
-Keep these out of the template; record the choice in `docs/decisions/`:
+Keep these out of the crew; record the choice in the host's `docs/decisions/`:
 
 - Runtime version pinning and tool installation steps.
 - Dependency caching.
@@ -139,8 +142,8 @@ Keep these out of the template; record the choice in `docs/decisions/`:
 
 ## Rules for agents
 
-- **Never add provider-specific CI config to this template.**
-- In an instantiated project, put the adapter in the path the provider expects,
+- **Never add provider-specific CI config to the crew.**
+- In a host project, put the adapter in the path the provider expects,
   keep it thin — checkout, then `bash ./scripts/verify.sh` — and add the branch
   policy requirement to the project's own docs.
 - Never re-implement tool discovery in YAML. If a check needs to run, `verify.sh`

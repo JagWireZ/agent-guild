@@ -1,6 +1,6 @@
 # 0007. The crew is a configurable subfolder of a host repository
 
-- Status: accepted; role names and the role floor's identifiers superseded by [0008](./0008-role-call-signs.md)
+- Status: accepted; role names and the role floor's identifiers superseded by [0008](./0008-role-call-signs.md); the deferred scaffolder is now the installer in [0009](./0009-hiring-as-a-pinned-crew.md)
 - Date: 2026-12-10
 
 ## Context

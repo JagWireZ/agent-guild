@@ -1,10 +1,24 @@
 # Changelog
 
-Written for adopters: each entry says what a copy of the template must change,
-not what changed here. Versions follow SemVer; the `.template-version` file
-records the version a copy was taken from.
+Written for hosts: each entry says what a host must do when it moves the pin,
+not what changed here. Versions follow SemVer; `.template-version` is the crew's
+own version file, and `crew_version` in `guild.conf` must match it.
+
+Entries up to `0.3.0` describe the copy era and are kept as history. Read "a copy
+of the template" in them as "a pinned crew folder"; the hire story is
+[`docs/hiring.md`](./docs/hiring.md).
 
 ## [Unreleased]
+
+### Added
+
+- `scripts/hire.sh`: the one-shot installer. It writes `guild.conf`,
+  `scripts/verify.sh` and `AGENTS.md` once, never overwrites an existing file,
+  makes no commit and needs no network; `--dry-run` prints the plan and writes
+  nothing. The manual equivalent is documented in `docs/hiring.md`.
+- `docs/hiring.md`, `docs/contributing.md` and `docs/compatibility.md`: what a
+  host gets and owns, how to report a crew bug without editing the crew, and what
+  a version number promises.
 
 ### Changed
 
@@ -13,14 +27,33 @@ records the version a copy was taken from.
   description (`docs/decisions/0008`). The role files, the skill `owner:`
   headers and the catalog all use the call signs; the Inspector floor keeps its
   meaning (`builder` requires `inspector`).
+- The documentation describes a crew **hired** into a host as a pinned
+  `agent-guild/` folder (`docs/decisions/0009`), not a template to copy. The
+  README, `CREW.md` and `docs/architecture.md` lead with the pin, not a clone.
+- The crew repository no longer ships `src/` or `tests/`. A host owns both, and
+  the crew's `verify.sh` discovers the host's tooling from the host root.
+- `agents/skills/bootstrap-project.md` is retired: it installed a copy of the
+  template into an empty project, and `scripts/hire.sh` replaces it. A first
+  project now starts at `choose-stack`.
+
+### Deprecated
+
+- Cloning the crew repository *inside* a host, and copying the whole tree into an
+  empty project. Both keep working for existing hosts; neither is documented as a
+  way to hire (`docs/hiring.md` § Legacy forms).
 
 ### Upgrade notes
 
 - Rename the values in `guild.conf`: `roles=`, every `skills.<role>` key, and
   any overlay skill's `owner:` line. The old craft names are gone, so a stale
   roster fails the `crew` check rather than silently staffing nobody.
-- `docs/template-history/` still uses the old names; it is history and needs no
-  edit.
+- Nothing else is renamed: `.template-version`, `agents/templates/` and
+  `docs/template-history/` keep their names. The first two are crew-internal; a
+  host acts on `crew_version` in `guild.conf`.
+- `hire.sh` is optional for an existing host. It never overwrites, so running it
+  only fills in files the host does not already have; `--dry-run` shows which.
+- `docs/template-history/` still uses the old craft names; it is history and
+  needs no edit.
 
 ## [0.3.0] — 2026-12-10
 

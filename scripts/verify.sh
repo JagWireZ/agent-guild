@@ -218,7 +218,7 @@ fi
 
 # Regression tests for the checks themselves. Crew mode only: a host run must
 # never execute the crew's own selftest. Not a project check either way, so
-# strict mode still means "the adopter's stack was verified".
+# strict mode still means "the host's stack was verified".
 if [ "$CREW_MODE" = "crew" ] && [ -f "$SCRIPT_DIR/selftest.sh" ]; then
   run_check "selftest" bash "$SCRIPT_DIR/selftest.sh"
 fi

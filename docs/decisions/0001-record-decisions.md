@@ -16,6 +16,7 @@ Index:
 | 0006 | Distribution and versioning             | accepted |
 | 0007 | The crew is a configurable subfolder    | accepted |
 | 0008 | Roles are named by call sign            | accepted |
+| 0009 | A host hires the crew                   | accepted |
 
 ## Template
 

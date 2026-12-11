@@ -1,6 +1,6 @@
 # 0006. Distribution as a git template, versioned with tags
 
-- Status: accepted
+- Status: superseded by [0009](./0009-hiring-as-a-pinned-crew.md); the tag, changelog and mirror rules still stand
 - Date: 2026-12-09
 
 ## Context
@@ -38,12 +38,11 @@ second host, mirror it. The mirror is never edited.
 
 ## Update: delivery as a configured crew folder (2026-12-10)
 
-[0007](./0007-crew-as-subfolder.md) adds a second distribution model: the tree
-can be adopted as an `agent-guild/` folder inside a host project, staffed by a
-`guild.conf` roster and delivered by git submodule (recommended),
-`git clone`, or plain copy, with the same layout in all three. For those adopters an upgrade is **pin-and-replace** — move the submodule
-SHA or tag — rather than only diff-and-apply. The changelog written for copy
-adopters and the tag-as-upgrade-boundary rule still apply to every form. The
-project is **Agent Guild**, the folder `agent-guild/` and the roster
-`guild.conf`; names and layout are recorded in
-[0007](./0007-crew-as-subfolder.md).
+[0007](./0007-crew-as-subfolder.md) added a crew folder with a `guild.conf`
+roster, delivered by submodule, `git clone` or plain copy.
+[0009](./0009-hiring-as-a-pinned-crew.md) now supersedes the copy model itself: a
+host hires the crew and upgrades by moving the pin, so the diff-and-apply
+consequences above describe only the `0.1.0` era. The tag-as-upgrade-boundary
+and host-facing changelog rules still apply. The project is **Agent Guild**, the
+folder `agent-guild/` and the roster `guild.conf`; names and layout are recorded
+in [0007](./0007-crew-as-subfolder.md).

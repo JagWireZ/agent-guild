@@ -1,18 +1,24 @@
 # AGENTS.md
 
-Template: copy this file to a host project's root as `AGENTS.md` and replace every
-`<project>` below. In this repository it is a template only; see `CREW.md` for the
-crew's own contract.
+Scaffold: `scripts/hire.sh` copies this file to a host project's root as
+`AGENTS.md` and replaces every `<project>` below. Copy it once, when you hire the
+crew; do not re-copy it on upgrade. In the crew repository it is installer input
+only; see `CREW.md` for the crew's own contract.
 
 This is the contract for any AI agent working in **<project>**, and the only
-contract loaded here. Read it first, then `guild.conf`, the task brief,
-and `docs/guardrails.md`.
+contract loaded here. Read it first, then `guild.conf`, the task brief, and the
+crew's `docs/guardrails.md`.
 
 The crew — roles, skills, workflows and the check scripts — lives in
 `agent-guild/`, a pinned copy of Agent Guild (a git submodule by
 preference). It is vendor content: read it, never edit it. Project-specific roles
 and skills go in the optional `crew-local/` overlay, at the same relative paths;
 a name present in both resolves to the overlay.
+
+The folder is **pinned to a version**. Upgrading means moving that pin in this
+project, not editing the folder; `agent-guild/CHANGELOG.md` says when a
+host-owned file needs a hand edit. What the crew owns versus what this project
+owns, and what to read first: `agent-guild/docs/hiring.md`.
 
 ## Layout
 

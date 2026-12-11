@@ -6,8 +6,9 @@
 # --only, --list, REQUIRE_TOOLING, SCOPE_PATHS and SCOPE_BASE behave exactly as
 # they do in the crew repository.
 #
-# Install: copy this file to <host>/scripts/verify.sh (chmod +x), or run it with
-# `bash scripts/verify.sh`. In this repository it is a template only.
+# Install: run the crew's scripts/hire.sh, which copies this file to
+# <host>/scripts/verify.sh and makes it executable. In the crew repository this
+# file is installer input only; it is never the crew's own verify script.
 #
 # The crew folder is named in one place, crew_dir in guild.conf. The
 # literal default below is the fallback for a host whose config is absent or

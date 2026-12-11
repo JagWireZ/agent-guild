@@ -4,9 +4,11 @@ Reusable agent assets. Keep these current: a stale skill is worse than none.
 
 | Directory   | Contents                                                      |
 | ----------- | ------------------------------------------------------------- |
-| `prompts/`  | Self-contained task prompts with inputs and done criteria      |
+| `roles/`    | The team: one contract per call sign, with scope and handoff    |
 | `skills/`   | Multi-step procedures an agent can follow end to end           |
+| `prompts/`  | Self-contained task prompts with inputs and done criteria      |
 | `workflows/`| Repeatable sequences with checkpoints (release, triage, migration) |
+| `templates/`| Host scaffolding the installer writes; never the crew's own files |
 
 ## Writing one
 
@@ -19,7 +21,7 @@ Reusable agent assets. Keep these current: a stale skill is worse than none.
 Community skills installed with `npx skills add <owner/repo> --skill <name>`
 land in `.agents/skills/`; do not hand-edit those — pin them instead.
 
-## Template
+## Format
 
 ```markdown
 # <Outcome>

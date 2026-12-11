@@ -9,9 +9,13 @@ Scope: make `scripts/verify.sh` actually check the project by giving it real
 `lint` / `typecheck` / `test` commands, so strict mode can pass. Not in scope:
 adding dependencies the stack does not need, choosing the stack
 (`choose-stack` does that), or editing `verify.sh`'s discovery logic — if the
-discovery cannot see your toolchain, that is a template bug to report, not to
-patch around here.
+discovery cannot see your toolchain, that is a crew bug. Report it
+([`../../docs/contributing.md`](../../docs/contributing.md)); a host must not
+patch it in place, because the fix is lost on the next pin move.
 Owner role: Builder.
+
+Every path below is the host's. `./scripts/verify.sh` is the host wrapper, which
+runs the crew's checks against this project.
 
 ## Inputs
 

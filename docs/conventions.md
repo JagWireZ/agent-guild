@@ -1,7 +1,9 @@
 # Conventions
 
-Repo-wide rules. Language-specific style guides go at the bottom once a stack is
-chosen; delete what does not apply rather than leaving contradictions.
+These are the crew's conventions. A host hires the crew and keeps its own style
+guide for its product; the rules below that mention `src/`, `tests/` or CI
+describe what a host's contributors do, and the crew enforces none of them. The
+crew itself is stack-free, so no language-specific style guide lives here.
 
 ## Code
 
@@ -14,7 +16,8 @@ chosen; delete what does not apply rather than leaving contradictions.
 ## Files and naming
 
 - `kebab-case` for filenames, directories, and scripts.
-- Tests mirror source paths: `src/foo/bar.ts` → `tests/foo/bar.test.ts`.
+- In a host project, tests mirror source paths: `src/foo/bar.ts` →
+  `tests/foo/bar.test.ts`. The crew ships neither directory.
 - Agent assets: `agents/skills/<verb-noun>.md`, `agents/prompts/<task>.md`,
   `agents/workflows/<process>.md`, `agents/roles/<role>.md`.
 - Docs are lowercase except `AGENTS.md`, `CREW.md` and `README.md`, which stay
@@ -59,9 +62,9 @@ docs: record the decision to use SQLite
 
 ## Platforms and integrations
 
-- Do not commit provider-specific config to this template: CI, hosting, issue
+- Do not commit provider-specific config to the crew: CI, hosting, issue
   templates, deploy targets. Describe the contract in `docs/`, write the adapter
-  in the project built from the template.
+  in the host project.
 - The only integration contract that exists today is `docs/ci-contract.md`.
 - If an adapter needs a decision record, `docs/decisions/` is where it goes.
 

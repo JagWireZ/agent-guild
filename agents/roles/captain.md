@@ -20,7 +20,7 @@ bound in three lines is a request you split or refuse.
 - The project's `guild.conf`: enabled roles, each role's skills, the
   stack notes, and the run limits. Validation and schema: `docs/crew-config.md`.
 - The current state of the tree (`git status`, `git log -1`).
-- Any open decisions recorded in `docs/template-history/` that the work depends on.
+- Open decisions the work depends on: the host's `docs/decisions/`, and the crew's `docs/decisions/` when the task touches the crew itself.
 
 ## Procedure
 
@@ -68,9 +68,9 @@ migration against real data.
 - 40 turns per task, then stop and report what remains (`docs/guardrails.md` §8).
   The config may lower that (`max_turns`) — never raise it — and the same holds
   for `max_attempts`; the lower value wins.
-- If the human has not answered a decision the task depends on, say which row of
-  name the blocking decision in `docs/template-history/` and stop. Do not invent
-  policy.
+- If the human has not answered a decision the task depends on, name the
+  blocking question and the file that should record it (the host's
+  `docs/decisions/`), then stop. Do not invent policy.
 
 ## Done when
 

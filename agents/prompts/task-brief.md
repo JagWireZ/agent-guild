@@ -79,7 +79,7 @@ the working tree over `HEAD`, so the check cannot hide behind uncommitted edits:
 
 Do not pass any of these without an explicit yes (`docs/guardrails.md` §2):
 deploy or publish outside the repository, push to a shared branch, package or
-template release, any spend, any migration against real data.
+crew release, any spend, any migration against real data.
 
 Task-specific gates: <e.g. adds a dependency, so `docs/decisions/0003` requires the
 owner's approval first>.

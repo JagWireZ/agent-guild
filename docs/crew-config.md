@@ -1,11 +1,13 @@
 # The crew config: `guild.conf`
 
-A host project that adopts the crew keeps one small file at its root,
-`guild.conf`. It defines **the agent team only**: which roles are
-staffed, which skills each role may use, which stack notes apply, and the run
-limits. It holds no project facts, no secrets, no URLs and no paths outside the
-project — those belong in the host's own `docs/`. The decision behind it is
-[0007](./decisions/0007-crew-as-subfolder.md).
+A host that hires the crew keeps one small file at its root, `guild.conf`.
+`scripts/hire.sh` writes it once from the default roster below; the host then
+edits its own copy and the installer never overwrites it. It defines **the agent
+team only**: which roles are staffed, which skills each role may use, which stack
+notes apply, and the run limits. It holds no project facts, no secrets, no URLs
+and no paths outside the project — those belong in the host's own `docs/`. The
+decisions behind it are [0007](./decisions/0007-crew-as-subfolder.md) and
+[0009](./decisions/0009-hiring-as-a-pinned-crew.md).
 
 `scripts/check-crew.sh` validates the file, and `scripts/verify.sh` runs it as
 the `crew` check. A host with no config gets exit `3` from that check, which
@@ -22,7 +24,7 @@ overlay_dir=crew-local
 roles=captain builder gauntlet inspector sentinel scribe dispatcher
 
 skills.all=handoff
-skills.captain=bootstrap-project choose-stack
+skills.captain=choose-stack
 skills.builder=add-feature fix-bug wire-verify
 skills.gauntlet=add-test fix-bug
 skills.inspector=review-diff
@@ -36,16 +38,15 @@ max_attempts=3
 max_turns=40
 ```
 
-Every skill listed here names the role above it (or `any`) in its own header. The
-draft roster in the direction file also put `record-decision` under
-`skills.captain`; that skill's header names the Scribe, so the `crew`
-check rejects it — which is the rule working, not a wording choice.
+Every skill listed here names the role above it (or `any`) in its own header. A
+skill listed under the wrong role fails the `crew` check, naming the line —
+which is the rule working, not a wording choice.
 
 ## Keys
 
 | Key | Meaning | Validation |
 | --- | --- | --- |
-| `crew_version` | The crew version this project pinned | Required; must equal the crew folder's `.template-version` |
+| `crew_version` | The crew version this project pinned | Required; must equal the crew folder's version file `.template-version` (a crew-internal name the installer fills in for you) |
 | `crew_dir` | The delivered crew folder, relative to the project root | Defaults to `agent-guild`; the folder must exist |
 | `overlay_dir` | The optional project overlay | Defaults to `crew-local`; need not exist |
 | `roles` | Enabled roles, space-separated | Required; each needs `agents/roles/<role>.md` in the crew or the overlay |

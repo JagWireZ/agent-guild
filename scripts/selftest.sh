@@ -2,8 +2,8 @@
 # Regression tests for the repository's own checks. Each case runs against a
 # throwaway copy, so the working tree is never modified.
 #
-# This is not a project check: REQUIRE_TOOLING=1 still means "the adopter's
-# stack was verified", not "the template's scripts pass".
+# This is not a project check: REQUIRE_TOOLING=1 still means "the host's
+# stack was verified", not "the crew's scripts pass".
 #
 # Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
 # this script's folder) is where the fixtures run; SCRIPT_DIR is where this
@@ -196,6 +196,78 @@ JSON
   expect_exit "the hook remains bypassable on purpose" 0 "$rc"
 else
   skipped "pre-commit hook and check selection (npm or node not installed)"
+fi
+
+# Hiring a crew -------------------------------------------------------------
+if [ -f "$root/scripts/hire.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md" ] &&
+  [ -f "$root/agents/templates/verify.host.sh" ]; then
+  hire_fixture() { # dir -- a host git root that contains a minimal crew folder
+    local d="$1"
+    mkdir -p "$d/crew/scripts" "$d/crew/agents/templates"
+    cp "$root/scripts/hire.sh" "$d/crew/scripts/"
+    cp "$root/agents/templates/AGENTS.host.md" "$root/agents/templates/verify.host.sh" \
+      "$d/crew/agents/templates/"
+    printf '0.3.0\n' >"$d/crew/.template-version"
+    git -C "$d" init -q -b master
+  }
+
+  d="$work/hire-fresh"
+  mkdir -p "$d"
+  hire_fixture "$d"
+  out="$(cd "$d" && bash crew/scripts/hire.sh 2>&1)"
+  rc=$?
+  expect_exit "hire: a fresh host is installed" 0 "$rc" "$out"
+  expect_contains "hire: the roster is pinned to the crew version" \
+    '^crew_version=0\.3\.0$' "$(cat "$d/guild.conf" 2>/dev/null)"
+  expect_contains "hire: the roster points at the crew folder" \
+    '^crew_dir=crew$' "$(cat "$d/guild.conf" 2>/dev/null)"
+  expect_contains "hire: writes the host contract for this project" \
+    'hire-fresh' "$(cat "$d/AGENTS.md" 2>/dev/null)"
+  if [ -x "$d/scripts/verify.sh" ]; then
+    ok "hire: writes an executable host wrapper"
+  else
+    no "hire: writes an executable host wrapper"
+  fi
+  if [ ! -e "$d/crew-local" ]; then
+    ok "hire: leaves the optional overlay absent"
+  else
+    no "hire: leaves the optional overlay absent"
+  fi
+
+  d="$work/hire-existing"
+  mkdir -p "$d"
+  hire_fixture "$d"
+  printf '# AGENTS.md\n\n# mine\n' >"$d/AGENTS.md"
+  printf 'crew_version=0.3.0\nroles=captain\n' >"$d/guild.conf"
+  out="$(cd "$d" && bash crew/scripts/hire.sh 2>&1)"
+  rc=$?
+  expect_exit "hire: an existing host is not refused" 0 "$rc" "$out"
+  expect_contains "hire: keeps an existing guild.conf" '^roles=captain$' "$(cat "$d/guild.conf")"
+  expect_contains "hire: keeps the host's own contract text" '^# mine$' "$(cat "$d/AGENTS.md")"
+  expect_contains "hire: appends a marked crew block" 'agent-guild:begin' "$(cat "$d/AGENTS.md")"
+
+  d="$work/hire-dry"
+  mkdir -p "$d"
+  hire_fixture "$d"
+  out="$(cd "$d" && bash crew/scripts/hire.sh --dry-run 2>&1)"
+  rc=$?
+  expect_exit "hire: --dry-run succeeds" 0 "$rc" "$out"
+  expect_contains "hire: --dry-run says nothing is written" 'nothing' "$out"
+  if [ ! -e "$d/guild.conf" ] && [ ! -e "$d/AGENTS.md" ] && [ ! -e "$d/scripts" ]; then
+    ok "hire: --dry-run writes nothing"
+  else
+    no "hire: --dry-run writes nothing"
+  fi
+
+  d="$work/hire-nocrew"
+  mkdir -p "$d/scripts"
+  cp "$root/agents/templates/verify.host.sh" "$d/scripts/verify.sh"
+  out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+  rc=$?
+  expect_exit "host wrapper refuses a missing crew folder" 1 "$rc" "$out"
+  expect_contains "host wrapper names the missing crew script" 'crew verify script not found' "$out"
+else
+  skipped "hiring the crew (scripts/hire.sh or host scaffolding absent)"
 fi
 
 # Documentation invariants --------------------------------------------------

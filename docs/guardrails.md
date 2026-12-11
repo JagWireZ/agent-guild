@@ -48,7 +48,7 @@ leave a rule labeled "enforced" after its check is removed.
   human owner; no agent holds approval for any of them:
   1. deploy or publish outside the repository,
   2. push to a shared branch,
-  3. package, library, or template release,
+  3. package, library, or crew release,
   4. any spend,
   5. any migration against real data.
   — *Documented. The human is the only gate until a required CI check exists
@@ -83,7 +83,7 @@ leave a rule labeled "enforced" after its check is removed.
 ### 5. Verification
 
 - **One entry point.** `./scripts/verify.sh` must pass before "done". — *Enforced*
-- **Any pipeline runs the same command.** A CI adapter does checkout + `bash ./scripts/verify.sh`; discovery logic is never duplicated in YAML, and providers are never committed to the template. — *Documented*
+- **Any pipeline runs the same command.** A CI adapter does checkout + `bash ./scripts/verify.sh` at the host root; discovery logic is never duplicated in YAML, and providers are never committed to the crew. The host sets `REQUIRE_TOOLING=1` in that pipeline; the crew only supplies the command. — *Documented*
 - **A required gate blocks merges.** Provider-specific: required status check / branch policy. — *Documented, not enforced here*
 - **Checks run on the final state**, after the last edit. — *Documented*
 - **Verification stays proportional** to the change; no broad suites for a typo.
@@ -172,23 +172,25 @@ so the caps stay `Documented` as enforcement.
 
 ## Gaps
 
-The following are accepted gaps in the baseline. Each is tracked in
-`docs/template-history/`; promote them here as their enforcement lands:
+The following are accepted gaps in the crew. Each names who closes it — the
+crew, with a script or a rule here, or the host, with its pipeline and its own
+policy. Promote a gap to a rule here as its enforcement lands:
 
 - No pipeline executes `verify.sh` automatically: "enforced" currently means
   "enforced when run", or when the opt-in pre-commit hook is installed.
-  Adapters belong to instantiated projects, and there are two hosts to
-  configure, not one (`docs/ci-contract.md`, `decisions/0004`). Strict mode
-  (`REQUIRE_TOOLING=1`) is available for the pipeline to set.
+  Adapters belong to the host, and a host on two forges has two of them to
+  configure (`docs/ci-contract.md`, `decisions/0004`). Strict mode
+  (`REQUIRE_TOOLING=1`) is available for the host's pipeline to set.
 - License checking covers Node out of the box; Go, Python and Rust depend on
   `go-licenses`, `pip-licenses` and `cargo-deny` being installed, and report
   `skipped` otherwise. A polyglot project needs every checker present.
 - Cost and rate limits (§8) are harness settings, not repository checks. No spend
   ceiling is enforced here, and no command can verify one.
 - Diff scope is opt-in by design: with `SCOPE_PATHS` unset, `verify.sh` checks
-  no paths at all, so the guardrail holds only when the task sets it. The base
-  defaults to the merge base with `origin/master`; a clean tree at the base now
-  fails loudly instead of passing vacuously.
+  no paths at all, so the guardrail holds only when the host's task sets it; the
+  crew cannot know a host's declared paths. The base defaults to the merge base
+  with `origin/master`; a clean tree at the base now fails loudly instead of
+  passing vacuously.
 
 ## Changing a guardrail
 

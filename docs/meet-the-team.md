@@ -1,8 +1,10 @@
 # Meet the Agent Guild
 
-Bring Agent Guild into your software project to give each part of a change a
-clear owner. Start with Captain and describe what you want to change. Captain
-turns your request into a brief and brings in the roles the work calls for.
+Hire Agent Guild into your software project — a pinned `agent-guild/` submodule,
+installed once with `scripts/hire.sh` ([how](./hiring.md)) — to give each part of
+a change a clear owner. Start with Captain and describe what you want to change.
+Captain turns your request into a brief and brings in the roles the work calls
+for.
 
 The roster is per project, not fixed: each project's `guild.conf` names the roles
 it staffs ([schema](./crew-config.md)), and each role's full contract — allowed

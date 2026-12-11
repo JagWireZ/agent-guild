@@ -1,57 +1,64 @@
 # CREW.md
 
 This is the contract for any AI agent working on **Agent Guild** itself — the
-crew, not a project that adopts it. It is a baseline template for hiring an
-agentic coding team. Read this first, then `README.md` and `docs/guardrails.md`.
+crew, not a project that hires it. It defines the library: the roles, the
+guardrails, the skills and the checks a host receives when it pins the crew.
+Read this first, then `README.md` and `docs/guardrails.md`.
 
-It is not a host's contract. A project that adopts the crew keeps its own
-`AGENTS.md` at its root, written from `agents/templates/AGENTS.host.md`, and that
-is the only contract an agent loads there. This repository ships no `AGENTS.md`,
-so a crew checkout can never override the host's.
+It is not a host's contract. A project that hires the crew keeps its own
+`AGENTS.md` at its root, written by `scripts/hire.sh` from
+`agents/templates/AGENTS.host.md`, and that is the only contract an agent loads
+there. This repository ships no `AGENTS.md`, so a crew checkout can never
+override the host's.
 
 ## What this repository is
 
-A copy-me starting point, not an application. It ships the parts of a working
+A library a host hires, not an application. It ships the parts of a working
 relationship with AI agents that are expensive to retrofit:
 
-- a written contract (`CREW.md`, plus a host-facing template) with explicit
-  boundaries and a definition of done,
+- a written contract (`CREW.md`, plus the host scaffold) with explicit boundaries
+  and a definition of done,
 - guardrails with named enforcement levels (`docs/guardrails.md`),
 - a role catalog so agents are staffed deliberately instead of generically
   (`agents/roles/`),
 - a skills library that agents pull in on demand (`agents/skills/`),
+- a one-shot installer that writes the host's owned files (`scripts/hire.sh`),
 - knowledge that survives context loss (`docs/`), and
 - one command every agent must run before saying "done" (`scripts/verify.sh`).
 
-Keep it generic. Project-specific facts belong in a project's own `docs/`, not in
-the template's defaults.
+Keep the crew generic. Host facts belong in the host's own `docs/` or in its
+`crew-local/` overlay, never in the crew's defaults.
 
-## Project status
+## Scope
 
-Freshly bootstrapped; no stack chosen. The layout is language-agnostic. When you
-pick a stack, update the **Commands** table below and `docs/architecture.md` —
-that file is the single source of truth for the stack — in the same change that
-introduces it.
+The crew is stack-free: no product code, no `src/`, no `tests/`, no build tool.
+Each host chooses its own stack and keeps the single source of truth for it in
+its own `docs/architecture.md`; this repository's `docs/architecture.md` describes
+the library. A change to the crew that only makes sense for one host belongs in
+that host's overlay, not here.
 
 ## Layout
 
 ```
 .
 ├── CREW.md                # this crew's maintenance contract (not a host's)
-├── README.md              # human-facing overview and quickstart
+├── README.md              # human-facing overview and the hire quickstart
 ├── LICENSE                # MIT
-├── CHANGELOG.md           # adopter-facing changes; what a copy must do
-├── .template-version      # version a copy was taken from
+├── CHANGELOG.md           # host-facing changes; what a host does when it moves the pin
+├── .template-version      # crew-internal version file; guild.conf's crew_version must match it
 ├── docs/                  # durable knowledge, not code
-│   ├── architecture.md    # how the system is put together
+│   ├── architecture.md    # how the crew is put together (never a host's stack)
 │   ├── conventions.md     # naming, commits, testing, review
 │   ├── guardrails.md      # what agents may/may not do, and how it is enforced
 │   ├── ci-contract.md     # what any pipeline must do; provider-independent
 │   ├── crew-config.md     # the host roster file: keys, format, validation
+│   ├── hiring.md          # what a host gets, how to pin it, what it owns, what to read
+│   ├── contributing.md    # reporting a crew bug, the overlay rule, contributing upstream
+│   ├── compatibility.md   # version policy: what a minor may change, mismatch handling
 │   ├── meet-the-team.md   # the roster in plain language, one portrait per role
 │   ├── avatars/           # portraits used by meet-the-team.md
 │   ├── decisions/         # one ADR per irreversible or surprising choice
-│   └── template-history/  # how this template was built; adopters delete it
+│   └── template-history/  # how this crew was built; crew-internal, hosts do not read it
 │       ├── README.md
 │       ├── TEMP-CHECKLIST.md       # retired build checklist (was at the root)
 │       ├── TEMP-REVIEW-ACTIONS.md  # retired review actions (was at the root)
@@ -62,12 +69,11 @@ introduces it.
 │   ├── roles/             # who we "hire": mission, scope, handoff, hiring bar
 │   ├── prompts/           # self-contained task prompts with done criteria
 │   ├── skills/            # reusable procedures, loaded on demand
-│   ├── templates/         # files a host copies once: AGENTS.host.md, verify.host.sh
+│   ├── templates/         # host scaffolding the installer writes: AGENTS.host.md, verify.host.sh
 │   └── workflows/         # multi-role sequences with human checkpoints
-├── src/                   # production code (split by module as it grows)
-├── tests/                 # tests mirroring src/
-└── scripts/               # repository automation
+└── scripts/               # crew automation
     ├── verify.sh          # the one command that must pass before "done"
+    ├── hire.sh            # one-shot installer: writes the host's three files
     ├── selftest.sh        # regression tests for the checks themselves
     ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
     ├── check-crew.sh      # host roster: roles, skills, stack notes, limits
@@ -77,16 +83,16 @@ introduces it.
 ```
 
 Every path above exists in this repository; `check-docs.sh` fails if a listed
-path is missing or a top-level path is unlisted. A project that adopts the crew
-keeps a different, smaller root — its own files, which are templates here and
-never this repository's own layout:
+path is missing or a top-level path is unlisted. A project that hires the crew
+keeps a different, smaller root, and the installer writes the parts of it that are
+not the host's own prose:
 
 | Host path | Source |
 | --- | --- |
-| `AGENTS.md` | copy of `agents/templates/AGENTS.host.md`, rewritten for the project |
-| `guild.conf` | written from the schema in `docs/crew-config.md` |
+| `AGENTS.md` | written by `scripts/hire.sh` from `agents/templates/AGENTS.host.md`, then rewritten for the project |
+| `guild.conf` | written by the installer from the documented default roster; schema in `docs/crew-config.md` |
 | `scripts/verify.sh` | copy of `agents/templates/verify.host.sh` |
-| `agent-guild/` | this repository: submodule, clone or plain copy |
+| `agent-guild/` | this repository: a pinned submodule, or a copied checkout |
 | `crew-local/` | optional overlay at crew-relative paths; a name in both resolves to the overlay |
 
 A crew checkout contains no `AGENTS.md`, so the host's root `AGENTS.md` is the
@@ -96,10 +102,13 @@ would rightly report them missing.
 
 Placement rules:
 
-- Production code in `src/`; tests in `tests/` mirroring the `src/` path.
+- Crew scripting goes in `scripts/`; durable knowledge in `docs/`; agent assets
+  in `agents/`. No module grows its own directory until it needs one.
+- No product code and no product tests in the crew. `src/` and `tests/` are the
+  host's, and `verify.sh` discovers the host's tooling from the host root.
 - Anything an agent needs to repeat goes in `agents/skills/`, not in chat.
-- A file a host copies once at adoption (its contract, its wrapper) ships in
-  `agents/templates/`; it is a template, never the crew's own contract or wrapper.
+- A file the installer writes once into a host ships in `agents/templates/`; it is
+  host scaffolding, never the crew's own contract or wrapper.
 - Anything an agent must never get wrong goes in `docs/guardrails.md` and, where
   possible, into `scripts/verify.sh`.
 - Decisions with no cheap reversal go in `docs/decisions/` as
@@ -116,13 +125,13 @@ Only one command is guaranteed to exist. Run it before claiming work is done:
 
 It discovers configured tooling (package.json scripts, pyproject, Makefile, Go,
 Cargo) and runs the applicable lint / typecheck / test steps, keeping going after
-a failure. With nothing configured it says so and exits 0. As soon as real
-commands exist, add them to the table and make `verify.sh` run them.
+a failure. With nothing configured it says so and exits 0.
 
-**This template vendors no CI provider.** A pipeline is an adapter in an
-instantiated project: checkout, then `bash ./scripts/verify.sh`, exit status is
-the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
-`buildspec.yml`, or a `Jenkinsfile` here. Contract: `docs/ci-contract.md`.
+**The crew ships no pipeline.** A pipeline belongs to the host: checkout, then
+`bash ./scripts/verify.sh` at the host root (the host's wrapper, not the crew's
+copy), exit status is the gate. Do not add `.github/`, `.gitlab-ci.yml`,
+`azure-pipelines.yml`, `buildspec.yml`, or a `Jenkinsfile` here. Contract:
+`docs/ci-contract.md`.
 
 | Task        | Command |
 | ----------- | ------- |
@@ -136,11 +145,12 @@ the gate. Do not add `.github/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
 | Check crew config | `./scripts/check-crew.sh` |
 | Self-test       | `./scripts/selftest.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
-| Format      | _not configured yet_ |
-| Lint        | _not configured yet_ |
-| Typecheck   | _not configured yet_ |
-| Test        | _not configured yet_ |
-| Run locally | _not configured yet_ |
+| Hire into a host (dry run) | `PROJECT_ROOT=<host> ./scripts/hire.sh --dry-run` |
+
+Format, lint, typecheck, test and run commands are the **host's**, not the
+crew's: the crew ships no stack and the host's wrapper runs `verify.sh` against
+whatever the host configured. `REQUIRE_TOOLING=1` makes a run with no project
+check fail, so a host's pipeline cannot pass on nothing.
 
 `scripts/check-docs.sh` runs in crew mode by default. A host can point it at its
 own tree — `CREW_MODE=host PROJECT_ROOT=<host> ./scripts/check-docs.sh` — and

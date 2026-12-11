@@ -41,7 +41,6 @@ A skill listed in `guild.conf` with no block, an empty `owner:` or
 
 | Skill | Owner role | Trigger | Node | Python |
 | --- | --- | --- | --- | --- |
-| `bootstrap-project` | Captain | Empty repo, no stack chosen | Active | Draft |
 | `choose-stack` | Captain + Scribe | Before the first line of code | Active | Draft |
 | `wire-verify` | Builder | New tooling added; `verify.sh` must learn it | Active | Draft |
 | `add-feature` | Builder | Scoped feature request | Active | Draft |
@@ -62,23 +61,31 @@ in [`stacks/python.md`](./stacks/python.md). A skill that turns out to be
 stack-independent still needs one Python run before its Python cell says
 `Active`.
 
-## Sequence for the first project
+## Sequence for a host's first change
 
-A first project walks the thin loop in this order:
+Hire the crew first (`agent-guild/scripts/hire.sh`, see `docs/hiring.md`), then
+walk the thin loop in this order:
 
-1. `bootstrap-project`
-2. `choose-stack`
-3. `wire-verify`
-4. `add-feature`
-5. `review-diff`
+1. `choose-stack`
+2. `wire-verify`
+3. `add-feature`
+4. `review-diff`
 
-The other six are authored in the same pass and cover the rest of the loop;
-`docs/template-history/build-skills-library.md` is the work order. An adopter
-who does not want a skill deletes its file — nothing loads automatically.
+`fix-bug`, `add-test`, `audit-dependencies`, `record-decision`,
+`prepare-release` and `handoff` cover the rest of the loop;
+`docs/template-history/build-skills-library.md` is the crew-internal work order
+that authored and ran them.
 
-Every status stays `Planned` until its skill has been executed once. Eleven
-skills are written up front because an untested skill is an assertion, not a
-skill, and a library that has never run cannot be trusted to run.
+Never delete or hand-edit a skill in the crew folder — the pin stays clean and a
+local edit is lost on the next pin move. To change which skills a role may use,
+edit `skills.<role>` in `guild.conf`; to replace a skill's contents, put a file of
+the same name in `crew-local/agents/skills/` and name it in the config. The
+overlay wins.
+
+A skill is `Planned` until written, `Draft` until it has been run successfully
+once, and `Active` after that. Eleven were authored up front because an untested
+skill is an assertion, not a skill, and a library that has never run cannot be
+trusted to run.
 
 ## Stack notes
 
