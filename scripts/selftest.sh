@@ -265,6 +265,21 @@ if [ -f "$root/scripts/hire.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md
     no "hire: --dry-run writes nothing"
   fi
 
+  d="$work/hire-nested"
+  mkdir -p "$d"
+  hire_fixture "$d"
+  mkdir -p "$d/sub"
+  out="$(cd "$d" && PROJECT_ROOT="$d/sub" bash crew/scripts/hire.sh 2>&1)"
+  rc=$?
+  expect_exit "hire: a nested project directory is refused" 1 "$rc" "$out"
+  expect_contains "hire: the refusal names the worktree workaround" 'worktree' "$out"
+  if [ -z "$(ls -A "$d/sub")" ]; then
+    ok "hire: the refusal writes nothing into the subdirectory"
+  else
+    no "hire: the refusal writes nothing into the subdirectory"
+    dump "$(ls -A "$d/sub")"
+  fi
+
   d="$work/hire-nocrew"
   mkdir -p "$d/scripts"
   cp "$root/agents/templates/verify.host.sh" "$d/scripts/verify.sh"
@@ -814,6 +829,27 @@ if [ -f "$root/.gitignore" ]; then
   fi
 else
   skipped "task scratch ignore rule (.gitignore absent)"
+fi
+
+# Context budget: the always-loaded set stays inside its ceiling ---------------
+if [ -f "$root/agents/templates/AGENTS.host.md" ] && [ -f "$root/CREW.md" ] &&
+  [ -f "$root/docs/guardrails.md" ]; then
+  scaffold="$(wc -l <"$root/agents/templates/AGENTS.host.md" | tr -d ' ')"
+  if [ "$scaffold" -le 200 ]; then
+    ok "budget: the host scaffold stays under 200 lines ($scaffold)"
+  else
+    no "budget: the host scaffold stays under 200 lines (got $scaffold)"
+  fi
+  # The Captain's set is these three files plus the installer's guild.conf; 40 of
+  # the 800 lines are reserved for that file. docs/context-budget.md states both.
+  crew_set=$((scaffold + $(wc -l <"$root/CREW.md" | tr -d ' ') + $(wc -l <"$root/docs/guardrails.md" | tr -d ' ')))
+  if [ "$crew_set" -le 760 ]; then
+    ok "budget: the Captain's set fits its ceiling ($crew_set + guild.conf <= 800)"
+  else
+    no "budget: the Captain's set fits its ceiling ($crew_set + guild.conf > 800)"
+  fi
+else
+  skipped "context budget (contract, CREW.md or guardrails.md absent)"
 fi
 
 # End to end: hire into an empty repo, then add a source folder ---------------

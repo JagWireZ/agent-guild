@@ -27,7 +27,7 @@ moving it is the upgrade.
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.5.0
+git -C agent-guild checkout v0.6.0
 bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh
 ```
@@ -81,6 +81,31 @@ is no longer documented. `0.1.0`'s copy-the-whole-tree model is retired
 ([0009](./decisions/0009-hiring-as-a-pinned-crew.md)). A host that already did
 either keeps working; the changelog says what moving forward involves.
 
+### A project inside a larger repository
+
+`hire.sh` writes only at a git worktree root: `PROJECT_ROOT` must be the top of a
+repository, not a subdirectory of a monorepo. The check is deliberate — writing
+`AGENTS.md`, `guild.conf` and `scripts/verify.sh` from a non-toplevel root drops
+them where neither the wrapper nor the pipeline looks — so it is not relaxed.
+Two routes for a nested project:
+
+- **Hire at the repository root.** The crew sits beside the project subtree
+  (`repo/agent-guild/`), and `layout=` in `guild.conf` names the folders you want
+  enforced. The contract then covers the whole repository, which is right when
+  the same agents work across it.
+- **Hire in a worktree of the project's own repository.** When the project is its
+  own repository that happens to live inside a larger folder:
+
+  ```bash
+  git worktree add ../app-hire chore/hire-crew
+  cp -R agent-guild ../app-hire/agent-guild   # when the crew is untracked here
+  PROJECT_ROOT=../app-hire bash ../app-hire/agent-guild/scripts/hire.sh
+  ```
+
+  Commit the written files from that worktree. A project with no repository of
+  its own needs one first: the crew does not write host files from a
+  subdirectory.
+
 ## What you own, what is vendor content
 
 This table is the canonical one: every other page carries a summary and links
@@ -116,6 +141,7 @@ crew's for how the team works.
 | Who is staffed, with which skills and limits? | `guild.conf` (host root) |
 | What is our stack, and how do the pieces fit? | the host's `docs/architecture.md` |
 | What commands run the checks? | the host's `docs/` and `package.json`/`pyproject.toml`/`Makefile` |
+| How does my harness load the contract and pass the brief? | [`harness-interop.md`](./harness-interop.md) |
 | What decisions has this project made? | the host's `docs/decisions/` |
 | Why does this project exist, and how is it built? | the host's `docs/`, not the crew's |
 | What may agents never do, and how is that enforced? | `agent-guild/docs/guardrails.md` |
@@ -127,7 +153,8 @@ crew's for how the team works.
 | How was the crew itself built? | `agent-guild/docs/template-history/` — crew-internal; hosts do not need it |
 
 `docs/template-history/`, `.template-version` and `agents/templates/` are crew
-names kept for compatibility. `docs/template-history/` is crew-internal history:
+names kept for compatibility (policy: [`compatibility.md`](./compatibility.md)).
+`docs/template-history/` is crew-internal history:
 a host never reads it and never edits it, and it stays in place when the pin
 moves (it is vendor content, so pruning it only makes the next move dirty).
 `.template-version` is crew-internal too; `crew_version` in `guild.conf` is the
@@ -159,11 +186,11 @@ version a host acts on. `agents/templates/` is installer input — the scaffold
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.6.0
+git -C agent-guild checkout v0.7.0
 $EDITOR guild.conf                # crew_version must match the new pin
 bash scripts/verify.sh
 git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to v0.6.0"
+git commit -m "chore: move the crew pin to v0.7.0"
 ```
 
 `bash agent-guild/scripts/check-pin.sh` answers the other question: whether the

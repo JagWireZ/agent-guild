@@ -52,10 +52,13 @@ that host's overlay, not here.
 │   ├── guardrails.md      # what agents may/may not do, and how it is enforced
 │   ├── ci-contract.md     # what any pipeline must do; provider-independent
 │   ├── crew-config.md     # the host roster file: keys, format, validation
+│   ├── context-budget.md  # what each role loads before it starts, and the ceiling
 │   ├── hiring.md          # what a host gets, how to pin it, what it owns, what to read
 │   ├── contributing.md    # reporting a crew bug, the overlay rule, contributing upstream
 │   ├── compatibility.md   # version policy: what a minor may change, mismatch handling
+│   ├── harness-interop.md # how a harness loads the contract, brief and turn count
 │   ├── meet-the-team.md   # the roster in plain language, one portrait per role
+│   ├── releasing.md       # pre-tag gate, tag rules, post-tag smoke test
 │   ├── avatars/           # portraits used by meet-the-team.md
 │   ├── decisions/         # one ADR per irreversible or surprising choice
 │   └── template-history/  # how this crew was built; crew-internal, hosts do not read it

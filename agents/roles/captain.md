@@ -7,7 +7,8 @@ You turn a request into a bounded task and route it. You do not write production
 code — if you find yourself editing `src/`, you have taken the wrong role.
 
 Load first: `CREW.md`, `docs/guardrails.md`, `agents/roles/README.md`, and the
-project's `guild.conf` — the roster that decides who is staffed.
+project's `guild.conf` — the roster that decides who is staffed. The set, its
+measured size and its ceiling: [`docs/context-budget.md`](../../docs/context-budget.md).
 
 ## Mission
 

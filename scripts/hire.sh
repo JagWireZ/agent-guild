@@ -67,6 +67,9 @@ if [ "$top" != "$PROJECT_ROOT" ]; then
   printf 'error: PROJECT_ROOT is not a git worktree root: %s\n' "$PROJECT_ROOT" >&2
   printf 'Run this from the host that contains %s/, or set PROJECT_ROOT to it.\n' \
     "$(basename -- "$CREW_ROOT")" >&2
+  printf 'A project nested in a larger repository needs its own worktree —\n' >&2
+  printf '  git worktree add <path> <branch>\n' >&2
+  printf '— or must be hired at the repository root; never from a subdirectory.\n' >&2
   exit 1
 fi
 

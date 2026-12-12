@@ -9,7 +9,8 @@ a minor release may change in a host-owned file, and what a mismatch means.
 [`CHANGELOG.md`](../CHANGELOG.md) is written for hosts: each entry says what a
 host must do when it moves the pin, not what changed in the crew. Tags are the
 only upgrade boundary — a change that lands without a tag is, in practice,
-invisible to a host.
+invisible to a host. How a tag is gated, tagged and smoke-tested before it is
+published: [`releasing.md`](./releasing.md).
 
 | Bump | May contain | What a host must do |
 | --- | --- | --- |

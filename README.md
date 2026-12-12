@@ -32,9 +32,12 @@ checkout can never override yours.
 | `docs/architecture.md` | How the crew is put together — never a host's stack |
 | `docs/conventions.md` | Naming, commits, testing, review |
 | `docs/crew-config.md` | The host roster schema: keys, format, overlay and validation |
+| `docs/context-budget.md` | What each role loads before it starts, and the ceiling on it |
 | `docs/hiring.md` | What you get, how to pin it, what you own, how to upgrade, what to read |
 | `docs/contributing.md` | Reporting a crew bug without editing the crew, and contributing upstream |
 | `docs/compatibility.md` | Version policy: what a minor may change, and what a mismatch means |
+| `docs/harness-interop.md` | How each harness loads the contract, passes the brief and counts turns |
+| `docs/releasing.md` | The pre-tag gate, tag rules and the post-tag smoke test |
 | `docs/meet-the-team.md` | The roster in plain language: a portrait, one paragraph and one handoff per role |
 | `docs/decisions/` | Decision records with context and consequences |
 | `agents/roles/` | The team: mission, allowed scope, handoff artifact, hiring bar |
@@ -121,7 +124,7 @@ path, and what an upgrade does to it, is documented once in
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.5.0      # a tag, not a branch: the pin is the version
+git -C agent-guild checkout v0.6.0      # a tag, not a branch: the pin is the version
 bash agent-guild/scripts/hire.sh
 $EDITOR AGENTS.md                       # rewrite every <project> placeholder
 $EDITOR guild.conf                      # the roster is already valid; edit your team
@@ -161,7 +164,7 @@ Moving the pin **is** the upgrade:
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.6.0
+git -C agent-guild checkout v0.7.0
 $EDITOR guild.conf                      # set crew_version to the new version
 bash scripts/verify.sh
 ```
@@ -203,11 +206,13 @@ the checks that close the core gaps: `pin` reports a dirty or untagged crew
 folder, `verify.d/` lets a host register its own checks, the verdict names every
 skip under `NOT PROVEN:`, `scripts/check-handoff.sh` proves a report's slots,
 optional `model.all` / `model.<role>` labels, and task artifacts live in
-`agent-guild/.crew/tasks/<task>/`. A release is a dated `CHANGELOG.md` entry with
-upgrade notes, a bumped `.template-version`, and a green `verify.sh` +
-`selftest.sh` on the exact commit; the human owner creates the annotated tag on
-that commit and a tag is never moved. Pin a tag, never a branch: the tag is the
-version.
+`agent-guild/.crew/tasks/<task>/`. `0.6.0` adds the host-facing pages: harness
+interop, the measured context budget, and the release checklist. A release is a
+dated `CHANGELOG.md` entry with upgrade notes, a bumped `.template-version`, and a
+green `verify.sh` + `selftest.sh` on the exact commit; the procedure is
+[`docs/releasing.md`](./docs/releasing.md). The human owner creates the annotated
+tag on that commit and a tag is never moved. Pin a tag, never a branch: the tag
+is the version.
 
 The skills library has been proven on **one stack only**: TypeScript on Node with
 Vitest (`docs/decisions/0005`).

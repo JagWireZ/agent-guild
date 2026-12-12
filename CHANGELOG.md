@@ -8,6 +8,50 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
+## [0.6.0] — 2026-12-12
+
+The documentation and evidence gap: how a harness loads the crew, how much each
+role loads, and how a release is gated and tagged. No check changed behavior
+except the installer's refusal message.
+
+### Added
+
+- `docs/harness-interop.md`: one row per harness family (Claude Code, Cursor,
+  Codex CLI, Gemini CLI, a custom loop) — the file it loads, how the human passes
+  the brief, how turns are counted, and how to make the Inspector read-only. One
+  rule: the crew ships no harness file, so the host copies or links `AGENTS.md`
+  when its harness reads another name.
+- `docs/context-budget.md`: the always-loaded set per role with current line
+  counts, the ceilings (scaffold 200 lines, Captain's set 800), and how to raise
+  one. `scripts/selftest.sh` fails when either ceiling is exceeded.
+- `docs/releasing.md`: the pre-tag gate, tag rules (annotated, never moved), the
+  post-tag smoke test, and the honest answer to stale pins: no telemetry, the
+  latest tag is the supported version.
+- `docs/hiring.md` documents the monorepo limitation with both routes, and
+  `scripts/selftest.sh` asserts the refusal names the worktree route.
+
+### Changed
+
+- `scripts/hire.sh` names the route for a project nested in a larger repository:
+  hire at the repository root or in a worktree of the project, never from a
+  subdirectory. The refusal itself is unchanged.
+- `docs/hiring.md` names `docs/template-history/`, `.template-version` and
+  `agents/templates/` as crew names kept for compatibility, linking
+  `docs/compatibility.md`.
+- `README.md`, `CREW.md`, `docs/hiring.md` and `docs/compatibility.md` link the
+  new pages; the quickstarts move to `v0.6.0` and the upgrade example to
+  `v0.7.0`.
+
+### Upgrade notes
+
+- Set `crew_version=0.6.0` in `guild.conf`; a mismatch still fails the `crew`
+  check.
+- Nothing else: no key, default, role or check changed. A host hired at a
+  worktree root, or at its repository root, needs no edit; a host that hit the
+  nested-project refusal finds its route in `docs/hiring.md`.
+- Task artifacts, the model labels and the `pin`, `verify.d/` and `handoff`
+  checks are as `0.5.0` shipped them.
+
 ## [0.5.0] — 2026-12-12
 
 Closes the core gaps: the gate now reports a dirty or untagged crew pin, a host
