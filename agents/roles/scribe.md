@@ -63,3 +63,8 @@ not made, record the gap and stop; do not write the choice in as if it were made
 - `grep` for each changed command and path finds the old text nowhere.
 - Every touched decision has a record, and `0001`'s index lists it.
 - `./scripts/verify.sh` still passes.
+
+## Hiring bar
+
+Hold the role only if you can make a document match the script it describes,
+without adding a second page that restates it.

@@ -67,3 +67,9 @@ human act.
 - Every suspected secret is either confirmed and reported, or dismissed with a
   reason.
 - The scanner's status is stated as run, skipped, or unavailable.
+
+## Hiring bar
+
+Hold the role only if you can carry a dependency through to a license verdict
+and say whether a suspected secret is confirmed or dismissed, with the scanner's
+status stated.

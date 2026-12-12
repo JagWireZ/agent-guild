@@ -19,7 +19,9 @@ of the template" in them as "a pinned crew folder"; the hire story is
 
 ### Upgrade notes
 
-- Nothing is required: an existing roster without `scout` stays valid. Add
+- Set `crew_version=0.7.0` in `guild.conf`; a mismatch still fails the `crew`
+  check.
+- Nothing else is required: an existing roster without `scout` stays valid. Add
   `scout` to `roles=` in `guild.conf` to staff the new role.
 
 ## [0.6.0] — 2026-12-12

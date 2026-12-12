@@ -23,8 +23,8 @@ Both must exit 0. Then check the release itself:
 - `CHANGELOG.md` has a dated entry for it, with **Upgrade notes** naming every
   host-owned file a host must edit.
 - The quickstarts in `README.md` and `docs/hiring.md` check out the new tag.
-- `docs/hiring.md`'s upgrade example checks out the version *after* it, so the
-  example never points at the release a reader is already on.
+- The upgrade examples in `README.md` and `docs/hiring.md` use a `vX.Y.Z`
+  placeholder rather than a tag, so no page names a tag that does not exist yet.
 - No page points at a tag that does not exist, and no note tells a host to edit
   the crew folder.
 
@@ -51,10 +51,10 @@ bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh; echo exit=$?
 ```
 
-This is the path a first-time host takes, and `0.4.0` and `0.5.0` were checked
-this way: the tag checks out, hire writes the three host files, and the gate is
-green on a host with no stack. If it fails, fix forward in a patch release; do
-not retag.
+This is the path a first-time host takes, and every release from `0.4.0` on was
+checked this way: the tag checks out, hire writes the three host files, and the
+gate is green on a host with no stack. If it fails, fix forward in a patch
+release; do not retag.
 
 ## Stale pins
 

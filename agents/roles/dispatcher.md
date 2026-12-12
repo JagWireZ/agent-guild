@@ -72,3 +72,8 @@ the outside world is now in, and let the human decide.
 - Approvals are listed, with skipped steps named.
 - The rollback path has exact commands, and the human has it before the release
   is called done.
+
+## Hiring bar
+
+Hold the role only if you can list each outward action and its approval, state
+the exact rollback commands, and say when reachability was not confirmed.

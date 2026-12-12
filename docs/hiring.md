@@ -118,7 +118,7 @@ the host, and an upgrade replaces it.
 | `guild.conf` | you | The roster. Edit roles, skills, layout and limits; schema in [`crew-config.md`](./crew-config.md). |
 | `scripts/verify.sh` | you | The wrapper. Keep it thin; your own checks go in `scripts/verify.d/`, not here. |
 | `scripts/verify.d/` | you | Optional checks of your own, one `*.sh` per check, name-ordered. Exit `3` when a tool is absent, never `0`. |
-| `agent-guild/` | vendor | Read it; prefer the overlay over an edit. A local edit is a fork, lost on the next pin move, and `agent-guild/scripts/check-pin.sh` shows it. |
+| `agent-guild/` | vendor | Read it; prefer the overlay over an edit. A local edit is a fork, lost on the next pin move, and `PROJECT_ROOT="$PWD" bash agent-guild/scripts/check-pin.sh` shows it. |
 | `crew-local/` | you | Optional overlay at crew-relative paths. A name in both resolves to the overlay. |
 | `agent-guild/.crew/` | you | Task scratch: briefs, test reports, review notes, git-ignored and never committed. Lost on a clone; durable decisions go in `docs/decisions/`. |
 | `docs/` | you | Project facts, decisions and architecture belong here. |
@@ -185,16 +185,17 @@ version a host acts on. `agents/templates/` is installer input — the scaffold
 ## Upgrading
 
 ```bash
+VERSION=vX.Y.Z                    # the tag you are moving to
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.8.0
+git -C agent-guild checkout "$VERSION"
 $EDITOR guild.conf                # crew_version must match the new pin
 bash scripts/verify.sh
 git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to v0.8.0"
+git commit -m "chore: move the crew pin to $VERSION"
 ```
 
-`bash agent-guild/scripts/check-pin.sh` answers the other question: whether the
-folder is still the clean copy the pin claims. It prints the tag, names the
+`PROJECT_ROOT="$PWD" bash agent-guild/scripts/check-pin.sh` answers the other
+question: whether the folder is still the clean copy the pin claims. It prints the tag, names the
 changed paths when there are any, and exits `1` for a dirty folder only when
 `CREW_CLEAN=1` — the default verdict is a warning, because a deliberate fork is
 the host's call, not a build failure.

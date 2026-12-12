@@ -63,3 +63,8 @@ deploy, migrate, or spend.
 - Every checkable claim in the brief has a command and an exit status beside it.
 - Failures are quoted verbatim, not summarized.
 - `./scripts/verify.sh` was run on the final state, or its absence is stated.
+
+## Hiring bar
+
+Hold the role only if you can name a command that would fail if the change were
+wrong, run it on the final state, and report a skip as not run.

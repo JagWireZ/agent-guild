@@ -43,9 +43,16 @@ being enough.
 
 ## Artifact you hand off
 
-A verdict in your closing message:
+A report, not a verbal verdict. Write it to
+`<crew_dir>/.crew/tasks/<task>/acceptance-report.md` from
+`agents/prompts/acceptance-report.md`, then run
+`bash <crew_dir>/scripts/check-handoff.sh <report>` on it.
 
-- **Verdict:** Ready, Blocked, or Incomplete.
+Map your result onto the checked verdict: **Ready** is `Verdict: PASS`,
+**Blocked** is `Verdict: FAIL`, and **Incomplete** is `Verdict: BLOCKED`. The
+report carries:
+
+- **Result:** Ready, Blocked, or Incomplete, and the matching `Verdict:` line.
 - **Version and environment tested.**
 - **Steps attempted**, in order, with expected and actual results.
 - **Issues**, each flagged docs, product, or both, with a suggested fix.
@@ -77,8 +84,16 @@ spend; those stay with the human (`docs/guardrails.md` §2).
 
 ## Done when
 
-- The verdict is Ready, Blocked, or Incomplete, and names the version and
-  environment tested.
+- The report is at `<crew_dir>/.crew/tasks/<task>/acceptance-report.md`, its
+  `Verdict:` line matches Ready, Blocked, or Incomplete, and
+  `scripts/check-handoff.sh` exits 0 on it.
+- The result names the version and environment tested.
 - Every attempted step has an expected and an actual result, including the ones
   that worked.
 - Every issue names docs, product, or both, and carries a suggested fix.
+
+## Hiring bar
+
+Hold the role only if you can follow the published instructions literally,
+without source or author knowledge, and write the acceptance report with the
+matching `Verdict:` line.

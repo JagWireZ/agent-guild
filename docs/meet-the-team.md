@@ -81,9 +81,10 @@ recognize success and recover from a common mistake. When a step requires
 guessing, an undocumented prerequisite, or a workaround, Scout records where the
 instructions stopped being sufficient.
 
-**Handoff** — A verdict of Ready, Blocked, or Incomplete, with the version and
-environment tested, steps attempted, expected and actual results, and suggested
-fixes, each flagged docs, product, or both.
+**Handoff** — An acceptance report at `.crew/tasks/<task>/acceptance-report.md`
+whose `Verdict:` maps Ready, Blocked, or Incomplete to PASS, FAIL, or BLOCKED,
+with the version and environment tested, steps attempted, expected and actual
+results, and suggested fixes, each flagged docs, product, or both.
 
 ## Dispatcher · Release
 

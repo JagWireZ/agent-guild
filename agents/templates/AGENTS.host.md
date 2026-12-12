@@ -21,8 +21,8 @@ clone. Durable decisions belong in this project's `docs/decisions/`.
 
 The folder is **pinned to a version**. Upgrading means moving that pin in this
 project, not editing the folder; a local edit is a fork, and
-`agent-guild/scripts/check-pin.sh` shows it. `agent-guild/CHANGELOG.md` says when
-a host-owned file needs a hand edit. What the crew owns versus what this project
+`PROJECT_ROOT="$PWD" bash agent-guild/scripts/check-pin.sh` shows it.
+`agent-guild/CHANGELOG.md` says when a host-owned file needs a hand edit. What the crew owns versus what this project
 owns, and what to read first: `agent-guild/docs/hiring.md`.
 
 ## Layout

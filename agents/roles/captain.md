@@ -82,3 +82,9 @@ migration against real data.
 - The **Skills** section names the resolved skills for every enabled role, and
   each name exists in the crew or the overlay.
 - Every slice has an owner role and an explicit gate.
+
+## Hiring bar
+
+Hold the role only if you can turn an ambiguous request into a brief another
+agent can execute without asking you a question: in and out of scope, a named
+acceptance command, and the staffed roles resolved from `guild.conf`.

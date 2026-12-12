@@ -98,8 +98,8 @@ the point of the crew: guardrails you can test, not guardrails you hope for.
 
 A green gate is not a proven one. Checks that could not run report `skipped`, and
 `verify.sh` prints every skip under `NOT PROVEN:` before its summary: on a fresh
-crew checkout that is usually `secrets` and `licenses`. Set `REQUIRE_SCANNERS=1`
-where a skip must fail the build. The crew folder is also checked: `pin` prints
+crew checkout that is usually `secrets`, `licenses`, `crew` and `pin`. Set
+`REQUIRE_SCANNERS=1` where a skip must fail the build. The crew folder is also checked: `pin` prints
 the tag it is on, or the local edits that make it a fork, and `CREW_CLEAN=1`
 turns a dirty pin into a failure.
 
@@ -163,9 +163,10 @@ says what moving forward involves. See
 Moving the pin **is** the upgrade:
 
 ```bash
+VERSION=vX.Y.Z                          # the tag you are moving to
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.8.0
-$EDITOR guild.conf                      # set crew_version to the new version
+git -C agent-guild checkout "$VERSION"
+$EDITOR guild.conf                      # set crew_version to the same version
 bash scripts/verify.sh
 ```
 

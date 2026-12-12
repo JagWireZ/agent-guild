@@ -53,8 +53,7 @@ and anything outside it is scope creep even when it is an improvement.
 ## Slices
 
 One at a time, each its own commit (`type: imperative summary`, one line, no
-authorship). Tick the matching box in the task list in the same change that
-implements it — never before.
+authorship).
 
 ### Slice 1 — <name>
 

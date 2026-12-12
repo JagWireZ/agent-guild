@@ -67,3 +67,8 @@ passes, the brief is wrong, not the author.
 
 - Every file in the diff was read, not skimmed.
 - The verdict is explicit, and each blocking item names what would make it pass.
+
+## Hiring bar
+
+Hold the role only if you can read a diff cold, without the author's
+explanation, and return an explicit approve or a block with a named reason.

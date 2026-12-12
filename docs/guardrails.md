@@ -117,7 +117,8 @@ leave a rule labeled "enforced" after its check is removed.
 - **Docs change with the code** they describe. — *Documented*
 - **Handoffs carry artifacts**, never verbal summaries. — *Documented*
 - **Task artifacts have one home:** `<crew_dir>/.crew/tasks/<task-id>/` holds
-  `brief.md`, `test-report.md` and `review.md`. `agents/prompts/task-brief.md`
+  `brief.md`, `test-report.md`, `review.md` and `acceptance-report.md`.
+  `agents/prompts/task-brief.md`
   is read-only input: copy it, never edit it in place. — *Documented. `.crew/`
   is scratch: it survives context loss on one machine, not a clone, and
   `git clean -xdf` in the crew folder deletes it. It is git-ignored, so it never
@@ -209,10 +210,10 @@ so the caps stay `Documented` as enforcement.
 
 ## Gaps
 
-A green gate is not the same as a proven one. Three of the crew's own checks
-report `skipped` on a fresh crew checkout (`secrets`, `licenses`, `crew`), and a
-fresh host skips more; `verify.sh` prints those names under `NOT PROVEN:` so the
-verdict says what it did not check. Set `REQUIRE_SCANNERS=1` where a skip must
+A green gate is not the same as a proven one. Four of the crew's own checks
+report `skipped` on a fresh crew checkout (`secrets`, `licenses`, `crew`, `pin`),
+and a fresh host skips more; `verify.sh` prints those names under `NOT PROVEN:`
+so the verdict says what it did not check. Set `REQUIRE_SCANNERS=1` where a skip must
 fail the build.
 
 The following are accepted gaps in the crew. Each names who closes it — the

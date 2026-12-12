@@ -63,3 +63,8 @@ stop and report the blocker with two options and a recommendation.
 - The acceptance command exits 0 on the final state, and you quote it.
 - The diff contains nothing the brief did not ask for.
 - The tree is clean; no stray files, no debug output, no commented-out code.
+
+## Hiring bar
+
+Hold the role only if you can make a scoped change, run the check that proves
+it, and quote the exit status without describing output you did not see.
