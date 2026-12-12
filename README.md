@@ -60,8 +60,10 @@ Stated plainly, because each of these gets assumed:
 - **Not your pipeline.** No `.github/`, `.gitlab-ci.yml`, `Jenkinsfile` or
   equivalent. The host owns its pipeline; any pipeline is checkout plus
   `bash ./scripts/verify.sh` in the host, on whatever forge you already use.
-- **Not a code generator.** `scripts/hire.sh` writes three host files and stops:
-  no product code, no dependencies, no commit.
+- **Not a code generator.** `scripts/hire.sh` writes the host-owned files once
+  and stops — `guild.conf` and `scripts/verify.sh` only when absent, `AGENTS.md`
+  from the scaffold or as an appended block — with no product code, no
+  dependencies and no commit.
 - **Not autonomy.** Deploy, push to a shared branch, publish, spend, and
   migrations against real data stay with a human, and nothing here performs them.
 - **Not a guarantee of correct code.** It makes agents predictable and
@@ -99,22 +101,19 @@ the contract is in [`docs/ci-contract.md`](./docs/ci-contract.md).
 ## Hire the crew
 
 The crew lives **inside** an existing project as `agent-guild/`, and the host
-keeps four small files of its own, plus one optional overlay:
-
-| Host path | Where it comes from |
-| --- | --- |
-| `AGENTS.md` | written by `scripts/hire.sh` from [`agents/templates/AGENTS.host.md`](./agents/templates/AGENTS.host.md), then rewritten for the project; the only contract agents load there |
-| `guild.conf` | written by the installer from the documented default roster; schema in [`docs/crew-config.md`](./docs/crew-config.md) |
-| `scripts/verify.sh` | copied from [`agents/templates/verify.host.sh`](./agents/templates/verify.host.sh); sets `PROJECT_ROOT` and runs the crew's verify |
-| `agent-guild/` | this repository, pinned as a submodule (or, without submodules, a copied checkout) |
-| `crew-local/` | optional overlay for project roles, skills and stack notes, at crew-relative paths; a name in both resolves to the overlay |
+keeps five small paths of its own, plus one optional overlay: `AGENTS.md` (the
+only contract agents load there), `guild.conf` (the roster), a thin
+`scripts/verify.sh` wrapper, the pinned `agent-guild/` folder, and `crew-local/`
+when you create it. Who owns each path, and what an upgrade does to it, is
+documented once in
+[`docs/hiring.md`](./docs/hiring.md#what-you-own-what-is-vendor-content).
 
 ### Pin it (submodule)
 
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.3.0      # a tag, not a branch: the pin is the version
+git -C agent-guild checkout v0.4.0      # a tag, not a branch: the pin is the version
 bash agent-guild/scripts/hire.sh
 $EDITOR AGENTS.md                       # rewrite every <project> placeholder
 $EDITOR guild.conf                      # the roster is already valid; edit your team
@@ -154,7 +153,7 @@ Moving the pin **is** the upgrade:
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.4.0
+git -C agent-guild checkout v0.5.0
 $EDITOR guild.conf                      # set crew_version to the new version
 bash scripts/verify.sh
 ```
@@ -176,7 +175,8 @@ host-owned files. `crew_version` must equal the crew folder's `.template-version
    agent-guild/scripts/install-hooks.sh` (`--force` replaces an existing hook).
    Nothing is installed automatically, and `git commit --no-verify` bypasses it.
 4. Do not prune the crew folder by hand. `docs/template-history/` is
-   crew-internal history; leave it in place so the next pin move stays clean.
+   crew-internal history; leave it in place. The folder is vendor content, so
+   the pin owns it: a local prune is lost, or conflicts, on the next pin move.
 
 ## Status
 
@@ -186,12 +186,13 @@ library and the one-shot installer, validated by end-to-end dry runs recorded in
 opt-in pre-commit hook, diff scope, secret scanning, the license allow-list, the
 roster check and the crew's own self-tests are wired into `scripts/verify.sh`.
 
-`0.3.0` renamed the project to **Agent Guild**, its crew folder to `agent-guild/`
-and the host roster to `guild.conf`. The hire direction
+`0.4.0` is the first release: it carries the hire direction
 ([`docs/decisions/0009`](./docs/decisions/0009-hiring-as-a-pinned-crew.md)),
-`scripts/hire.sh`, the call-sign roles and this page's hiring story are
-unreleased and land in the next tag. Creating that tag is the human release gate,
-and no tag is created here.
+`scripts/hire.sh`, the call-sign roles and this page's hiring story. A release is
+a dated `CHANGELOG.md` entry with upgrade notes, a bumped `.template-version`, and
+a green `verify.sh` + `selftest.sh` on the exact commit; the human owner creates
+the annotated tag on that commit and a tag is never moved. Pin a tag, never a
+branch: the tag is the version.
 
 The skills library has been proven on **one stack only**: TypeScript on Node with
 Vitest (`docs/decisions/0005`).

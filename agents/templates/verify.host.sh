@@ -10,9 +10,11 @@
 # <host>/scripts/verify.sh and makes it executable. In the crew repository this
 # file is installer input only; it is never the crew's own verify script.
 #
-# The crew folder is named in one place, crew_dir in guild.conf. The
-# literal default below is the fallback for a host whose config is absent or
-# does not set crew_dir, and it must stay equal to the config's documented
+# The crew folder is named in one place, crew_dir in guild.conf. This wrapper
+# does not parse that file: it finds the crew's own config validator (under the
+# documented default name, or any folder at this root that ships it) and asks it
+# for the effective value. The literal default below is the fallback for a host
+# with no config or no crew, and it must stay equal to the config's documented
 # default.
 set -uo pipefail
 
@@ -20,11 +22,16 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -
 HOST_ROOT="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
 
 crew_dir="agent-guild"
-config="$HOST_ROOT/guild.conf"
-if [ -f "$config" ]; then
-  configured="$(sed -n 's/^[[:space:]]*crew_dir[[:space:]]*=[[:space:]]*//p' "$config" |
-    sed -e 's/[[:space:]]*$//' | sed -n '1p')"
-  if [ -n "$configured" ]; then crew_dir="$configured"; fi
+validator=""
+for candidate in "$HOST_ROOT/$crew_dir/scripts/check-crew.sh" "$HOST_ROOT"/*/scripts/check-crew.sh; do
+  if [ -f "$candidate" ]; then
+    validator="$candidate"
+    break
+  fi
+done
+if [ -n "$validator" ]; then
+  printed="$(PROJECT_ROOT="$HOST_ROOT" bash "$validator" --print crew_dir 2>/dev/null)"
+  if [ $? -eq 0 ] && [ -n "$printed" ]; then crew_dir="$printed"; fi
 fi
 
 crew="$HOST_ROOT/$crew_dir"

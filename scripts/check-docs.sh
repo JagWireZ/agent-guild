@@ -3,6 +3,22 @@
 # documented". Checks relative links, the ADR index, the skill and role
 # catalogs, the contract layout, and stale references to a retired checklist.
 #
+# Files: one list feeds the link and the reference scans. Inside a git worktree
+# it is `git ls-files --cached --others --exclude-standard`, so git-ignored
+# scratch is skipped while a document that was written but not yet staged is
+# still checked; outside a worktree it falls back to `find` with the same skip
+# list.
+#
+# Stale references: the rule is the retired-checklist shape, not a word. A line
+# that names TEMP-CHECKLIST.md or TEMP-REVIEW-ACTIONS.md *and* carries a bare
+# item ID such as H3 fails; a bare item ID with no checklist name is a warning,
+# and a plain filename mention is allowed. docs/template-history/ is excluded:
+# it is the record those references were retired from.
+#
+# Layout: crew mode is strict in both directions. Host mode follows
+# `layout=` in guild.conf — unset, an unlisted top-level folder is a notice; set,
+# every listed path must exist and every top-level folder must be listed.
+#
 # Modes (CREW_MODE):
 #   crew (default)  this crew repository: every section runs against CREW_ROOT,
 #                   the folder that ships this script.
@@ -45,36 +61,57 @@ case "$mode" in
     ;;
 esac
 
-# The crew folder and the overlay are the host's content by delivery, not by
-# authorship: their links and references belong to a crew-mode run. The two
-# names come from guild.conf with the same documented defaults the host
-# wrapper uses; the full parser arrives with the config validator.
+# The crew folder, the overlay and the layout are the host's content by
+# delivery, not by authorship: their links and references belong to a crew-mode
+# run. All three are read through the config validator so that this script, the
+# host wrapper and the `crew` check cannot drift into three parsers. A missing
+# config (exit 3) or a key with no value leaves the documented default.
 crew_dir="agent-guild"
 overlay_dir="crew-local"
-if [ "$mode" = "host" ] && [ -f "$PROJECT_ROOT/guild.conf" ]; then
-  configured="$(sed -n 's/^[[:space:]]*crew_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/guild.conf" |
-    sed -e 's/[[:space:]]*$//' | sed -n '1p')"
-  if [ -n "$configured" ]; then crew_dir="$configured"; fi
-  configured="$(sed -n 's/^[[:space:]]*overlay_dir[[:space:]]*=[[:space:]]*//p' "$PROJECT_ROOT/guild.conf" |
-    sed -e 's/[[:space:]]*$//' | sed -n '1p')"
-  if [ -n "$configured" ]; then overlay_dir="$configured"; fi
+layout=""
+if [ -f "$SCRIPT_DIR/check-crew.sh" ]; then
+  for key in crew_dir overlay_dir layout; do
+    printed="$(PROJECT_ROOT="$PROJECT_ROOT" bash "$SCRIPT_DIR/check-crew.sh" --print "$key" 2>/dev/null)"
+    [ $? -eq 0 ] || continue
+    [ -n "$printed" ] || continue
+    case "$key" in
+      crew_dir) crew_dir="$printed" ;;
+      overlay_dir) overlay_dir="$printed" ;;
+      layout) layout="$printed" ;;
+    esac
+  done
 fi
 
 fail=0
 bad() { fail=$((fail + 1)); printf '  FAIL: %s\n' "$*"; }
 section() { printf '%s:\n' "$1"; }
 
-skip_args=(
-  -not -path './.git/*'
-  -not -path './node_modules/*'
-  -not -path './.freebuff/*'
-)
-if [ "$mode" = "host" ]; then
-  skip_args+=(-not -path "./$crew_dir/*" -not -path "./$overlay_dir/*")
+# One file list for the link and reference scans ----------------------------
+# `git grep` alone would read the index, so a document a task just wrote would
+# pass before it is staged; this list does not.
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  use_git=1
+else
+  use_git=0
 fi
 
 md_files() {
-  find . -name '*.md' "${skip_args[@]}" | sort
+  local p
+  {
+    if [ "$use_git" -eq 1 ]; then
+      git ls-files -z --cached --others --exclude-standard | tr '\0' '\n' | grep -E '\.md$' || true
+    else
+      find . -name '*.md' | sed 's|^\./||'
+    fi
+  } | sort -u | while IFS= read -r p; do
+    case "$p" in
+      '' | .git/* | node_modules/* | .freebuff/*) continue ;;
+    esac
+    if [ "$mode" = "host" ]; then
+      case "$p" in "$crew_dir"/* | "$overlay_dir"/*) continue ;; esac
+    fi
+    printf '%s\n' "$p"
+  done
 }
 
 # Relative links ------------------------------------------------------------
@@ -176,6 +213,15 @@ if [ -f "$contract" ]; then
     [ -e "$PROJECT_ROOT/$entry" ] || bad "contract layout lists missing path $entry"
   done < <(sed -nE 's/^[^[:space:]]*── ([^[:space:]]+).*/\1/p' "$contract")
 
+  # A host chooses its own strictness with `layout=` in guild.conf; the crew is
+  # strict in both directions. A listed path must exist, and with the key set
+  # every top-level folder must be listed too (today's rule, now opt-in).
+  if [ "$mode" = "host" ] && [ -n "$layout" ]; then
+    for entry in $layout; do
+      [ -e "$PROJECT_ROOT/$entry" ] || bad "layout lists missing path $entry"
+    done
+  fi
+
   for path in "$PROJECT_ROOT"/*/; do
     entry="$(basename "$path")"
     # Generated and tool-owned directories are not project layout: every Python
@@ -189,6 +235,18 @@ if [ -f "$contract" ]; then
       { [ "$entry" = "$crew_dir" ] || [ "$entry" = "$overlay_dir" ]; }; then
       continue
     fi
+    if [ "$mode" = "host" ] && [ -z "$layout" ]; then
+      grep -qE "^[^[:space:]]*── ${entry}/" "$contract" ||
+        printf '  notice: top-level path %s/ is not in the contract layout (set layout= in guild.conf to require it)\n' "$entry"
+      continue
+    fi
+    if [ "$mode" = "host" ]; then
+      case " $layout " in
+        *" $entry "*) ;;
+        *) bad "top-level path $entry/ is missing from layout= in guild.conf" ;;
+      esac
+      continue
+    fi
     grep -qE "^[^[:space:]]*── ${entry}/" "$contract" ||
       bad "top-level path $entry/ is missing from the contract layout"
   done
@@ -200,20 +258,24 @@ fi
 
 # Stale references ----------------------------------------------------------
 section "references"
-if [ "$mode" = "crew" ]; then
-  scan_root="$CREW_ROOT"
-  exclude='^\./docs/template-history/'
-else
-  scan_root="$PROJECT_ROOT"
-  exclude="^\./(docs/template-history/|${crew_dir}/|${overlay_dir}/)"
-fi
-while IFS= read -r hit; do
-  bad "stale checklist reference: $hit"
-done < <(
-  cd "$scan_root" &&
-    grep -rnoE '\bH[0-9]{1,2}\b' --include='*.md' . 2>/dev/null |
-    grep -vE "$exclude" || true
-)
+while IFS= read -r md; do
+  case "$md" in
+    '' | docs/template-history/*) continue ;;
+  esac
+  lineno=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    lineno=$((lineno + 1))
+    printf '%s\n' "$line" | grep -qE '\bH[0-9]{1,2}\b' || continue
+    case "$line" in
+      *TEMP-CHECKLIST.md* | *TEMP-REVIEW-ACTIONS.md*)
+        bad "stale checklist reference: $md:$lineno: $line"
+        ;;
+      *)
+        printf '  warning: bare item ID with no checklist name: %s:%s: %s\n' "$md" "$lineno" "$line"
+        ;;
+    esac
+  done <"$md"
+done < <(md_files)
 
 if [ "$fail" -ne 0 ]; then
   printf 'docs (%s mode): %d problem(s).\n' "$mode" "$fail"

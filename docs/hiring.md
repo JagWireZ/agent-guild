@@ -27,15 +27,17 @@ moving it is the upgrade.
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.3.0
+git -C agent-guild checkout v0.4.0
 bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh
 ```
 
-`hire.sh` writes three files and stops: `guild.conf`, `scripts/verify.sh` and
-`AGENTS.md`. It never overwrites an existing file, never creates `crew-local/`,
-never writes inside the crew folder, makes no commit and needs no network.
-`--dry-run` prints every file and change and writes nothing.
+`hire.sh` writes the host-owned files once and stops: `guild.conf` and
+`scripts/verify.sh` are written only when they are absent and never overwritten;
+`AGENTS.md` is written from the scaffold when it is absent, and a marked block is
+appended when the host already has one. It never creates `crew-local/`, never
+writes inside the crew folder, makes no commit and needs no network. `--dry-run`
+prints every file and change and writes nothing.
 
 Commit `.gitmodules`, the `agent-guild` gitlink, `scripts/verify.sh`,
 `AGENTS.md` and `guild.conf` together: a host that records the pointer without the
@@ -81,10 +83,14 @@ either keeps working; the changelog says what moving forward involves.
 
 ## What you own, what is vendor content
 
+This table is the canonical one: every other page carries a summary and links
+here. A path is owned by whoever must edit it; vendor content is read-only for
+the host, and an upgrade replaces it.
+
 | Path | Owner | Rule |
 | --- | --- | --- |
 | `AGENTS.md` | you | The only contract an agent loads here. Rewrite the project-specific parts. |
-| `guild.conf` | you | The roster. Edit roles, skills and limits; schema in [`crew-config.md`](./crew-config.md). |
+| `guild.conf` | you | The roster. Edit roles, skills, layout and limits; schema in [`crew-config.md`](./crew-config.md). |
 | `scripts/verify.sh` | you | The wrapper. Keep it thin; it is not where checks are added. |
 | `agent-guild/` | vendor | Read it, never edit it. A local edit is lost on the next pin move and marks the pin dirty. |
 | `crew-local/` | you | Optional overlay at crew-relative paths. A name in both resolves to the overlay. |
@@ -117,9 +123,12 @@ crew's for how the team works.
 | How was the crew itself built? | `agent-guild/docs/template-history/` — crew-internal; hosts do not need it |
 
 `docs/template-history/`, `.template-version` and `agents/templates/` are crew
-names kept for compatibility. The first two are internal: a host never reads them
-on purpose, and `crew_version` in `guild.conf` is the version a host acts on.
-`agents/templates/` is installer input — the scaffold `hire.sh` copies once.
+names kept for compatibility. `docs/template-history/` is crew-internal history:
+a host never reads it and never edits it, and it stays in place when the pin
+moves (it is vendor content, so pruning it only makes the next move dirty).
+`.template-version` is crew-internal too; `crew_version` in `guild.conf` is the
+version a host acts on. `agents/templates/` is installer input — the scaffold
+`hire.sh` copies once.
 
 ## After the crew is in place
 
@@ -130,16 +139,20 @@ on purpose, and `crew_version` in `guild.conf` is the version a host acts on.
 3. Optionally install the pre-commit hook: `PROJECT_ROOT="$PWD" bash
    agent-guild/scripts/install-hooks.sh`. Nothing is installed automatically, and
    `git commit --no-verify` bypasses it.
+4. Add your top-level folders as they appear. By default the docs check requires
+the paths named in `AGENTS.md` to exist and prints a notice for an unlisted
+top-level folder; set `layout=src tests` in `guild.conf` when you want every
+top-level folder enforced (schema: [`crew-config.md`](./crew-config.md)).
 
 ## Upgrading
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.4.0
+git -C agent-guild checkout v0.5.0
 $EDITOR guild.conf                # crew_version must match the new pin
 bash scripts/verify.sh
 git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to v0.4.0"
+git commit -m "chore: move the crew pin to v0.5.0"
 ```
 
 Read [`CHANGELOG.md`](../CHANGELOG.md) for what the new version expects of

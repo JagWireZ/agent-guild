@@ -73,7 +73,7 @@ that host's overlay, not here.
 │   └── workflows/         # multi-role sequences with human checkpoints
 └── scripts/               # crew automation
     ├── verify.sh          # the one command that must pass before "done"
-    ├── hire.sh            # one-shot installer: writes the host's three files
+    ├── hire.sh            # one-shot installer: writes the host's files once
     ├── selftest.sh        # regression tests for the checks themselves
     ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
     ├── check-crew.sh      # host roster: roles, skills, stack notes, limits
@@ -84,16 +84,11 @@ that host's overlay, not here.
 
 Every path above exists in this repository; `check-docs.sh` fails if a listed
 path is missing or a top-level path is unlisted. A project that hires the crew
-keeps a different, smaller root, and the installer writes the parts of it that are
-not the host's own prose:
-
-| Host path | Source |
-| --- | --- |
-| `AGENTS.md` | written by `scripts/hire.sh` from `agents/templates/AGENTS.host.md`, then rewritten for the project |
-| `guild.conf` | written by the installer from the documented default roster; schema in `docs/crew-config.md` |
-| `scripts/verify.sh` | copy of `agents/templates/verify.host.sh` |
-| `agent-guild/` | this repository: a pinned submodule, or a copied checkout |
-| `crew-local/` | optional overlay at crew-relative paths; a name in both resolves to the overlay |
+keeps a different, smaller root: `AGENTS.md` (installer-written, then rewritten
+for the project), `guild.conf`, a thin `scripts/verify.sh` wrapper, the pinned
+`agent-guild/` crew, and an optional `crew-local/` overlay. Who owns each path,
+and what an upgrade does to it, is documented once in
+`docs/hiring.md` § What you own, what is vendor content.
 
 A crew checkout contains no `AGENTS.md`, so the host's root `AGENTS.md` is the
 only contract an agent loads. Those host paths are deliberately not entries in

@@ -245,6 +245,8 @@ if [ -f "$root/scripts/hire.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md
   expect_contains "hire: keeps an existing guild.conf" '^roles=captain$' "$(cat "$d/guild.conf")"
   expect_contains "hire: keeps the host's own contract text" '^# mine$' "$(cat "$d/AGENTS.md")"
   expect_contains "hire: appends a marked crew block" 'agent-guild:begin' "$(cat "$d/AGENTS.md")"
+  expect_not_contains "hire: the appended block never sends the reader to CREW.md" \
+    'CREW\.md' "$(cat "$d/AGENTS.md")"
 
   d="$work/hire-dry"
   mkdir -p "$d"
@@ -306,10 +308,61 @@ if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/agents/templates/AGENTS.h
   expect_exit "host verify run passes against the host tree" 0 "$rc" "$out"
   expect_not_contains "host verify run never wires in the crew selftest" 'SELFTEST RAN' "$out"
 
+  out="$(PROJECT_ROOT="$d" REQUIRE_TOOLING=1 bash "$crew/scripts/verify.sh" 2>&1)"
+  rc=$?
+  expect_exit "host strict mode refuses a host with no project check" 1 "$rc" "$out"
+  expect_contains "host strict mode names AGENTS.md, which exists there" 'AGENTS\.md' "$out"
+  expect_not_contains "host strict mode never points at a CREW.md at the host root" \
+    'CREW\.md' "$out"
+
   out="$(PROJECT_ROOT="$crew" bash "$crew/scripts/verify.sh" --only selftest 2>&1)"
   expect_contains "crew verify run does wire in the crew selftest" 'SELFTEST RAN' "$out"
 else
   skipped "host-mode documentation checks (scripts or host template absent)"
+fi
+
+# Documentation file list and stale-reference rule ---------------------------
+# Each fixture is a host with a crew folder, so check-docs.sh runs in host mode
+# and only the fixture's own Markdown is in scope.
+if [ -f "$root/scripts/check-docs.sh" ]; then
+  docs_fixture() { # host dir
+    local dir="$1"
+    mkdir -p "$dir/agent-guild/scripts"
+    cp "$root/scripts/check-docs.sh" "$root/scripts/check-crew.sh" \
+      "$dir/agent-guild/scripts/"
+    printf '# AGENTS.md\n\nFixture contract.\n' >"$dir/AGENTS.md"
+    git -C "$dir" init -q -b master
+  }
+
+  d="$work/docs-prose"
+  docs_fixture "$d"
+  printf 'The H2 heading is ordinary prose here.\n' >"$d/notes.md"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: a bare item ID with no checklist name passes" 0 "$rc" "$out"
+  expect_contains "docs: a bare item ID is reported as a warning" 'warning:.*H2' "$out"
+
+  d="$work/docs-stale"
+  docs_fixture "$d"
+  printf 'See TEMP-CHECKLIST.md item H3 for the retired step.\n' >"$d/plan.md"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: a checklist name plus an item ID fails" 1 "$rc" "$out"
+  expect_contains "docs: the stale reference names the file" 'plan\.md' "$out"
+
+  d="$work/docs-untracked"
+  docs_fixture "$d"
+  printf 'Plain filename mentions pass: TEMP-REVIEW-ACTIONS.md.\n' >"$d/kept.md"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: a plain checklist filename mention passes" 0 "$rc" "$out"
+  printf '[broken](./missing.md)\n' >"$d/broken.md"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "docs: a new untracked document is still link-checked" 1 "$rc" "$out"
+  expect_contains "docs: the broken link names the untracked file" 'broken\.md' "$out"
+else
+  skipped "documentation file list and stale references (check-docs.sh absent)"
 fi
 
 # Crew config validator ------------------------------------------------------
@@ -381,6 +434,30 @@ CONF
   d="$work/crew-none"
   crew_fixture "$d"
   crew_case "no config is skipped with exit 3" 3 "$d" 'no guild\.conf'
+
+  d="$work/crew-print"
+  crew_fixture "$d"
+  crew_config "$d"
+  out="$(cd "$d" && bash scripts/check-crew.sh --print crew_dir 2>&1)"
+  rc=$?
+  expect_exit "crew: --print exits 0 with a config" 0 "$rc" "$out"
+  expect_contains "crew: --print returns the configured value" '^crew$' "$out"
+
+  d="$work/crew-print-slash"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'layout=src/ tests\n' >>"$d/guild.conf"
+  out="$(cd "$d" && bash scripts/check-crew.sh --print layout 2>&1)"
+  rc=$?
+  expect_exit "crew: --print accepts a layout list" 0 "$rc" "$out"
+  expect_contains "crew: a trailing slash is normalized away" '^src tests$' "$out"
+  crew_case "a layout list validates" 0 "$d"
+
+  d="$work/crew-print-none"
+  crew_fixture "$d"
+  out="$(cd "$d" && bash scripts/check-crew.sh --print crew_dir 2>&1)"
+  rc=$?
+  expect_exit "crew: --print with no config exits 3" 3 "$rc" "$out"
 
   d="$work/crew-verify"
   crew_fixture "$d"
@@ -495,6 +572,44 @@ CONF
   crew_case "the overlay supplies a role and a skill" 0 "$d" 'guild\.conf is valid'
 else
   skipped "crew config validator (scripts/check-crew.sh absent)"
+fi
+
+# Layout enforcement (check-docs.sh host mode) -------------------------------
+# `layout=` is the host's choice: unset means a notice, set means every listed
+# path must exist and every top-level folder must be listed.
+if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/scripts/check-crew.sh" ]; then
+  d="$work/layout"
+  mkdir -p "$d/agent-guild/scripts" "$d/src"
+  cp "$root/scripts/check-docs.sh" "$root/scripts/check-crew.sh" \
+    "$d/agent-guild/scripts/"
+  printf '# AGENTS.md\n\nFixture contract.\n' >"$d/AGENTS.md"
+  printf 'crew_dir=agent-guild\n' >"$d/guild.conf"
+
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "layout: an unlisted top-level folder passes when layout= is unset" 0 "$rc" "$out"
+  expect_contains "layout: an unlisted folder is a notice, not a failure" \
+    'notice: top-level path src/' "$out"
+
+  printf 'crew_dir=agent-guild\nlayout=src/\n' >"$d/guild.conf"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "layout: a trailing slash behaves like the bare name" 0 "$rc" "$out"
+
+  printf 'crew_dir=agent-guild\nlayout=src missing-path\n' >"$d/guild.conf"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "layout: a listed path that does not exist fails" 1 "$rc" "$out"
+  expect_contains "layout: the failure names the missing path" 'layout lists missing path missing-path' "$out"
+
+  printf 'crew_dir=agent-guild\nlayout=src\n' >"$d/guild.conf"
+  mkdir -p "$d/tests"
+  out="$(PROJECT_ROOT="$d" bash "$d/agent-guild/scripts/check-docs.sh" 2>&1)"
+  rc=$?
+  expect_exit "layout: an unlisted folder fails once layout= is set" 1 "$rc" "$out"
+  expect_contains "layout: the failure names tests/" 'tests/' "$out"
+else
+  skipped "layout enforcement (check-docs.sh or check-crew.sh absent)"
 fi
 
 printf '\nselftest: %d passed, %d failed, %d skipped.\n' "$pass" "$fail" "$skip"

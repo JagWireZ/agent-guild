@@ -6,6 +6,14 @@
 # file and the offending line; 3 no config at all, which verify.sh counts as
 # skipped and never as a pass; 2 PROJECT_ROOT is not a directory.
 #
+# usage: scripts/check-crew.sh [--print <key>]
+#
+#   --print KEY    print one effective value (crew_version, crew_dir,
+#                  overlay_dir, layout, roles, stack_notes, max_attempts,
+#                  max_turns) and exit 0, or exit 3 with no config. Other
+#                  scripts read the config this way instead of growing their own
+#                  parser; an unknown key is exit 2.
+#
 # Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
 # this script's folder) is the host whose config is validated. The crew's roles,
 # skills and stack notes are read from <PROJECT_ROOT>/<crew_dir>/, and the
@@ -22,16 +30,52 @@ PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
 }
 cd "$PROJECT_ROOT" || exit 2
 
+print_key=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --print)
+      [ "$#" -ge 2 ] || {
+        printf 'error: --print needs a key\n' >&2
+        exit 2
+      }
+      print_key="$2"
+      shift 2
+      ;;
+    --print=*)
+      print_key="${1#--print=}"
+      shift
+      ;;
+    -h | --help)
+      printf 'usage: %s [--print <key>]\n\n' "$0"
+      printf 'Validates guild.conf, or prints one key and exits.\n'
+      exit 0
+      ;;
+    *)
+      printf 'error: unknown argument: %s\n' "$1" >&2
+      exit 2
+      ;;
+  esac
+done
+print_mode=0
+[ -n "$print_key" ] && print_mode=1
+
 config="$PROJECT_ROOT/guild.conf"
 if [ ! -f "$config" ]; then
-  printf 'no guild.conf at %s; the crew check has nothing to validate (skipped).\n' "$config"
+  if [ "$print_mode" -eq 1 ]; then
+    printf 'no guild.conf at %s\n' "$config" >&2
+  else
+    printf 'no guild.conf at %s; the crew check has nothing to validate (skipped).\n' "$config"
+  fi
   exit 3
 fi
 
 fail=0
 
 # bad <line> <problem> [raw line] -- a problem tied to a parsed line.
+# With --print the file is read quietly: the caller wants one value, and the
+# `crew` check is what reports problems with the file as a whole.
 bad() {
+  [ "$print_mode" -eq 0 ] || return 0
   fail=$((fail + 1))
   printf '  FAIL: guild.conf:%s: %s' "$1" "$2"
   [ -n "${3:-}" ] && printf ' -- %s' "$3"
@@ -40,6 +84,7 @@ bad() {
 
 # problem <text> -- a problem with the file as a whole (a missing key, say).
 problem() {
+  [ "$print_mode" -eq 0 ] || return 0
   fail=$((fail + 1))
   printf '  FAIL: guild.conf: %s\n' "$1"
 }
@@ -71,6 +116,7 @@ count_words() {
 crew_version=""
 crew_dir="agent-guild"
 overlay_dir="crew-local"
+layout=""
 roles=""
 stack_notes=""
 max_attempts=""
@@ -81,6 +127,8 @@ line_crew_dir=""
 raw_crew_dir=""
 line_overlay_dir=""
 raw_overlay_dir=""
+line_layout=""
+raw_layout=""
 line_roles=""
 raw_roles=""
 line_stack_notes=""
@@ -126,7 +174,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   seen_keys="$seen_keys$key "
 
   case "$key" in
-    crew_version | crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | skills.all | skills.*) ;;
+    crew_version | crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | layout | skills.all | skills.*) ;;
     *)
       bad "$lineno" "unknown key '$key'" "$raw"
       continue
@@ -181,6 +229,19 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       line_overlay_dir="$lineno"
       raw_overlay_dir="$raw"
       ;;
+    layout)
+      # A list of top-level paths. Each entry is one word: whitespace, URLs,
+      # absolute paths and `..` are already refused above. A trailing slash is
+      # normalized so `src/` and `src` compare equal.
+      for word in $value; do
+        entry="$word"
+        while [ "${entry%/}" != "$entry" ]; do entry="${entry%/}"; done
+        [ -n "$entry" ] || continue
+        layout="${layout:+$layout }$entry"
+      done
+      line_layout="$lineno"
+      raw_layout="$raw"
+      ;;
     roles)
       roles="$value"
       line_roles="$lineno"
@@ -206,6 +267,25 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       ;;
   esac
 done <"$config"
+
+# --print <key>: one effective value, so no caller grows a second parser. ------
+if [ "$print_mode" -eq 1 ]; then
+  case "$print_key" in
+    crew_version) printf '%s\n' "$crew_version" ;;
+    crew_dir) printf '%s\n' "$crew_dir" ;;
+    overlay_dir) printf '%s\n' "$overlay_dir" ;;
+    layout) printf '%s\n' "$layout" ;;
+    roles) printf '%s\n' "$roles" ;;
+    stack_notes) printf '%s\n' "$stack_notes" ;;
+    max_attempts) printf '%s\n' "$max_attempts" ;;
+    max_turns) printf '%s\n' "$max_turns" ;;
+    *)
+      printf 'error: --print takes a known key, got %s\n' "$print_key" >&2
+      exit 2
+      ;;
+  esac
+  exit 0
+fi
 
 # Required keys --------------------------------------------------------------
 [ -n "$crew_version" ] ||

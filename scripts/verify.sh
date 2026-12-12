@@ -48,6 +48,18 @@ esac
 CREW_MODE="$crew_mode"
 export CREW_MODE
 
+# The guidance a failure points at must exist where the run happens: at a host
+# root there is no CREW.md, only the host's AGENTS.md and the wrapper. Both
+# strict-mode branches and the empty-repository branch use this, so they cannot
+# drift apart.
+contract_hint() {
+  if [ "$CREW_MODE" = "host" ]; then
+    printf 'AGENTS.md and the host wrapper scripts/verify.sh'
+  else
+    printf 'CREW.md'
+  fi
+}
+
 only=""
 list=0
 ran=0
@@ -244,19 +256,20 @@ if [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
   if [ "$tooling" -eq 0 ]; then
     printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
     printf 'Configure lint/typecheck/test and wire them into this script (see\n'
-    printf 'CREW.md), or leave REQUIRE_TOOLING unset to allow an empty repository.\n'
+    printf '%s), or leave REQUIRE_TOOLING unset to allow an empty repository.\n' "$(contract_hint)"
     exit 1
   fi
   if [ "$tooling_tests" -eq 0 ]; then
     printf '\nREQUIRE_TOOLING=1 but no test check ran: lint and typecheck alone do not\n'
-    printf 'prove the project works. Add a test command that this script discovers.\n'
+    printf 'prove the project works. Add a test command that this script discovers\n'
+    printf '(see %s).\n' "$(contract_hint)"
     exit 1
   fi
 fi
 
 if [ "$tooling" -eq 0 ] && [ "$ran" -eq 0 ]; then
   printf '\nNo project check ran. Add lint/typecheck/test commands and wire them\n'
-  printf 'into this script (see CREW.md). Treating as a pass for a fresh repo.\n'
+  printf 'into this script (see %s). Treating as a pass for a fresh repo.\n' "$(contract_hint)"
   if [ "$skipped" -ne 0 ]; then
     printf 'skipped: %d (not a pass)\n' "$skipped"
   fi

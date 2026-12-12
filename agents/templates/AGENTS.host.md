@@ -33,8 +33,10 @@ owns, and what to read first: `agent-guild/docs/hiring.md`.
 
 `crew-local/` appears only if you create the overlay. Add your own top-level
 directories to this block as they appear: `check-docs.sh` in host mode requires
-every top-level path to be listed, and it never requires the optional overlay or
-the crew folder to be.
+every path named here to exist, and prints a notice for a top-level folder this
+block does not name. List every top-level folder in `layout=` in `guild.conf`
+when you want an unlisted one to fail instead. The optional overlay and the crew
+folder are never required here.
 
 ## Commands
 

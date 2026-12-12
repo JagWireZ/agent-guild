@@ -8,14 +8,26 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
-## [Unreleased]
+## [0.4.0] — 2026-12-12
+
+The first release. The hire direction, the installer and the call-sign roles are
+a dated version rather than unreleased work on `master`, the project's own gate
+is green again, and the host-facing prose matches what the scripts do.
 
 ### Added
 
-- `scripts/hire.sh`: the one-shot installer. It writes `guild.conf`,
-  `scripts/verify.sh` and `AGENTS.md` once, never overwrites an existing file,
-  makes no commit and needs no network; `--dry-run` prints the plan and writes
-  nothing. The manual equivalent is documented in `docs/hiring.md`.
+- `scripts/hire.sh`: the one-shot installer. It writes `guild.conf` and
+  `scripts/verify.sh` once and never overwrites either, writes `AGENTS.md` when
+  it is absent and appends a marked block when it exists, makes no commit and
+  needs no network; `--dry-run` prints the plan and writes nothing. The manual
+  equivalent is documented in `docs/hiring.md`.
+- `guild.conf` accepts an optional `layout=` list: a host that sets it requires
+  every listed path to exist and every top-level folder to be listed; with the
+  key unset, an unlisted top-level folder is a notice. Crew mode stays strict in
+  both directions. Schema: `docs/crew-config.md`.
+- `scripts/check-crew.sh --print <key>`: one effective config value for other
+  scripts, so `check-docs.sh` and the host wrapper no longer carry parsers of
+  their own.
 - `docs/hiring.md`, `docs/contributing.md` and `docs/compatibility.md`: what a
   host gets and owns, how to report a crew bug without editing the crew, and what
   a version number promises.
@@ -35,6 +47,19 @@ of the template" in them as "a pinned crew folder"; the hire story is
 - `agents/skills/bootstrap-project.md` is retired: it installed a copy of the
   template into an empty project, and `scripts/hire.sh` replaces it. A first
   project now starts at `choose-stack`.
+- `scripts/check-docs.sh` builds one file list for its link and reference scans
+  from `git ls-files --cached --others --exclude-standard` inside a worktree, so
+  git-ignored scratch is skipped and a document written but not yet staged is
+  still checked; outside a worktree it falls back to `find` with the same skips.
+- The stale-reference rule is narrowed to the shape it was written for: a line
+  that names `TEMP-CHECKLIST.md` or `TEMP-REVIEW-ACTIONS.md` and also carries a
+  bare item ID fails; a bare item ID with no checklist name is a warning, and a
+  plain filename mention is allowed.
+- `scripts/verify.sh` strict-mode messages name a file that exists where the run
+  happens — `CREW.md` in the crew, `AGENTS.md` and the host wrapper at a host
+  root — through one helper, so the branches cannot drift apart.
+- The host-file table lives once, in `docs/hiring.md`; `README.md` and
+  `CREW.md` carry a summary and a link instead of a second copy.
 
 ### Deprecated
 
@@ -42,16 +67,37 @@ of the template" in them as "a pinned crew folder"; the hire story is
   empty project. Both keep working for existing hosts; neither is documented as a
   way to hire (`docs/hiring.md` § Legacy forms).
 
+### Fixed
+
+- The overwrite claim now matches the installer, in `README.md`,
+  `docs/hiring.md`, `docs/architecture.md`, `scripts/hire.sh` and this file:
+  `guild.conf` and `scripts/verify.sh` are written once, `AGENTS.md` is appended
+  to when it already exists.
+- The block `hire.sh` appends sends a host agent to `AGENTS.md`, `guild.conf`
+  and the crew's `docs/hiring.md`; it no longer points at `CREW.md`, the crew's
+  own maintenance contract, which a host does not read.
+- `bash scripts/check-docs.sh` exited 1 on a clean tree whenever git-ignored
+  scratch mentioned a bare item ID, so the project's own gate was red. It now
+  reads the worktree's file list, and only the retired-checklist shape fails.
+- `docs/template-history/` is crew-internal and stays. The 0.1.0 and 0.2.0
+  upgrade notes told a copy-era adopter to remove it; corrected in place below.
+
 ### Upgrade notes
 
+- Set `crew_version=0.4.0` in `guild.conf`: it must equal the crew folder's
+  `.template-version`, and a mismatch fails the `crew` check.
+- Layout enforcement is looser by default in host mode: an unlisted top-level
+  folder now prints a notice instead of failing `check-docs.sh`. To keep the
+  previous rule, list every top-level folder in `layout=` in `guild.conf`
+  (`layout=src tests`, and so on); every listed path must then exist.
 - Rename the values in `guild.conf`: `roles=`, every `skills.<role>` key, and
   any overlay skill's `owner:` line. The old craft names are gone, so a stale
   roster fails the `crew` check rather than silently staffing nobody.
 - Nothing else is renamed: `.template-version`, `agents/templates/` and
   `docs/template-history/` keep their names. The first two are crew-internal; a
   host acts on `crew_version` in `guild.conf`.
-- `hire.sh` is optional for an existing host. It never overwrites, so running it
-  only fills in files the host does not already have; `--dry-run` shows which.
+- `hire.sh` is optional for an existing host. It writes only what is absent and
+  appends a marked block to an existing `AGENTS.md`; `--dry-run` shows which.
 - `docs/template-history/` still uses the old craft names; it is history and
   needs no edit.
 
@@ -139,8 +185,9 @@ Moving a copy forward:
 4. If the crew moved, replace the root `scripts/verify.sh` with
    `agents/templates/verify.host.sh`; the crew's own scripts now live under
    `agent-guild/scripts/`. A root-layout copy needs no change here.
-5. Delete the old root `TEMP-CHECKLIST.md` and `TEMP-REVIEW-ACTIONS.md`; they
-   are now under `docs/template-history/`, or delete that directory entirely.
+5. [Corrected 2026-12-12] The retired `TEMP-CHECKLIST.md` and
+   `TEMP-REVIEW-ACTIONS.md` moved under `docs/template-history/`; leave that
+   folder in place. It is crew-internal history, never read or edited by a host.
 6. Re-run `./scripts/verify.sh`. The new `crew` check reports `skipped` until a
    config exists, and `--list` now includes `crew`.
 
@@ -177,13 +224,15 @@ First published version.
 - Strict mode (`REQUIRE_TOOLING=1`) now requires a test check, not just lint or
   typecheck.
 - Reviewer independence is labeled `Documented`; no executable workflow exists.
-- Template-construction briefs moved to `docs/template-history/`, which an
-  adopter can delete in one step.
+- Template-construction briefs moved to `docs/template-history/`, which stays:
+  the folder is crew-internal history (corrected in 0.4.0).
 
 ### Upgrade notes
 
 - Re-run `./scripts/verify.sh`; the summary now names skipped checks.
 - If you set `SCOPE_PATHS`, run the scope check on a task branch or pass
   `SCOPE_BASE=<sha>`; a clean tree at the base now fails instead of passing.
-- Delete `docs/template-history/` and `TEMP-CHECKLIST.md` once you no longer
-  need the template's decision record; nothing in the tree references them.
+- [Corrected 2026-12-12] `docs/template-history/` and the retired
+  `TEMP-CHECKLIST.md` / `TEMP-REVIEW-ACTIONS.md` are crew-internal history and
+  stay where they are. A host never edits the crew folder, so the folder is
+  left untouched.

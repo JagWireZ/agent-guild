@@ -17,7 +17,7 @@ the `crew` check. A host with no config gets exit `3` from that check, which
 
 ```ini
 # guild.conf: the agent team only. No project facts.
-crew_version=0.3.0
+crew_version=0.4.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 
@@ -33,6 +33,10 @@ skills.scribe=record-decision
 skills.dispatcher=prepare-release
 
 stack_notes=node
+
+# Optional: the top-level paths this project requires. Unset, an unlisted
+# top-level folder is a notice; set, every folder must be listed here.
+# layout=src tests docs
 
 max_attempts=3
 max_turns=40
@@ -53,6 +57,7 @@ which is the rule working, not a wording choice.
 | `skills.<role>` | Skills that role may use | Each must exist in `agents/skills/` or the overlay, and its header must name that role or `any` |
 | `skills.all` | Skills every enabled role may use | Same existence and header check; no owner match required |
 | `stack_notes` | Stack notes to load from `agents/skills/stacks/` | Each needs `agents/skills/stacks/<name>.md` in the crew or the overlay |
+| `layout` | Optional: the top-level paths this project requires, space-separated | Each entry must be a relative word (no URL, no leading `/`, no `..`); a trailing slash is ignored. Listed paths must exist, and every top-level folder must be listed. Unset, an unlisted top-level folder is a notice, not a failure |
 | `max_attempts` | Attempts per failing check | A number no greater than 3 |
 | `max_turns` | Agent turns per task | A number no greater than 40 |
 
@@ -70,7 +75,7 @@ under review — no command proves author identity, so that half stays
   blank lines are ignored.
 - Values are space-separated words. `crew_version`, `crew_dir`, `overlay_dir`,
   `max_attempts` and `max_turns` take exactly one word; `roles`,
-  `skills.<role>`, `skills.all` and `stack_notes` take lists.
+  `skills.<role>`, `skills.all`, `stack_notes` and `layout` take lists.
 - An unknown key, a duplicate key, or a line that is neither a comment nor
   `key=value` fails, naming the line — a typo cannot silently disable a check.
 - A value may not contain a URL (`://`), start with `/`, or contain a `..`
@@ -122,3 +127,8 @@ for a submodule upgrade to be a version move.
 host's roster while the crew's own checks still run against the crew repository.
 Run it alone with `./scripts/check-crew.sh`, or through the gate with
 `./scripts/verify.sh --only crew`.
+
+`./scripts/check-crew.sh --print <key>` prints one effective value — `crew_dir`,
+`overlay_dir`, `layout`, `roles` and the rest — and exits `0`, or exits `3` with
+no config. `check-docs.sh` and the host wrapper read the config this way, so the
+file is parsed in exactly one place. An unknown key is exit `2`.

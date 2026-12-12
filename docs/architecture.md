@@ -33,9 +33,10 @@ Design rules for the crew itself:
 - **No platform opinions.** No CI provider, no hosting config, no issue-template
   conventions. Integrations are adapters described by a contract
   (`docs/ci-contract.md`) and written in the host project.
-- **Host-owned files are written once.** `scripts/hire.sh` writes `AGENTS.md`,
-  `scripts/verify.sh` and `guild.conf` from the crew it is pinned to; it never
-  overwrites, never creates the optional overlay, and has no upgrade duty.
+- **Host-owned files are written once.** `scripts/hire.sh` writes `guild.conf`
+  and `scripts/verify.sh` only when they are absent, writes `AGENTS.md` when it is
+  absent and appends a marked block otherwise; it never creates the optional
+  overlay and has no upgrade duty.
 
 ## How a host carries the crew
 
@@ -59,7 +60,7 @@ my-project/
   not the place for a host-specific role or skill. Schema and precedence:
   `docs/crew-config.md`.
 - The full host story — what to read, what you own, upgrade and support — is
-  `docs/hiring.md`.
+  `docs/hiring.md`, which holds the canonical table of who owns which path.
 
 ## Invariants
 

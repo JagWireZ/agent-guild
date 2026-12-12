@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Hire the crew into a host project. Run once, after the crew folder is in place.
 #
-# It writes the files a host owns and nothing else:
-#   guild.conf        the documented default roster, pinned to this crew
-#   scripts/verify.sh the thin host wrapper
-#   AGENTS.md         the host contract, or a marked block appended to it
-# It never overwrites a file, never creates the optional overlay, never writes
-# inside the crew folder, makes no commit and needs no network.
+# It writes the host-owned files once and nothing else:
+#   guild.conf         the documented default roster, pinned to this crew
+#   scripts/verify.sh  the thin host wrapper
+#   AGENTS.md          the host contract when absent; a marked block appended to
+#                      an existing AGENTS.md otherwise
+# It never overwrites `guild.conf` or `scripts/verify.sh`, never creates the
+# optional overlay, never writes inside the crew folder, makes no commit and
+# needs no network.
 #
 # usage: scripts/hire.sh [--dry-run]
 #
@@ -131,11 +133,10 @@ block() {
 ## Agent Guild crew
 
 This project is staffed through the Agent Guild crew in \`$crew_name/\`. Read
-\`$crew_name/CREW.md\` for the crew's maintenance contract, \`$crew_name/docs/hiring.md\`
-for what the crew owns versus what this project owns, and \`guild.conf\` for the
-enabled roles and their skills. Never edit the crew folder: project-specific
-roles and skills go in \`crew-local/\` at the crew's relative paths, and are named
-in \`guild.conf\`.
+\`AGENTS.md\` (this file) and \`guild.conf\` for the enabled roles and their
+skills, then \`$crew_name/docs/hiring.md\` for what the crew owns versus what this
+project owns. Never edit the crew folder: project-specific roles and skills go in
+\`crew-local/\` at the crew's relative paths, and are named in \`guild.conf\`.
 <!-- agent-guild:end -->
 EOF
 }

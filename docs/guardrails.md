@@ -85,7 +85,13 @@ leave a rule labeled "enforced" after its check is removed.
 - **One entry point.** `./scripts/verify.sh` must pass before "done". — *Enforced*
 - **Any pipeline runs the same command.** A CI adapter does checkout + `bash ./scripts/verify.sh` at the host root; discovery logic is never duplicated in YAML, and providers are never committed to the crew. The host sets `REQUIRE_TOOLING=1` in that pipeline; the crew only supplies the command. — *Documented*
 - **A required gate blocks merges.** Provider-specific: required status check / branch policy. — *Documented, not enforced here*
-- **Checks run on the final state**, after the last edit. — *Documented*
+- **The project layout is the host's to define.** The docs check requires every
+  path named in `AGENTS.md` to exist. With `layout=` set in `guild.conf`, every
+  listed path must exist and every top-level folder must be listed; with the key
+  unset, an unlisted top-level folder is a notice, not a failure. — *Enforced for
+  the crew in both directions by `scripts/check-docs.sh`; opt-in for a host,
+  because the crew cannot know a host's layout before the host does. A config may
+  tighten this check, never weaken it: there is no key that removes it.*
 - **Verification stays proportional** to the change; no broad suites for a typo.
   — *Advisory*
 - **Pre-commit hook running `verify.sh`.** — *Enforced once installed (opt-in):
