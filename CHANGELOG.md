@@ -8,6 +8,44 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
+## [0.8.0] — 2026-12-12
+
+The documentation release: the pages around the `0.5.0`–`0.7.0` checks now say
+what the scripts do, and Scout's handoff is an artifact the handoff check
+accepts. No check changed behavior.
+
+### Added
+
+- `agents/prompts/acceptance-report.md`: Scout's report template. It maps Ready
+  to `Verdict: PASS`, Blocked to `FAIL` and Incomplete to `BLOCKED`, so the
+  acceptance handoff carries the four slots `scripts/check-handoff.sh` reads.
+- A **Hiring bar** section in every role file, as `agents/roles/README.md`
+  already claimed.
+
+### Fixed
+
+- The documented pin command now sets `PROJECT_ROOT="$PWD"` in `docs/hiring.md`
+  and the host scaffold. Run from a host root, the old form resolved the crew
+  folder as the project and always reported `skipped`.
+- The `0.7.0` upgrade note now says to set `crew_version=0.7.0`, like every
+  earlier entry.
+- The skip counts in `README.md` and `docs/guardrails.md` name all four checks a
+  fresh crew checkout skips: `secrets`, `licenses`, `crew` and `pin`.
+- The upgrade examples in `README.md` and `docs/hiring.md` use a `vX.Y.Z`
+  placeholder instead of a tag that does not exist, matching `docs/releasing.md`.
+- `docs/releasing.md` records that every release from `0.4.0` on was
+  smoke-tested, and `agents/prompts/task-brief.md` no longer refers to a task
+  list it does not contain.
+
+### Upgrade notes
+
+- Set `crew_version=0.8.0` in `guild.conf`; a mismatch still fails the `crew`
+  check.
+- Nothing else: no key, default, role or check changed behavior. A host that
+  staffs `scout` now gets an acceptance report at
+  `.crew/tasks/<task>/acceptance-report.md` instead of a verbal verdict; the
+  template lives in the crew folder, so the host edits no file.
+
 ## [0.7.0] — 2026-12-12
 
 ### Added

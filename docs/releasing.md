@@ -31,10 +31,10 @@ Both must exit 0. Then check the release itself:
 ## Tag rules
 
 - Annotated tag, `vX.Y.Z`, on the green commit:
-  `git tag -a v0.7.0 -m "0.7.0"`.
+  `git tag -a v0.8.0 -m "0.8.0"`.
 - A tag is never moved and never deleted. A mistake is fixed in the next patch
   release, forward.
-- `git push origin master` and `git push origin v0.7.0` are the owner's actions.
+- `git push origin master` and `git push origin v0.8.0` are the owner's actions.
   Until they run, the tag exists on one machine only, and `git ls-remote --tags
   origin` does not list it.
 
@@ -44,7 +44,7 @@ From a fresh clone, in a temporary directory:
 
 ```bash
 git clone <repo-url> /tmp/agent-guild-check
-git -C /tmp/agent-guild-check checkout v0.7.0
+git -C /tmp/agent-guild-check checkout v0.8.0
 mkdir /tmp/check-host && cd /tmp/check-host && git init
 cp -R /tmp/agent-guild-check agent-guild
 bash agent-guild/scripts/hire.sh
