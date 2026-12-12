@@ -13,8 +13,8 @@
 # `NOT PROVEN:` so a green run cannot hide what it did not check.
 #
 # Environment switches: REQUIRE_TOOLING=1 (a run with no project check fails),
-# REQUIRE_SCANNERS=1 (a skipped secrets or licenses scan fails), CREW_CLEAN=1
-# (a dirty crew pin fails), SCOPE_PATHS (the opt-in diff-scope list). The table
+# REQUIRE_SCANNERS=1 (a skipped secrets or licenses scan fails), SCOPE_PATHS
+# (the opt-in diff-scope list). The table
 # and the contract: docs/ci-contract.md.
 #
 # Extension point: the host's own checks live in scripts/verify.d/*.sh and run
@@ -257,12 +257,6 @@ run_check "licenses" bash "$SCRIPT_DIR/check-licenses.sh"
 # exported above by the wrapper or derived here, decides which config is checked.
 if [ -f "$SCRIPT_DIR/check-crew.sh" ]; then
   run_check "crew" bash "$SCRIPT_DIR/check-crew.sh"
-fi
-
-# Crew pin: is the pinned folder clean, and is HEAD a tag? A warning by
-# default; CREW_CLEAN=1 turns a dirty pin into a failure (docs/guardrails.md).
-if [ -f "$SCRIPT_DIR/check-pin.sh" ]; then
-  run_check "pin" bash "$SCRIPT_DIR/check-pin.sh"
 fi
 
 # Documentation invariants: links, ADR index, catalogs, layout, stale refs.

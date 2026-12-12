@@ -43,15 +43,15 @@ Design rules for the crew itself:
 ```
 my-project/
 ├── AGENTS.md            # thin host contract: names the crew, the config, verify
-├── guild.conf           # the roster: roles, skills per role, stack notes, version
+├── guild.conf           # the roster: roles, skills per role, stack notes, limits
 ├── scripts/
 │   └── verify.sh        # thin wrapper: set PROJECT_ROOT, exec the crew's verify
 ├── crew-local/          # optional overlay: project-specific roles and skills
 └── agent-guild/         # the crew: agents/, docs/, scripts/ — vendor content
 ```
 
-- `agent-guild/` is the pinned crew. A host never edits it: a local edit is lost
-  on the next pin move and marks the pin dirty.
+- `agent-guild/` is the pinned crew. An edit to a tracked file there is replaced
+  on the next pin move, so a project-specific role or skill goes in the overlay.
 - `scripts/verify.sh` is the host wrapper. It resolves the host root, exports
   `PROJECT_ROOT=host` and `CREW_MODE=host`, and execs
   `agent-guild/scripts/verify.sh`. Every pipeline and every agent runs the
@@ -64,7 +64,7 @@ my-project/
   unlisted toolchain never means editing the wrapper.
 - `agent-guild/.crew/tasks/<task>/` holds the task's brief, test report and
   review notes. It is scratch and git-ignored, inside the vendor folder but not
-  part of it: no committed file and no pin change.
+  part of it: no committed file, and nothing a pin move replaces.
 - The full host story — what to read, what you own, upgrade and support — is
   `docs/hiring.md`, which holds the canonical table of who owns which path.
 

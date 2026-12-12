@@ -17,7 +17,6 @@ the `crew` check. A host with no config gets exit `3` from that check, which
 
 ```ini
 # guild.conf: the agent team only. No project facts.
-crew_version=0.8.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 
@@ -55,7 +54,6 @@ which is the rule working, not a wording choice.
 
 | Key | Meaning | Validation |
 | --- | --- | --- |
-| `crew_version` | The crew version this project pinned | Required; must equal the crew folder's version file `.template-version` (a crew-internal name the installer fills in for you) |
 | `crew_dir` | The delivered crew folder, relative to the project root | Defaults to `agent-guild`; the folder must exist |
 | `overlay_dir` | The optional project overlay | Defaults to `crew-local`; need not exist |
 | `roles` | Enabled roles, space-separated | Required; each needs `agents/roles/<role>.md` in the crew or the overlay |
@@ -68,8 +66,12 @@ which is the rule working, not a wording choice.
 | `max_attempts` | Attempts per failing check | A number no greater than 3 |
 | `max_turns` | Agent turns per task | A number no greater than 40 |
 
-`roles` and `crew_version` are required: a file that sets neither describes no
-team and pins no crew, so it cannot be validated.
+`roles` is required: a file with no roster describes no team, so it cannot be
+validated.
+
+`crew_version` is a legacy key. The checked-out tag is the version, so the
+validator accepts the key and ignores it: an existing roster keeps parsing, and
+a new one is written without it.
 
 `model.all` and `model.<role>` are **labels, not settings**: the crew cannot set
 a harness's model, so the value is free text that the Captain copies into the
@@ -87,9 +89,8 @@ under review — no command proves author identity, so that half stays
 
 - One `key=value` per line. `#` starts a comment and must be on its own line;
   blank lines are ignored.
-- Values are space-separated words. `crew_version`, `crew_dir`, `overlay_dir`,
-  `model.all`, `model.<role>`, `max_attempts` and `max_turns` take exactly one
-  word; `roles`, `skills.<role>`, `skills.all`, `stack_notes` and `layout` take
+- Values are space-separated words. `crew_dir`, `overlay_dir`, `model.all`,
+  `model.<role>`, `max_attempts` and `max_turns` take exactly one word; `roles`, `skills.<role>`, `skills.all`, `stack_notes` and `layout` take
   lists.
 - An unknown key, a duplicate key, or a line that is neither a comment nor
   `key=value` fails, naming the line — a typo cannot silently disable a check.
@@ -127,8 +128,8 @@ part a script reads.
 `crew-local/` (or whatever `overlay_dir` names) mirrors the crew's relative
 paths: `agents/roles/<role>.md`, `agents/skills/<skill>.md`,
 `agents/skills/stacks/<name>.md`. It is optional, it is never required to exist,
-and it is never edited *into* the crew folder — that keeps the pin clean enough
-for a submodule upgrade to be a version move.
+and it is not edited *into* the crew folder, where the next pin move would
+replace the edit.
 
 `<crew_dir>/.crew/` is not config and not part of the overlay: it is git-ignored
 task scratch (briefs, test reports, review notes), never read by this validator

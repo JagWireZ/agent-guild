@@ -8,9 +8,9 @@
 #
 # usage: scripts/check-crew.sh [--print <key>]
 #
-#   --print KEY    print one effective value (crew_version, crew_dir,
-#                  overlay_dir, layout, roles, stack_notes, max_attempts,
-#                  max_turns) and exit 0, or exit 3 with no config. Other
+#   --print KEY    print one effective value (crew_dir, overlay_dir, layout,
+#                  roles, stack_notes, max_attempts, max_turns) and exit 0, or
+#                  exit 3 with no config. Other
 #                  scripts read the config this way instead of growing their own
 #                  parser; an unknown key is exit 2.
 #
@@ -113,7 +113,6 @@ count_words() {
   printf '%s' "$n"
 }
 
-crew_version=""
 crew_dir="agent-guild"
 overlay_dir="crew-local"
 layout=""
@@ -122,8 +121,6 @@ model_entries=""
 stack_notes=""
 max_attempts=""
 max_turns=""
-line_crew_version=""
-raw_crew_version=""
 line_crew_dir=""
 raw_crew_dir=""
 line_overlay_dir=""
@@ -175,7 +172,10 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   seen_keys="$seen_keys$key "
 
   case "$key" in
-    crew_version | crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | layout | skills.all | skills.*) ;;
+    # Legacy: the tag is the version now, so an older host's key is accepted
+    # and ignored instead of failing the check after an upgrade.
+    crew_version) ;;
+    crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | layout | skills.all | skills.*) ;;
     model.all | model.*) ;;
     *)
       bad "$lineno" "unknown key '$key'" "$raw"
@@ -184,7 +184,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   esac
 
   case "$key" in
-    crew_version | crew_dir | overlay_dir | max_attempts | max_turns)
+    crew_dir | overlay_dir | max_attempts | max_turns)
       case "$value" in
         '')
           bad "$lineno" "$key needs a value" "$raw"
@@ -235,11 +235,6 @@ while IFS= read -r raw || [ -n "$raw" ]; do
       # A label for the harness, not a setting the crew can apply: validated as
       # one word and a known role, never as a model name (docs/crew-config.md).
       model_entries="${model_entries}${key#model.}"$'\x1f'"${lineno}"$'\x1f'"${raw}"$'\n'
-      ;;
-    crew_version)
-      crew_version="$value"
-      line_crew_version="$lineno"
-      raw_crew_version="$raw"
       ;;
     crew_dir)
       crew_dir="$value"
@@ -293,7 +288,6 @@ done <"$config"
 # --print <key>: one effective value, so no caller grows a second parser. ------
 if [ "$print_mode" -eq 1 ]; then
   case "$print_key" in
-    crew_version) printf '%s\n' "$crew_version" ;;
     crew_dir) printf '%s\n' "$crew_dir" ;;
     overlay_dir) printf '%s\n' "$overlay_dir" ;;
     layout) printf '%s\n' "$layout" ;;
@@ -310,31 +304,15 @@ if [ "$print_mode" -eq 1 ]; then
 fi
 
 # Required keys --------------------------------------------------------------
-[ -n "$crew_version" ] ||
-  problem 'crew_version is required: it pins the crew version this host expects'
 [ -n "$roles" ] ||
   problem 'roles is required: a roster with no roles staffs nobody'
 
-# Crew folder and pinned version --------------------------------------------
+# Crew folder ----------------------------------------------------------------
 crew_root="$PROJECT_ROOT/$crew_dir"
 crew_present=1
 if [ ! -d "$crew_root" ]; then
   crew_present=0
   at_line "$line_crew_dir" "$raw_crew_dir" "crew_dir '$crew_dir' does not exist"
-fi
-
-if [ "$crew_present" -eq 1 ] && [ -n "$crew_version" ]; then
-  version_file="$crew_root/.template-version"
-  if [ ! -f "$version_file" ]; then
-    at_line "$line_crew_version" "$raw_crew_version" \
-      "the crew folder has no .template-version to compare crew_version with"
-  else
-    crew_version_actual="$(trim "$(sed -n '1p' "$version_file")")"
-    if [ "$crew_version" != "$crew_version_actual" ]; then
-      at_line "$line_crew_version" "$raw_crew_version" \
-        "crew_version $crew_version does not match the crew's .template-version ($crew_version_actual)"
-    fi
-  fi
 fi
 
 # Roles and the Inspector floor ---------------------------------------------

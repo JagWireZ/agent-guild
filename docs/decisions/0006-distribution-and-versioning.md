@@ -16,9 +16,9 @@ a second product: its own release process, tests, and failure modes.
 
 Distribute as a **git template repository** with **SemVer tags** and a
 `CHANGELOG.md` written for **adopters**, not for us: each entry says what a copy
-must change, not what changed here. Tag `v0.1.0` at the readiness sign-off; the
-tag is the human release gate, and `.template-version` records the version a copy
-was taken from.
+must change, not what changed here. Tag the first release at the readiness
+sign-off; the tag is the human release gate, and `.template-version` recorded the
+version a copy was taken from.
 
 One canonical repository; if [0004](./0004-hosting-and-default-branch.md) needs a
 second host, mirror it. The mirror is never edited.

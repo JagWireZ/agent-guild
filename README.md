@@ -45,9 +45,9 @@ checkout can never override yours.
 | `agents/templates/` | Host scaffolding the installer writes: `AGENTS.host.md` (your contract) and `verify.host.sh` (your wrapper) |
 | `agents/prompts/` | Ready-to-hand task prompts |
 | `agents/workflows/` | Multi-role sequences with human checkpoints |
-| `scripts/` | `hire.sh`, `verify.sh`, and the checks: self-test, docs, crew config, crew pin, handoff, hooks, diff scope, licenses |
+| `scripts/` | `hire.sh`, `verify.sh`, and the checks: self-test, docs, crew config, handoff, hooks, diff scope, licenses |
 | `docs/template-history/` | Crew-internal build record; a host never needs it |
-| `CHANGELOG.md`, `.template-version` | Host-facing changes, and the crew-internal version file `crew_version` must match |
+| `CHANGELOG.md` | Host-facing changes: one entry per released tag |
 | `LICENSE` | MIT |
 
 ## What this is not
@@ -98,10 +98,8 @@ the point of the crew: guardrails you can test, not guardrails you hope for.
 
 A green gate is not a proven one. Checks that could not run report `skipped`, and
 `verify.sh` prints every skip under `NOT PROVEN:` before its summary: on a fresh
-crew checkout that is usually `secrets`, `licenses`, `crew` and `pin`. Set
-`REQUIRE_SCANNERS=1` where a skip must fail the build. The crew folder is also checked: `pin` prints
-the tag it is on, or the local edits that make it a fork, and `CREW_CLEAN=1`
-turns a dirty pin into a failure.
+crew checkout that is usually `secrets`, `licenses` and `crew`. Set
+`REQUIRE_SCANNERS=1` where a skip must fail the build.
 
 CI is deliberately **provider-agnostic**: the crew commits no workflow file,
 because hosts use GitHub Actions, GitLab, Azure DevOps, CodePipeline and others in
@@ -124,7 +122,8 @@ path, and what an upgrade does to it, is documented once in
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.8.0      # a tag, not a branch: the pin is the version
+LATEST="$(git -C agent-guild describe --tags --abbrev=0)"
+git -C agent-guild checkout "$LATEST"   # a tag, not a branch: the pin is the version
 bash agent-guild/scripts/hire.sh
 $EDITOR AGENTS.md                       # rewrite every <project> placeholder
 $EDITOR guild.conf                      # the roster is already valid; edit your team
@@ -163,17 +162,15 @@ says what moving forward involves. See
 Moving the pin **is** the upgrade:
 
 ```bash
-VERSION=vX.Y.Z                          # the tag you are moving to
 git -C agent-guild fetch --tags
-git -C agent-guild checkout "$VERSION"
-$EDITOR guild.conf                      # set crew_version to the same version
+git -C agent-guild checkout <tag>       # the release you are moving to
 bash scripts/verify.sh
 ```
 
 Read [`CHANGELOG.md`](./CHANGELOG.md) for what the new version expects of
-host-owned files. `crew_version` must equal the crew folder's `.template-version`
-(a crew-internal name that is kept for compatibility); a mismatch is a failing
-`crew` check, not a warning. Policy: [`docs/compatibility.md`](./docs/compatibility.md).
+host-owned files. The checked-out tag is the version you are running: no file
+records it and no config declares it, so there is no second value to keep in
+agreement. Policy: [`docs/compatibility.md`](./docs/compatibility.md).
 
 ### After the crew is in place
 
@@ -200,23 +197,12 @@ library and the one-shot installer, validated by end-to-end dry runs recorded in
 opt-in pre-commit hook, diff scope, secret scanning, the license allow-list, the
 roster check and the crew's own self-tests are wired into `scripts/verify.sh`.
 
-`0.4.0` was the first release: the hire direction
-([`docs/decisions/0009`](./docs/decisions/0009-hiring-as-a-pinned-crew.md)),
-`scripts/hire.sh`, the call-sign roles and this page's hiring story. `0.5.0` adds
-the checks that close the core gaps: `pin` reports a dirty or untagged crew
-folder, `verify.d/` lets a host register its own checks, the verdict names every
-skip under `NOT PROVEN:`, `scripts/check-handoff.sh` proves a report's slots,
-optional `model.all` / `model.<role>` labels, and task artifacts live in
-`agent-guild/.crew/tasks/<task>/`. `0.6.0` adds the host-facing pages: harness
-interop, the measured context budget, and the release checklist. `0.7.0` adds
-`scout`, the user acceptance tester who runs the last hands-on check as a
-first-time user before the human gate. `0.8.0` is the documentation release: the
-pin command, upgrade notes, skip counts and Scout's handoff now match the
-checks. A release is a dated `CHANGELOG.md` entry with upgrade notes, a bumped
-`.template-version`, and a green `verify.sh` + `selftest.sh` on the exact commit;
-the procedure is [`docs/releasing.md`](./docs/releasing.md). The human owner
-creates the annotated tag on that commit and a tag is never moved. Pin a tag,
-never a branch: the tag is the version.
+[`CHANGELOG.md`](./CHANGELOG.md) records what each released tag changed, written
+for a host moving its pin. A release is a dated entry there with upgrade notes
+and a green `verify.sh` + `selftest.sh` on the exact commit; the procedure is
+[`docs/releasing.md`](./docs/releasing.md). The human owner creates the annotated
+tag on that commit and a tag is never moved. Pin a tag, never a branch: the tag
+is the version.
 
 The skills library has been proven on **one stack only**: TypeScript on Node with
 Vitest (`docs/decisions/0005`).

@@ -1,12 +1,48 @@
 # Changelog
 
 Written for hosts: each entry says what a host must do when it moves the pin,
-not what changed here. Versions follow SemVer; `.template-version` is the crew's
-own version file, and `crew_version` in `guild.conf` must match it.
+not what changed here. Versions follow SemVer, and the tag is the only place a
+version is recorded: the crew carries no version file, and `guild.conf` declares
+no version.
 
 Entries up to `0.3.0` describe the copy era and are kept as history. Read "a copy
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
+
+## [Unreleased]
+
+**Breaking.** The version now lives only in the tag. No file records it, and the
+`pin` check is gone.
+
+### Removed
+
+- `.template-version`, the crew's own version file, and the `crew_version`
+  comparison in the `crew` check. The checked-out tag is the version;
+  `git -C agent-guild describe --tags` names it.
+- `scripts/check-pin.sh` and the `pin` check, with the `CREW_CLEAN` switch. A
+  host's edits to the crew folder are its own business: moving the pin replaces
+  tracked files, and nothing in the gate reads the pin.
+
+### Changed
+
+- `scripts/hire.sh` writes `guild.conf` without a version line and recognises a
+  crew checkout by `CREW.md`; `scripts/check-crew.sh` accepts a legacy
+  `crew_version` key and ignores it, so an existing roster keeps parsing.
+- The pages that treated a dirty pin as a checked condition now state the
+  consequence instead: an edit to a tracked file is replaced on the next pin
+  move, and `crew-local/` is what survives it.
+- No live page names a released tag. The quickstarts check out the latest tag
+  through `git describe --tags`, the upgrade examples use a `<tag>` placeholder,
+  and the release page uses `<version>`, so a release edits this file alone.
+  Decision records and `docs/template-history/` keep the versions they recorded;
+  they are history, not pointers.
+
+### Upgrade notes
+
+- Nothing is required. Leave `crew_version` in `guild.conf` or delete it; both
+  parse. `CREW_CLEAN` is ignored.
+- Moving the pin is now `git -C agent-guild fetch --tags` and `git -C agent-guild
+  checkout <tag>`: there is no second file to edit and no mismatch to fix.
 
 ## [0.8.0] — 2026-12-12
 

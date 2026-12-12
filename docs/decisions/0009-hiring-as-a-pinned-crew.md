@@ -101,3 +101,6 @@ and every document written after this point follows them:
   the host root.
 - **The copy-era installer is gone.** `agents/skills/bootstrap-project.md` is
   deleted; `scripts/hire.sh` replaces it, and no skill installs the crew.
+- **Update (Unreleased).** The tag is now the only version: `.template-version`
+  and the `crew_version` key are gone, and `hire.sh` recognises a crew checkout
+  by `CREW.md`. The delivery forms above are unchanged.

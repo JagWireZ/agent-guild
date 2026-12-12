@@ -76,8 +76,8 @@ walk the thin loop in this order:
 `docs/template-history/build-skills-library.md` is the crew-internal work order
 that authored and ran them.
 
-Never delete or hand-edit a skill in the crew folder — the pin stays clean and a
-local edit is lost on the next pin move. To change which skills a role may use,
+Do not hand-edit a skill in the crew folder: a local edit is lost on the next pin
+move. To change which skills a role may use,
 edit `skills.<role>` in `guild.conf`; to replace a skill's contents, put a file of
 the same name in `crew-local/agents/skills/` and name it in the config. The
 overlay wins.

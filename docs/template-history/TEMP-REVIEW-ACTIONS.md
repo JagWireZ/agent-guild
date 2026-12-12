@@ -46,7 +46,7 @@ Legend: `[x]` done · `[ ]` open · `[-]` declined / deferred with a reason.
 - [x] **8. Phase 5 exit criterion** — reworded to "tick every agent-executable
       box; adopter actions stay in the README".
 - [x] **9. `CHANGELOG.md` and `.template-version`** — 0.1.0 entry with upgrade
-      notes. **Tag `v0.1.0` is not created**: it is the human release gate.
+      notes. **The release tag is not created**: it is the human release gate.
 - [x] **10. Template-construction briefs** → `docs/template-history/`, with a
       README explaining the one-step removal.
 
@@ -74,7 +74,7 @@ Legend: `[x]` done · `[ ]` open · `[-]` declined / deferred with a reason.
 
 - [-] **19. Hook verifies staged index** — needs a stash/checkout dance; the
       opt-in hook is documented as working-tree only for now.
-- [-] **20. Prompt-injection guidance** — worth writing, after v0.1.0.
+- [-] **20. Prompt-injection guidance** — worth writing, after the first release.
 - [-] **21. `--json`/JUnit, timeouts, more package managers** — depth, not
       correctness.
 - [-] **22. Task tiers, crash-safe handoff, run log** — depth.
@@ -97,5 +97,5 @@ fallback logic and the selftest's skip assertions, not by a real finding.
 
 ## Remaining human gate
 
-- Create the `v0.1.0` tag once the changes are committed.
+- Create the release tag once the changes are committed.
 - Commit the change set: the tree is currently modified but uncommitted.

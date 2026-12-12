@@ -98,13 +98,11 @@ leave a rule labeled "enforced" after its check is removed.
   `REQUIRE_SCANNERS=1`. — *Enforced by `scripts/verify.sh`: the verdict lists
   the skipped checks, and that switch makes a skipped `secrets` or `licenses`
   scan exit 1.*
-- **The crew pin is the version, and it stays clean.** The pinned folder is at a
-  tag and carries no local edit; a dirty pin or a HEAD that is not a tag is a
-  fork that can disagree with `crew_version`. — *Documented as a warning:
-  `scripts/check-pin.sh`, run by `verify.sh` as the `pin` check, prints the tag
-  or names the changed paths and still exits 0. Enforced over local edits when
-  `CREW_CLEAN=1`: a dirty pin then fails the gate. A copied crew has no pin, so
-  the check reports `skipped`.*
+- **Work in your own files, not in the crew folder.** The pinned folder is
+  vendor content: an edit to a tracked file there is replaced on the next pin
+  move, while `crew-local/` survives it. — *Advisory: nothing checks it. The
+  tag in `git -C agent-guild describe --tags` is the version, and a local edit
+  changes no check result.*
 - **Verification stays proportional** to the change; no broad suites for a typo.
   — *Advisory*
 - **Pre-commit hook running `verify.sh`.** — *Enforced once installed (opt-in):
@@ -122,7 +120,7 @@ leave a rule labeled "enforced" after its check is removed.
   is read-only input: copy it, never edit it in place. — *Documented. `.crew/`
   is scratch: it survives context loss on one machine, not a clone, and
   `git clean -xdf` in the crew folder deletes it. It is git-ignored, so it never
-  marks the pin dirty; only the host's `docs/` is durable, and a decision that
+  shows up in the host's status; only the host's `docs/` is durable, and a decision that
   must survive goes to `docs/decisions/`.*
 - **Handoff slots are fixed:** a report carries `Verdict:` (PASS, FAIL or
   BLOCKED), a command status (`exit=<n>`, `exit <n>` or `Exit status: <n>`), a
@@ -210,9 +208,9 @@ so the caps stay `Documented` as enforcement.
 
 ## Gaps
 
-A green gate is not the same as a proven one. Four of the crew's own checks
-report `skipped` on a fresh crew checkout (`secrets`, `licenses`, `crew`, `pin`),
-and a fresh host skips more; `verify.sh` prints those names under `NOT PROVEN:`
+A green gate is not the same as a proven one. Three of the crew's own checks
+report `skipped` on a fresh crew checkout (`secrets`, `licenses`, `crew`), and a
+fresh host skips more; `verify.sh` prints those names under `NOT PROVEN:`
 so the verdict says what it did not check. Set `REQUIRE_SCANNERS=1` where a skip must
 fail the build.
 
@@ -235,9 +233,6 @@ policy. Promote a gap to a rule here as its enforcement lands:
   crew cannot know a host's declared paths. The base defaults to the merge base
   with `origin/master`; a clean tree at the base now fails loudly instead of
   passing vacuously.
-- A dirty crew pin warns but does not fail by default: a host may fork the crew
-  knowingly. `CREW_CLEAN=1` closes that gap; until the host sets it, the rule is
-  `Documented`.
 
 ## Changing a guardrail
 

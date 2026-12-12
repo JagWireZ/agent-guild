@@ -234,7 +234,7 @@ Do not pass any of these without an explicit yes (`docs/guardrails.md` §2):
   (`decisions/0003`).
 - **Spend.** Set the daily cap for this run (H4); it is not stored in the
   repository, so record the value used in the task report.
-- Not here, and not to be pre-empted: push, publish, and the `v0.1.0` tag belong
+- Not here, and not to be pre-empted: push, publish, and the release tag belong
   to Phase 5.
 
 ## Limits

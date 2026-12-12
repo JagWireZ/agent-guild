@@ -15,7 +15,7 @@ touches their areas. Human gates are named below.
 ## State when this brief was written
 
 - Baseline: commit `<sha>`, `<clean | dirty>` tree.
-- Roster: `guild.conf` pins `<crew_version>` and enables `<roles>`;
+- Roster: `guild.conf` enables `<roles>`;
   `./scripts/verify.sh --only crew` exits `<0, or the failure>`.
 - `<command>` currently `<what it does>` — quote the output, not a summary.
 - Relevant open decisions: `<decision record, or the blocking question>` — if one

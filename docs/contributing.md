@@ -1,9 +1,8 @@
 # Reporting a crew bug, and contributing back
 
-A host cannot patch the crew in place, and should not try: `agent-guild/` is
-vendor content, a local edit is lost on the next pin move, and a dirty pin makes
-an upgrade a merge instead of a checkout. There are three legitimate ways to
-change crew behavior, and they differ by who the change is for.
+A patch to `agent-guild/` does not survive: it is vendor content, and moving the
+pin replaces tracked files. There are three ways to change crew behavior, and
+they differ by who the change is for.
 
 ## 1. You need different behavior for one project: use the overlay
 
@@ -38,8 +37,7 @@ another policy.
 
 Report it with:
 
-- the pinned version — the output of `git -C agent-guild describe --tags`, or
-  the `crew_version` from `guild.conf`,
+- the pinned version — the output of `git -C agent-guild describe --tags`,
 - the exact command you ran, and its full output,
 - the smallest reproduction you can build, and what you expected instead,
 - what you did as a workaround, if anything.
@@ -68,9 +66,9 @@ The project's own contract — commit style, scope, human gates — is
 [`CREW.md`](../CREW.md). Nothing in a host project is needed to contribute: the
 crew's checks never read a host.
 
-## What a host never does
+## What a host should not do
 
-- Edit, move, or delete files inside `agent-guild/`, including
-  `docs/template-history/`.
+- Depend on an edit inside `agent-guild/`, including `docs/template-history/`:
+  the next pin move replaces it.
 - Point the pin at a fork and call it an upgrade without recording why.
 - Patch a check locally instead of reporting it.

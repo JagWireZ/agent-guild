@@ -63,7 +63,6 @@ One table; these are the only switches the crew reads.
 | --- | --- | --- |
 | `REQUIRE_TOOLING=1` | unset | A run with no project check, or with no test check, fails instead of passing |
 | `REQUIRE_SCANNERS=1` | unset | A skipped `secrets` or `licenses` scanner fails, naming the check that could not run |
-| `CREW_CLEAN=1` | unset | A dirty crew pin fails the `pin` check instead of warning |
 | `SCOPE_PATHS="src/ tests/"` | unset | Runs the opt-in diff-scope check against those paths; unset means no path check at all |
 
 A green run that skipped checks prints them under `NOT PROVEN:` and still exits

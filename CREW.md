@@ -45,7 +45,6 @@ that host's overlay, not here.
 ├── README.md              # human-facing overview and the hire quickstart
 ├── LICENSE                # MIT
 ├── CHANGELOG.md           # host-facing changes; what a host does when it moves the pin
-├── .template-version      # crew-internal version file; guild.conf's crew_version must match it
 ├── docs/                  # durable knowledge, not code
 │   ├── architecture.md    # how the crew is put together (never a host's stack)
 │   ├── conventions.md     # naming, commits, testing, review
@@ -80,7 +79,6 @@ that host's overlay, not here.
     ├── selftest.sh        # regression tests for the checks themselves
     ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
     ├── check-crew.sh      # host roster: roles, skills, stack notes, limits
-    ├── check-pin.sh       # is the pinned crew clean and on a tag?
     ├── check-handoff.sh   # a handoff report carries the four fixed slots
     ├── install-hooks.sh   # opt-in pre-commit hook -> verify.sh
     ├── check-scope.sh     # opt-in diff-scope check (SCOPE_PATHS)
@@ -143,7 +141,6 @@ copy), exit status is the gate. Do not add `.github/`, `.gitlab-ci.yml`,
 | Check licenses  | `./scripts/check-licenses.sh` |
 | Check docs      | `./scripts/check-docs.sh` |
 | Check crew config | `./scripts/check-crew.sh` |
-| Check the crew pin | `./scripts/check-pin.sh` |
 | Check a handoff report | `./scripts/check-handoff.sh <file>` |
 | Self-test       | `./scripts/selftest.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
@@ -205,9 +202,8 @@ Full model and enforcement levels: `docs/guardrails.md`.
   work without explicit instruction.
 - **Never claim a check you did not run.** Report failures and skipped checks
   plainly.
-- **The pin is the version.** Prefer the overlay to editing the crew folder; a
-  local edit is a fork, and `./scripts/check-pin.sh` reports it (`CREW_CLEAN=1`
-  makes a dirty pin fail the gate).
+- **The pin is the version.** Prefer the overlay to editing the crew folder: an
+  edit there is replaced on the next pin move, while the overlay survives it.
 - **Respect the tool-use and cost limits** in `docs/guardrails.md` §8: which
   commands are pre-approved, and the attempt and turn caps. Do not exceed them to
   get yourself unblocked — stop and escalate instead.

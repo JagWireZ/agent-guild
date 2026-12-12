@@ -41,19 +41,17 @@ A minor release may not:
 
 ## One crew version per host
 
-`crew_version` in `guild.conf` must equal the crew folder's `.template-version`.
-There is no range syntax and no compatibility window inside a pin: the value a
-host declares is the version it is running.
+The tag checked out in `agent-guild/` **is** the version. No file records it and
+no config declares it, so there is no range syntax, no compatibility window and
+nothing to keep in agreement: `git -C agent-guild describe --tags` names what a
+host is running.
 
-- **Mismatch** — a host-declared version newer or older than the folder — fails
-  the `crew` check, which `verify.sh` counts as a failure, not a warning. Fix the
-  pin or the config; do not edit either into agreement silently.
 - **No config** reports `skipped` (exit 3) and is never a pass.
-- **Missing `.template-version`** in the crew folder also fails the `crew` check:
-  the folder is not a usable crew checkout.
-
-`.template-version` is a crew-internal name kept for compatibility. Hosts read and
-set `crew_version`; they never read the file directly.
+- **A local edit** to a tracked file in the crew folder is the host's own
+  business. Nothing in the gate reads the pin; the edit is simply replaced when
+  the pin moves.
+- **`crew_version`** in an older `guild.conf` is accepted and ignored, so a host
+  hired before this change needs no edit.
 
 ## Requirements
 

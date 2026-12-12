@@ -34,7 +34,8 @@ future reader would otherwise second-guess.
 5. If the layout, commands, roles, or invariants changed, update `CREW.md` and
    `README.md` in the same change.
 6. Delete scaffolding a change left behind when it has served its purpose, and
-   say so. The crew folder is vendor content: never edit or prune it from a host.
+   say so. The crew folder is vendor content: an edit there is replaced on the
+   next pin move, so project-specific work goes in `crew-local/`.
 
 ## Artifact you hand off
 

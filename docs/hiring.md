@@ -27,7 +27,8 @@ moving it is the upgrade.
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.8.0
+LATEST="$(git -C agent-guild describe --tags --abbrev=0)"
+git -C agent-guild checkout "$LATEST"
 bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh
 ```
@@ -69,9 +70,9 @@ $EDITOR guild.conf                                        # schema: crew-config.
 bash scripts/verify.sh
 ```
 
-The installer exists because a hand-written roster can disagree with the pin, and
-three known files are exactly the kind of thing a script gets right and a human
-copies wrongly.
+The installer exists because a hand-written roster can name a folder or a role
+that does not exist, and three known files are exactly the kind of thing a
+script gets right and a human copies wrongly.
 
 ### Legacy forms
 
@@ -118,7 +119,7 @@ the host, and an upgrade replaces it.
 | `guild.conf` | you | The roster. Edit roles, skills, layout and limits; schema in [`crew-config.md`](./crew-config.md). |
 | `scripts/verify.sh` | you | The wrapper. Keep it thin; your own checks go in `scripts/verify.d/`, not here. |
 | `scripts/verify.d/` | you | Optional checks of your own, one `*.sh` per check, name-ordered. Exit `3` when a tool is absent, never `0`. |
-| `agent-guild/` | vendor | Read it; prefer the overlay over an edit. A local edit is a fork, lost on the next pin move, and `PROJECT_ROOT="$PWD" bash agent-guild/scripts/check-pin.sh` shows it. |
+| `agent-guild/` | vendor | Read it; prefer the overlay over an edit. An edit to a tracked file is replaced on the next pin move. |
 | `crew-local/` | you | Optional overlay at crew-relative paths. A name in both resolves to the overlay. |
 | `agent-guild/.crew/` | you | Task scratch: briefs, test reports, review notes, git-ignored and never committed. Lost on a clone; durable decisions go in `docs/decisions/`. |
 | `docs/` | you | Project facts, decisions and architecture belong here. |
@@ -126,9 +127,9 @@ the host, and an upgrade replaces it.
 Prefer the overlay to editing the crew folder, including to "fix" a role or a
 skill for your project: put the file in `crew-local/agents/roles/` or
 `crew-local/agents/skills/`, name it in `guild.conf`, and the overlay wins. A
-local edit is a fork rather than an upgrade — the content and `crew_version` can
-then disagree — and the `pin` check in `verify.sh` reports it. If the crew itself
-is wrong, see [`contributing.md`](./contributing.md).
+local edit to the crew folder survives until the next pin move, which replaces
+it; the overlay survives the move. If the crew itself is wrong, see
+[`contributing.md`](./contributing.md).
 
 ## What to read first
 
@@ -152,14 +153,12 @@ crew's for how the team works.
 | How do we report a crew bug? | [`contributing.md`](./contributing.md) |
 | How was the crew itself built? | `agent-guild/docs/template-history/` — crew-internal; hosts do not need it |
 
-`docs/template-history/`, `.template-version` and `agents/templates/` are crew
-names kept for compatibility (policy: [`compatibility.md`](./compatibility.md)).
-`docs/template-history/` is crew-internal history:
-a host never reads it and never edits it, and it stays in place when the pin
-moves (it is vendor content, so pruning it only makes the next move dirty).
-`.template-version` is crew-internal too; `crew_version` in `guild.conf` is the
-version a host acts on. `agents/templates/` is installer input — the scaffold
-`hire.sh` copies once.
+`docs/template-history/` and `agents/templates/` are crew names kept for
+compatibility (policy: [`compatibility.md`](./compatibility.md)).
+`docs/template-history/` is crew-internal history: a host never needs it, and it
+stays in place when the pin moves (pruning it only makes the next move a
+conflict). `agents/templates/` is installer input — the scaffold `hire.sh` copies
+once.
 
 ## After the crew is in place
 
@@ -185,22 +184,19 @@ version a host acts on. `agents/templates/` is installer input — the scaffold
 ## Upgrading
 
 ```bash
-VERSION=vX.Y.Z                    # the tag you are moving to
 git -C agent-guild fetch --tags
-git -C agent-guild checkout "$VERSION"
-$EDITOR guild.conf                # crew_version must match the new pin
+git -C agent-guild checkout <tag>     # the release you are moving to
 bash scripts/verify.sh
-git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to $VERSION"
+git add .gitmodules agent-guild
+git commit -m "chore: move the crew pin to <tag>"
 ```
 
-`PROJECT_ROOT="$PWD" bash agent-guild/scripts/check-pin.sh` answers the other
-question: whether the folder is still the clean copy the pin claims. It prints the tag, names the
-changed paths when there are any, and exits `1` for a dirty folder only when
-`CREW_CLEAN=1` — the default verdict is a warning, because a deliberate fork is
-the host's call, not a build failure.
+`git -C agent-guild describe --tags` names the tag the folder is on, and
+`git -C agent-guild status --short` shows anything edited since. Both are
+diagnostics, not a gate: nothing in `verify.sh` reads the pin, so a local edit
+neither passes nor fails a check — it is replaced when you move the pin.
 
 Read [`CHANGELOG.md`](../CHANGELOG.md) for what the new version expects of
-host-owned files. A `crew_version` that disagrees with the crew folder's
-`.template-version` fails the `crew` check; it is not a warning. What a minor
-version may change, and what support to expect: [`compatibility.md`](./compatibility.md).
+host-owned files. The checked-out tag is the version you are running; no file
+records it and no config declares it. What a minor version may change, and what
+support to expect: [`compatibility.md`](./compatibility.md).

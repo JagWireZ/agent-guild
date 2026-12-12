@@ -2,7 +2,7 @@
 # Hire the crew into a host project. Run once, after the crew folder is in place.
 #
 # It writes the host-owned files once and nothing else:
-#   guild.conf         the documented default roster, pinned to this crew
+#   guild.conf         the documented default roster
 #   scripts/verify.sh  the thin host wrapper
 #   AGENTS.md          the host contract when absent; a marked block appended to
 #                      an existing AGENTS.md otherwise
@@ -49,9 +49,8 @@ PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
   exit 1
 }
 
-crew_version="$(sed -n '1p' "$CREW_ROOT/.template-version" 2>/dev/null | tr -d '[:space:]')"
-if [ -z "$crew_version" ]; then
-  printf 'error: not a crew checkout: %s has no .template-version\n' "$CREW_ROOT" >&2
+if [ ! -f "$CREW_ROOT/CREW.md" ]; then
+  printf 'error: not a crew checkout: %s has no CREW.md\n' "$CREW_ROOT" >&2
   exit 1
 fi
 templates="$CREW_ROOT/agents/templates"
@@ -77,7 +76,7 @@ crew_name="$(basename -- "$CREW_ROOT")"
 project_name="$(basename -- "$PROJECT_ROOT")"
 roles="captain builder gauntlet inspector sentinel scribe scout dispatcher"
 
-printf 'hire: crew %s at %s\n' "$crew_version" "$CREW_ROOT"
+printf 'hire: crew at %s\n' "$CREW_ROOT"
 printf 'hire: host %s\n' "$PROJECT_ROOT"
 if [ "$dry_run" -eq 1 ]; then
   printf 'dry run: nothing will be written\n'
@@ -88,14 +87,13 @@ conf="$PROJECT_ROOT/guild.conf"
 if [ -e "$conf" ]; then
   printf '  keep    guild.conf (exists; not overwritten)\n'
 else
-  printf '  write   guild.conf (%s roles, pinned to %s)\n' \
-    "$(printf '%s\n' $roles | wc -l | tr -d '[:space:]')" "$crew_version"
+  printf '  write   guild.conf (%s roles)\n' \
+    "$(printf '%s\n' $roles | wc -l | tr -d '[:space:]')"
   if [ "$dry_run" -eq 0 ]; then
     {
       cat <<EOF
 # guild.conf: the agent team only. No project facts.
 # Schema and validation: $crew_name/docs/crew-config.md
-crew_version=$crew_version
 crew_dir=$crew_name
 overlay_dir=crew-local
 
