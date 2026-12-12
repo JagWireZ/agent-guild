@@ -1,27 +1,26 @@
 # Conventions
 
-These are the crew's conventions. A host hires the crew and keeps its own style
-guide for its product; the rules below that mention `src/`, `tests/` or CI
-describe what a host's contributors do, and the crew enforces none of them. The
-crew itself is stack-free, so no language-specific style guide lives here.
+The crew's conventions. A host keeps its own style guide for its product; the
+rules below that mention `src/`, `tests/` or CI describe what a host's
+contributors do, and the crew enforces none of them. The crew itself is
+stack-free, so no language-specific style guide lives here.
 
 ## Code
 
-- Small, focused modules. A file should have one reason to change.
-- Prefer explicit names over abbreviations; no single-letter identifiers outside
-  loop indices.
-- No commented-out code. Delete it; git remembers.
+- Small, focused modules. One reason to change per file.
+- Explicit names over abbreviations; no single-letter identifiers outside loop
+  indices.
+- No commented-out code. Git remembers.
 - Errors are handled where they can be acted on, not swallowed.
 
 ## Files and naming
 
-- `kebab-case` for filenames, directories, and scripts.
+- `kebab-case` for filenames, directories and scripts.
 - In a host project, tests mirror source paths: `src/foo/bar.ts` →
-  `tests/foo/bar.test.ts`. The crew ships neither directory.
+  `tests/foo/bar.test.ts`.
 - Agent assets: `agents/skills/<verb-noun>.md`, `agents/prompts/<task>.md`,
   `agents/workflows/<process>.md`, `agents/roles/<role>.md`.
-- Docs are lowercase except `AGENTS.md`, `CREW.md` and `README.md`, which stay
-  uppercase by convention.
+- Docs are lowercase except `AGENTS.md`, `CREW.md` and `README.md`.
 
 ## Writing docs and skills
 
@@ -34,14 +33,12 @@ crew itself is stack-free, so no language-specific style guide lives here.
 ## Branches and worktrees
 
 - Agent work happens on `agent/<role>/<task>`, never directly on the default
-  branch. The scope check is only meaningful off the base, and a clean tree at
-  the base now fails loudly rather than passing vacuously.
+  branch.
 - One worktree per concurrent agent: `git worktree add ../<task> -b
-  agent/<role>/<task>`. Two agents in one worktree will overwrite each other's
-  uncommitted work, and neither will notice.
-- The diff-scope base is the merge base with `origin/master`. When the branch has
-  no upstream, pass the baseline recorded in the task brief:
-  `SCOPE_BASE=<sha> ./scripts/verify.sh`.
+  agent/<role>/<task>`. Two agents in one worktree overwrite each other's
+  uncommitted work.
+- The diff-scope base is the merge base with `origin/master`. With no upstream,
+  pass the baseline from the task brief: `SCOPE_BASE=<sha> ./scripts/verify.sh`.
 
 ## Commits
 
@@ -62,10 +59,10 @@ docs: record the decision to use SQLite
 
 ## Platforms and integrations
 
-- Do not commit provider-specific config to the crew: CI, hosting, issue
-  templates, deploy targets. Describe the contract in `docs/`, write the adapter
-  in the host project.
-- The only integration contract that exists today is `docs/ci-contract.md`.
+- Do not commit provider-specific config (CI, hosting, issue templates, deploy
+  targets) to the crew. Describe the contract in `docs/`, write the adapter in the
+  host.
+- The only integration contract today is [`ci-contract.md`](./ci-contract.md).
 - If an adapter needs a decision record, `docs/decisions/` is where it goes.
 
 ## Testing
@@ -79,5 +76,5 @@ docs: record the decision to use SQLite
 
 - Read the diff without the description first; if the description is needed to
   understand it, the diff is wrong.
-- Blocking vs. non-blocking comments are labeled.
+- Label blocking vs. non-blocking comments.
 - Unrelated cleanup is a separate change.

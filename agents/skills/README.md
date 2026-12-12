@@ -52,14 +52,11 @@ A skill listed in `guild.conf` with no block, an empty `owner:` or
 | `prepare-release` | Dispatcher | Verified change ready to ship | Active | Draft |
 | `handoff` | Any | Task moves between roles | Active | Draft |
 
-Statuses are stated **per stack**, `Planned` → `Draft` → `Active`, because proof
-is per stack: a skill is `Active` only where it has been run successfully at
-least once, and an untested skill is an assertion. The Node column is proven by
-the first project's dry run (`docs/decisions/0005`). Python has no such run, so
-every skill is `Draft` there even though its file is unchanged; the commands are
-in [`stacks/python.md`](./stacks/python.md). A skill that turns out to be
-stack-independent still needs one Python run before its Python cell says
-`Active`.
+Statuses are **per stack**, `Planned` → `Draft` → `Active`: a skill is `Active`
+only where it has been run successfully at least once. Node is proven by the
+first project's dry run ([`decisions/0005`](../../docs/decisions/0005-first-project-stack.md));
+Python is untested, so every skill is `Draft` there even though its file is the
+same. Commands: [`stacks/python.md`](./stacks/python.md).
 
 ## Sequence for a host's first change
 
@@ -77,15 +74,9 @@ walk the thin loop in this order:
 that authored and ran them.
 
 Do not hand-edit a skill in the crew folder: a local edit is lost on the next pin
-move. To change which skills a role may use,
-edit `skills.<role>` in `guild.conf`; to replace a skill's contents, put a file of
-the same name in `crew-local/agents/skills/` and name it in the config. The
-overlay wins.
-
-A skill is `Planned` until written, `Draft` until it has been run successfully
-once, and `Active` after that. Eleven were authored up front because an untested
-skill is an assertion, not a skill, and a library that has never run cannot be
-trusted to run.
+move. To change which skills a role uses, edit `skills.<role>` in `guild.conf`;
+to replace a skill's contents, put a file of the same name in
+`crew-local/agents/skills/` and name it in the config. The overlay wins.
 
 ## Stack notes
 
@@ -99,9 +90,8 @@ the portable alias: it selects whichever test runner `verify.sh` discovered.
 | [`stacks/python.md`](./stacks/python.md) | Python: ruff, mypy, pytest, pip-licenses | Draft |
 
 A note is `Draft` until a project on that stack has run its commands end to end.
-`stacks/` is documentation, not a skill, so `check-docs.sh`'s catalog check does
-not require an entry here for it (`scripts/check-docs.sh` iterates
-`agents/skills/*.md` only).
+`stacks/` is documentation, not a skill, so the catalog check does not require an
+entry here for it.
 
 ## Template
 

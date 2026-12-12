@@ -9,10 +9,14 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
-## [Unreleased]
+## [0.9.0] — 2026-12-12
 
-**Breaking.** The version now lives only in the tag. No file records it, and the
-`pin` check is gone.
+The documentation release. Every page was rewritten for a first-time reader: what
+the product is, how it works, how to use it, and where to go next. The version
+now lives only in the tag.
+
+**Breaking.** No file records the version, the `pin` check is gone, and a page
+that treated a dirty crew folder as checked now states the consequence instead.
 
 ### Removed
 
@@ -37,12 +41,26 @@ of the template" in them as "a pinned crew folder"; the hire story is
   Decision records and `docs/template-history/` keep the versions they recorded;
   they are history, not pointers.
 
+### Documentation
+
+- `README.md` is an introduction, not a catalog: what the crew is, how it works,
+  how to hire it, how to use it, how to upgrade, and one table of links to the
+  page that answers each question. The "What's in the box" inventory and the
+  legacy-form walkthrough moved to `docs/hiring.md`.
+- Every `docs/` page was shortened: headings lead with the answer, long
+  parentheticals are cut, and detail already covered once is linked instead of
+  restated. `CREW.md` keeps the same rules in fewer lines.
+- `docs/context-budget.md` records the new measured line counts (Captain's set
+  507 of the 800-line ceiling); the ceilings themselves are unchanged.
+
 ### Upgrade notes
 
 - Nothing is required. Leave `crew_version` in `guild.conf` or delete it; both
   parse. `CREW_CLEAN` is ignored.
 - Moving the pin is now `git -C agent-guild fetch --tags` and `git -C agent-guild
   checkout <tag>`: there is no second file to edit and no mismatch to fix.
+- No host-owned file changes format. If you read the crew's own pages, they are
+  shorter; the paths and commands they document are the same.
 
 ## [0.8.0] — 2026-12-12
 

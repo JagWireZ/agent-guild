@@ -2,80 +2,65 @@
 
 A host pins one crew version and upgrades by moving the pin
 ([`hiring.md`](./hiring.md)). This page says what a version number promises, what
-a minor release may change in a host-owned file, and what a mismatch means.
+a minor may change in a host-owned file, and what a mismatch means.
 
 ## Versioning
 
 [`CHANGELOG.md`](../CHANGELOG.md) is written for hosts: each entry says what a
-host must do when it moves the pin, not what changed in the crew. Tags are the
-only upgrade boundary — a change that lands without a tag is, in practice,
-invisible to a host. How a tag is gated, tagged and smoke-tested before it is
-published: [`releasing.md`](./releasing.md).
+host must do when it moves the pin. Tags are the only upgrade boundary — a change
+without a tag is invisible to a host. How a tag is gated and published:
+[`releasing.md`](./releasing.md).
 
 | Bump | May contain | What a host must do |
 | --- | --- | --- |
-| **Major** | A breaking change to the host contract: a renamed or removed `guild.conf` key, a changed default, a removed role or skill, a required new host-owned file, a renamed crew path | Read the upgrade notes and make the change before or with the pin move |
-| **Minor** | New roles, skills, stack notes, checks, docs and optional config keys with safe defaults | Nothing, unless the changelog entry says a host-owned file needs a hand edit |
+| **Major** | A breaking change to the host contract: a renamed or removed `guild.conf` key, a changed default, a removed role or skill, a required new host-owned file, a renamed crew path | Read the upgrade notes and make the change with the pin move |
+| **Minor** | New roles, skills, stack notes, checks, docs and optional keys with safe defaults | Nothing, unless the changelog says a host-owned file needs a hand edit |
 | **Patch** | Fixes to messages, docs and checks that change no interface | Nothing |
 
-`0.x` is pre-1.0: while the major number is `0`, a minor release may still break
-the host contract, and the changelog entry is then the authority rather than the
-table above. Every breaking change is marked **Breaking** in the changelog.
+`0.x` is pre-1.0: a minor release may still break the host contract, and the
+changelog entry is then the authority. Every breaking change is marked
+**Breaking**.
 
 ## What a minor may change in `guild.conf`
 
-A minor release may:
+A minor may add a key with a default that preserves current behavior, add values
+a host can opt into, add checks and optional scanners, and change prose, messages
+and docs.
 
-- add a key, with a default that preserves the current behavior,
-- add values a host can opt into (a new role, skill or stack note),
-- add checks to `verify.sh` and new optional scanners,
-- change prose, messages and docs.
-
-A minor release may not:
-
-- rename or remove a key, or change an existing key's meaning,
-- change `crew_dir` or `overlay_dir` defaults,
-- require a new host-owned file without saying so under **Upgrade notes**,
-- raise the `max_attempts` (3) or `max_turns` (40) ceilings. Those move only with
-  a documented guardrail change.
+A minor may not rename or remove a key or change its meaning, change `crew_dir`
+or `overlay_dir` defaults, require a new host-owned file without saying so under
+**Upgrade notes**, or raise the `max_attempts` (3) or `max_turns` (40) ceilings.
 
 ## One crew version per host
 
 The tag checked out in `agent-guild/` **is** the version. No file records it and
-no config declares it, so there is no range syntax, no compatibility window and
-nothing to keep in agreement: `git -C agent-guild describe --tags` names what a
-host is running.
+no config declares it, so there is no range syntax and no compatibility window:
+`git -C agent-guild describe --tags` names what a host is running.
 
 - **No config** reports `skipped` (exit 3) and is never a pass.
-- **A local edit** to a tracked file in the crew folder is the host's own
-  business. Nothing in the gate reads the pin; the edit is simply replaced when
-  the pin moves.
-- **`crew_version`** in an older `guild.conf` is accepted and ignored, so a host
-  hired before this change needs no edit.
+- **A local edit** to a tracked crew file is the host's own business; it is
+  simply replaced when the pin moves.
+- **`crew_version`** in an older `guild.conf` is accepted and ignored.
 
 ## Requirements
 
-The crew's checks need `bash`, `git`, and standard POSIX tools on Linux x86_64.
-Windows needs Git Bash or WSL. Optional checks report `skipped` — never `pass` —
-when their binary is absent: `gitleaks` for secret scanning, `go-licenses`,
-`pip-licenses` or `cargo-deny` for non-Node license checks.
+The checks need `bash`, `git` and standard POSIX tools on Linux x86_64. Windows
+needs Git Bash or WSL. Optional checks report `skipped` — never `pass` — when
+their binary is absent: `gitleaks` for secrets; `go-licenses`, `pip-licenses` or
+`cargo-deny` for non-Node licenses.
 
 ## Deprecation
-
-Something a host relies on is deprecated before it is removed:
 
 1. It is listed under **Deprecated** in the changelog, with the replacement.
 2. It keeps working for at least one minor release after that notice.
 3. It is removed in a major release, with an upgrade note naming the replacement.
 
-A crew path a host owns (its `AGENTS.md`, `scripts/verify.sh`, `guild.conf`) is
-never removed this way: it is written once and belongs to the host. Only the
-crew's own inputs and interfaces are subject to this policy.
+A path a host owns (`AGENTS.md`, `scripts/verify.sh`, `guild.conf`) is never
+removed this way: it is written once and belongs to the host. Only the crew's own
+inputs and interfaces follow this policy.
 
 ## Support
 
-This is a pre-1.0 library maintained in the open. There is no support window, no
-LTS tag and no back-porting of fixes to older tags: the supported version is the
-latest tag, and the way to get a fix is to move the pin. Report a bug with the
-recipe in [`contributing.md`](./contributing.md); an unreported bug is not
-tracked.
+Pre-1.0, maintained in the open. No support window, no LTS tag, no back-porting:
+the supported version is the latest tag, and the fix is to move the pin. Report a
+bug with [`contributing.md`](./contributing.md).

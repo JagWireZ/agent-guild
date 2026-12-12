@@ -1,13 +1,10 @@
 # prompts/
 
-Task prompts that can be handed to an agent as-is. One file per recurring task.
-
-A good prompt here is self-contained: an agent with only this file, `CREW.md`,
-and the repo should finish without asking a question. Include the inputs, the
-acceptance check, and the files it is allowed to touch.
-
-They are written from a **role's** point of view (`agents/roles/`) and should name
-the skill they expect the agent to load.
+Prompts that can be handed to an agent as-is, one file per recurring task. Each is
+self-contained: an agent with only the file and the repo should finish without
+asking a question. Include the inputs, the acceptance check, and the files the
+agent may touch. Prompts are written from a role's point of view
+(`agents/roles/`) and name the skill they expect the agent to load.
 
 ## Catalog
 
@@ -19,9 +16,5 @@ the skill they expect the agent to load.
 | [`acceptance-report.md`](./acceptance-report.md) | Scout | Template: Ready / Blocked / Incomplete mapped to PASS / FAIL / BLOCKED, environment, steps, artifact path |
 
 Every report carries the four slots `scripts/check-handoff.sh` reads
-(`docs/guardrails.md` §6): `Verdict:`, `exit=<n>`, `Not run:` and the artifact
-path under `.crew/tasks/<task>/`.
-
-The Phase 1 and Phase 3 work orders that built this crew now live in
-[`docs/template-history/`](../../docs/template-history/); they are crew-internal
-history, not tasks a host inherits.
+([`docs/guardrails.md`](../../docs/guardrails.md) §6): `Verdict:`, `exit=<n>`,
+`Not run:`, and the artifact path under `.crew/tasks/<task>/`.
