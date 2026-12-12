@@ -15,9 +15,14 @@ preference). It is vendor content: read it, never edit it. Project-specific role
 and skills go in the optional `crew-local/` overlay, at the same relative paths;
 a name present in both resolves to the overlay.
 
+Task scratch — briefs, test reports and review notes — goes in
+`agent-guild/.crew/tasks/<task>/`: git-ignored, never committed, and lost on a
+clone. Durable decisions belong in this project's `docs/decisions/`.
+
 The folder is **pinned to a version**. Upgrading means moving that pin in this
-project, not editing the folder; `agent-guild/CHANGELOG.md` says when a
-host-owned file needs a hand edit. What the crew owns versus what this project
+project, not editing the folder; a local edit is a fork, and
+`agent-guild/scripts/check-pin.sh` shows it. `agent-guild/CHANGELOG.md` says when
+a host-owned file needs a hand edit. What the crew owns versus what this project
 owns, and what to read first: `agent-guild/docs/hiring.md`.
 
 ## Layout
@@ -48,8 +53,12 @@ Only one command is guaranteed to exist. Run it before claiming work is done:
 
 It runs the crew's checks against this project and discovers the project's own
 tooling. Optional checks report `skipped` when they cannot run; a skip is never a
-pass. `REQUIRE_TOOLING=1` turns a run with no project check into a failure, and
-`--list` / `--only <check>` select checks.
+pass, and the verdict prints each one under `NOT PROVEN:`. `REQUIRE_TOOLING=1`
+turns a run with no project check into a failure, `REQUIRE_SCANNERS=1` a skipped
+secrets or license scan, and `CREW_CLEAN=1` a dirty crew pin; `--list` /
+`--only <check>` select checks. Add your own checks in `scripts/verify.d/`
+(name-ordered `*.sh`, exit 0 ok / 3 skipped / anything else failed); do not edit
+the wrapper.
 
 ## Working as a team
 

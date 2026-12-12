@@ -13,7 +13,7 @@ Three layers, each with a job:
 | Layer | Files | Job |
 | --- | --- | --- |
 | Contract | `CREW.md`, `agents/templates/AGENTS.host.md`, `agents/roles/` | Say who may do what, and when work is done |
-| Guardrails | `docs/guardrails.md`, `scripts/verify.sh`, `.gitignore` | Stop the wrong thing from landing |
+| Guardrails | `docs/guardrails.md`, `scripts/verify.sh`, `scripts/verify.d/`, `.gitignore` | Stop the wrong thing from landing |
 | Knowledge | `docs/`, `agents/skills/`, `agents/prompts/` | Preserve context across agents and sessions |
 
 Design rules for the crew itself:
@@ -59,6 +59,12 @@ my-project/
 - `guild.conf` selects the roster. `crew-local/` extends it; the crew folder is
   not the place for a host-specific role or skill. Schema and precedence:
   `docs/crew-config.md`.
+- `scripts/verify.d/*.sh` is the extension point: the host's own checks, run in
+  name order as `verify.d/<name>` with the same 0/3/failure contract, so an
+  unlisted toolchain never means editing the wrapper.
+- `agent-guild/.crew/tasks/<task>/` holds the task's brief, test report and
+  review notes. It is scratch and git-ignored, inside the vendor folder but not
+  part of it: no committed file and no pin change.
 - The full host story — what to read, what you own, upgrade and support — is
   `docs/hiring.md`, which holds the canonical table of who owns which path.
 

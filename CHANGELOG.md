@@ -8,6 +8,57 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
+## [0.5.0] — 2026-12-12
+
+Closes the core gaps: the gate now reports a dirty or untagged crew pin, a host
+can register its own checks, a green run names what it skipped, task artifacts
+have a home, and a handoff report is checkable.
+
+### Added
+
+- `scripts/check-pin.sh`, run as the `pin` check: prints the crew folder's tag,
+  names a dirty folder's changed paths (up to ten) and a HEAD that is not a tag,
+  and reports `skipped` for a copied crew that has no pin. Exit `0` by default;
+  `CREW_CLEAN=1` turns a dirty pin into a failure.
+- `scripts/verify.d/*.sh`: the host's extension point. Name-ordered, each file
+  its own check labelled `verify.d/<name>`, the same 0/3/failure contract, listed
+  by `--list` and selectable with `--only verify.d/<name>`.
+- `NOT PROVEN:` in the verdict: every skipped check is named before the summary,
+  so a green run with missing scanners says so. `REQUIRE_SCANNERS=1` makes a
+  skipped `secrets` or `licenses` scan fail instead.
+- `scripts/check-handoff.sh <report>` enforces the four handoff slots (Verdict,
+  command status, `Not run:`, artifact path), plus `agents/prompts/test-report.md`
+  and `agents/prompts/review.md` as slot templates.
+- `guild.conf` accepts optional `model.all` and `model.<role>` labels: one word,
+  validated only for shape and an enabled role, copied by the Captain into the
+  brief. The installer writes them commented out.
+- `scripts/selftest.sh` gains an end-to-end fixture: hire into an empty repo, run
+  the gate, add `src/`, then tighten the layout rule.
+
+### Changed
+
+- Task artifacts live in `<crew_dir>/.crew/tasks/<task>/` (`brief.md`,
+  `test-report.md`, `review.md`), git-ignored and never committed. The Captain
+  copies `agents/prompts/task-brief.md` instead of writing into it.
+- `scripts/verify.sh` exports `PROJECT_ROOT` so every child check, scanner and
+  extension script sees the root the run resolved.
+- `docs/ci-contract.md` carries one environment-switch table
+  (`REQUIRE_TOOLING`, `REQUIRE_SCANNERS`, `CREW_CLEAN`, `SCOPE_PATHS`) and the
+  extension-point contract.
+
+### Upgrade notes
+
+- Set `crew_version=0.5.0` in `guild.conf`; a mismatch still fails the `crew`
+  check.
+- Nothing to do for the model labels: they are optional and the installer writes
+  them commented out.
+- `pin` can print a warning on the first run: a host that edited the crew folder,
+  or pinned a branch, now sees it. Nothing fails unless `CREW_CLEAN=1` is set.
+- A skipped `secrets` or `licenses` scan now also appears under `NOT PROVEN:`.
+  Set `REQUIRE_SCANNERS=1` in the pipeline when a skip must fail the build.
+- Task scratch belongs in `agent-guild/.crew/tasks/<task>/`; it is git-ignored
+  and lost on a clone, so a decision that must survive goes in `docs/decisions/`.
+
 ## [0.4.0] — 2026-12-12
 
 The first release. The hire direction, the installer and the call-sign roles are

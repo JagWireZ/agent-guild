@@ -27,7 +27,7 @@ moving it is the upgrade.
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.4.0
+git -C agent-guild checkout v0.5.0
 bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh
 ```
@@ -91,15 +91,19 @@ the host, and an upgrade replaces it.
 | --- | --- | --- |
 | `AGENTS.md` | you | The only contract an agent loads here. Rewrite the project-specific parts. |
 | `guild.conf` | you | The roster. Edit roles, skills, layout and limits; schema in [`crew-config.md`](./crew-config.md). |
-| `scripts/verify.sh` | you | The wrapper. Keep it thin; it is not where checks are added. |
-| `agent-guild/` | vendor | Read it, never edit it. A local edit is lost on the next pin move and marks the pin dirty. |
+| `scripts/verify.sh` | you | The wrapper. Keep it thin; your own checks go in `scripts/verify.d/`, not here. |
+| `scripts/verify.d/` | you | Optional checks of your own, one `*.sh` per check, name-ordered. Exit `3` when a tool is absent, never `0`. |
+| `agent-guild/` | vendor | Read it; prefer the overlay over an edit. A local edit is a fork, lost on the next pin move, and `agent-guild/scripts/check-pin.sh` shows it. |
 | `crew-local/` | you | Optional overlay at crew-relative paths. A name in both resolves to the overlay. |
+| `agent-guild/.crew/` | you | Task scratch: briefs, test reports, review notes, git-ignored and never committed. Lost on a clone; durable decisions go in `docs/decisions/`. |
 | `docs/` | you | Project facts, decisions and architecture belong here. |
 
-Never edit the crew folder, including to "fix" a role or a skill for your project:
-put the file in `crew-local/agents/roles/` or `crew-local/agents/skills/`, name
-it in `guild.conf`, and the overlay wins. If the crew itself is wrong, see
-[`contributing.md`](./contributing.md).
+Prefer the overlay to editing the crew folder, including to "fix" a role or a
+skill for your project: put the file in `crew-local/agents/roles/` or
+`crew-local/agents/skills/`, name it in `guild.conf`, and the overlay wins. A
+local edit is a fork rather than an upgrade — the content and `crew_version` can
+then disagree — and the `pin` check in `verify.sh` reports it. If the crew itself
+is wrong, see [`contributing.md`](./contributing.md).
 
 ## What to read first
 
@@ -132,28 +136,41 @@ version a host acts on. `agents/templates/` is installer input — the scaffold
 
 ## After the crew is in place
 
-1. Keep project facts in your own `docs/`, never in the crew folder.
+1. Keep project facts in your own `docs/`, never in the crew folder. Task
+   scratch goes in `agent-guild/.crew/tasks/<task>/`; it is git-ignored and
+   never committed.
 2. Add format/lint/typecheck/test commands to your tooling, then set
    `REQUIRE_TOOLING=1` in the pipeline so a green build cannot mean "nothing ran".
-   `bash scripts/verify.sh --list` shows what the crew discovered.
+   For a toolchain the crew does not discover (`just`, `task`, `pnpm` scripts,
+   `uv`/`poetry`, `deno`), add the check as `scripts/verify.d/<name>.sh` instead
+   of editing the wrapper; exit `3` when its tool is absent, never `0`. Set
+   `REQUIRE_SCANNERS=1` too when a skipped secrets or license scan must fail.
+   `bash scripts/verify.sh --list` shows what the crew discovered, extension
+   checks included.
 3. Optionally install the pre-commit hook: `PROJECT_ROOT="$PWD" bash
    agent-guild/scripts/install-hooks.sh`. Nothing is installed automatically, and
    `git commit --no-verify` bypasses it.
 4. Add your top-level folders as they appear. By default the docs check requires
-the paths named in `AGENTS.md` to exist and prints a notice for an unlisted
-top-level folder; set `layout=src tests` in `guild.conf` when you want every
-top-level folder enforced (schema: [`crew-config.md`](./crew-config.md)).
+   the paths named in `AGENTS.md` to exist and prints a notice for an unlisted
+   top-level folder; set `layout=src tests` in `guild.conf` when you want every
+   top-level folder enforced (schema: [`crew-config.md`](./crew-config.md)).
 
 ## Upgrading
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.5.0
+git -C agent-guild checkout v0.6.0
 $EDITOR guild.conf                # crew_version must match the new pin
 bash scripts/verify.sh
 git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to v0.5.0"
+git commit -m "chore: move the crew pin to v0.6.0"
 ```
+
+`bash agent-guild/scripts/check-pin.sh` answers the other question: whether the
+folder is still the clean copy the pin claims. It prints the tag, names the
+changed paths when there are any, and exits `1` for a dirty folder only when
+`CREW_CLEAN=1` — the default verdict is a warning, because a deliberate fork is
+the host's call, not a build failure.
 
 Read [`CHANGELOG.md`](../CHANGELOG.md) for what the new version expects of
 host-owned files. A `crew_version` that disagrees with the crew folder's

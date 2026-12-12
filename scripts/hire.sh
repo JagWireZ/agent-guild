@@ -88,7 +88,8 @@ else
   printf '  write   guild.conf (%s roles, pinned to %s)\n' \
     "$(printf '%s\n' $roles | wc -l | tr -d '[:space:]')" "$crew_version"
   if [ "$dry_run" -eq 0 ]; then
-    cat >"$conf" <<EOF
+    {
+      cat <<EOF
 # guild.conf: the agent team only. No project facts.
 # Schema and validation: $crew_name/docs/crew-config.md
 crew_version=$crew_version
@@ -108,7 +109,13 @@ skills.dispatcher=prepare-release
 
 max_attempts=3
 max_turns=40
+
+# Optional model labels: one word per role, a label for the harness, not a
+# setting the crew can apply. Uncomment the ones this project records.
+# model.all=
 EOF
+      for role in $roles; do printf '# model.%s=\n' "$role"; done
+    } >"$conf"
   fi
 fi
 

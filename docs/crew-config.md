@@ -17,7 +17,7 @@ the `crew` check. A host with no config gets exit `3` from that check, which
 
 ```ini
 # guild.conf: the agent team only. No project facts.
-crew_version=0.4.0
+crew_version=0.5.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 
@@ -40,6 +40,11 @@ stack_notes=node
 
 max_attempts=3
 max_turns=40
+
+# Optional model labels: one word per role, a label for the harness, not a
+# setting the crew can apply. `model.all` covers every role that has no line.
+# model.all=sonnet
+# model.builder=haiku
 ```
 
 Every skill listed here names the role above it (or `any`) in its own header. A
@@ -58,11 +63,20 @@ which is the rule working, not a wording choice.
 | `skills.all` | Skills every enabled role may use | Same existence and header check; no owner match required |
 | `stack_notes` | Stack notes to load from `agents/skills/stacks/` | Each needs `agents/skills/stacks/<name>.md` in the crew or the overlay |
 | `layout` | Optional: the top-level paths this project requires, space-separated | Each entry must be a relative word (no URL, no leading `/`, no `..`); a trailing slash is ignored. Listed paths must exist, and every top-level folder must be listed. Unset, an unlisted top-level folder is a notice, not a failure |
+| `model.all` | Optional: the model label every role runs on by default | One word; never validated as a model name |
+| `model.<role>` | Optional: the model label for one enabled role | One word; `<role>` must be in `roles` |
 | `max_attempts` | Attempts per failing check | A number no greater than 3 |
 | `max_turns` | Agent turns per task | A number no greater than 40 |
 
 `roles` and `crew_version` are required: a file that sets neither describes no
 team and pins no crew, so it cannot be validated.
+
+`model.all` and `model.<role>` are **labels, not settings**: the crew cannot set
+a harness's model, so the value is free text that the Captain copies into the
+task brief's Model column. The validator checks only that it is one word and that
+`<role>` is enabled; it never guesses whether a model name exists. The keys are
+optional and the installer writes them commented out, so the default roster still
+parses.
 
 The role floor is checked here, not by prose: `builder` without `inspector`
 fails the `crew` check. The Inspector is still never the author of the change
@@ -74,8 +88,9 @@ under review — no command proves author identity, so that half stays
 - One `key=value` per line. `#` starts a comment and must be on its own line;
   blank lines are ignored.
 - Values are space-separated words. `crew_version`, `crew_dir`, `overlay_dir`,
-  `max_attempts` and `max_turns` take exactly one word; `roles`,
-  `skills.<role>`, `skills.all`, `stack_notes` and `layout` take lists.
+  `model.all`, `model.<role>`, `max_attempts` and `max_turns` take exactly one
+  word; `roles`, `skills.<role>`, `skills.all`, `stack_notes` and `layout` take
+  lists.
 - An unknown key, a duplicate key, or a line that is neither a comment nor
   `key=value` fails, naming the line — a typo cannot silently disable a check.
 - A value may not contain a URL (`://`), start with `/`, or contain a `..`
@@ -114,6 +129,10 @@ paths: `agents/roles/<role>.md`, `agents/skills/<skill>.md`,
 `agents/skills/stacks/<name>.md`. It is optional, it is never required to exist,
 and it is never edited *into* the crew folder — that keeps the pin clean enough
 for a submodule upgrade to be a version move.
+
+`<crew_dir>/.crew/` is not config and not part of the overlay: it is git-ignored
+task scratch (briefs, test reports, review notes), never read by this validator
+and never committed.
 
 ## Exit status and enforcement
 

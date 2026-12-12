@@ -77,6 +77,8 @@ that host's overlay, not here.
     ├── selftest.sh        # regression tests for the checks themselves
     ├── check-docs.sh      # links, ADR index, catalogs, layout, stale refs
     ├── check-crew.sh      # host roster: roles, skills, stack notes, limits
+    ├── check-pin.sh       # is the pinned crew clean and on a tag?
+    ├── check-handoff.sh   # a handoff report carries the four fixed slots
     ├── install-hooks.sh   # opt-in pre-commit hook -> verify.sh
     ├── check-scope.sh     # opt-in diff-scope check (SCOPE_PATHS)
     └── check-licenses.sh  # dependency license allow-list
@@ -138,6 +140,8 @@ copy), exit status is the gate. Do not add `.github/`, `.gitlab-ci.yml`,
 | Check licenses  | `./scripts/check-licenses.sh` |
 | Check docs      | `./scripts/check-docs.sh` |
 | Check crew config | `./scripts/check-crew.sh` |
+| Check the crew pin | `./scripts/check-pin.sh` |
+| Check a handoff report | `./scripts/check-handoff.sh <file>` |
 | Self-test       | `./scripts/selftest.sh` |
 | Install git hook | `./scripts/install-hooks.sh` |
 | Hire into a host (dry run) | `PROJECT_ROOT=<host> ./scripts/hire.sh --dry-run` |
@@ -145,7 +149,11 @@ copy), exit status is the gate. Do not add `.github/`, `.gitlab-ci.yml`,
 Format, lint, typecheck, test and run commands are the **host's**, not the
 crew's: the crew ships no stack and the host's wrapper runs `verify.sh` against
 whatever the host configured. `REQUIRE_TOOLING=1` makes a run with no project
-check fail, so a host's pipeline cannot pass on nothing.
+check fail, so a host's pipeline cannot pass on nothing; `REQUIRE_SCANNERS=1`
+does the same for a skipped secrets or license scan. A toolchain the crew does not
+discover is registered in the host's `scripts/verify.d/*.sh` (name order, exit 0
+ok / 3 skipped / anything else failed), never by editing the wrapper. A skipped
+check is named under `NOT PROVEN:` in the verdict.
 
 `scripts/check-docs.sh` runs in crew mode by default. A host can point it at its
 own tree — `CREW_MODE=host PROJECT_ROOT=<host> ./scripts/check-docs.sh` — and
@@ -192,6 +200,9 @@ Full model and enforcement levels: `docs/guardrails.md`.
   work without explicit instruction.
 - **Never claim a check you did not run.** Report failures and skipped checks
   plainly.
+- **The pin is the version.** Prefer the overlay to editing the crew folder; a
+  local edit is a fork, and `./scripts/check-pin.sh` reports it (`CREW_CLEAN=1`
+  makes a dirty pin fail the gate).
 - **Respect the tool-use and cost limits** in `docs/guardrails.md` §8: which
   commands are pre-approved, and the attempt and turn caps. Do not exceed them to
   get yourself unblocked — stop and escalate instead.

@@ -92,6 +92,19 @@ leave a rule labeled "enforced" after its check is removed.
   the crew in both directions by `scripts/check-docs.sh`; opt-in for a host,
   because the crew cannot know a host's layout before the host does. A config may
   tighten this check, never weaken it: there is no key that removes it.*
+- **A green run names what it did not prove.** Every skipped check is printed
+  under `NOT PROVEN:` before the summary, and the exit status stays honest. A
+  pipeline that needs proof turns a skip into a failure with
+  `REQUIRE_SCANNERS=1`. — *Enforced by `scripts/verify.sh`: the verdict lists
+  the skipped checks, and that switch makes a skipped `secrets` or `licenses`
+  scan exit 1.*
+- **The crew pin is the version, and it stays clean.** The pinned folder is at a
+  tag and carries no local edit; a dirty pin or a HEAD that is not a tag is a
+  fork that can disagree with `crew_version`. — *Documented as a warning:
+  `scripts/check-pin.sh`, run by `verify.sh` as the `pin` check, prints the tag
+  or names the changed paths and still exits 0. Enforced over local edits when
+  `CREW_CLEAN=1`: a dirty pin then fails the gate. A copied crew has no pin, so
+  the check reports `skipped`.*
 - **Verification stays proportional** to the change; no broad suites for a typo.
   — *Advisory*
 - **Pre-commit hook running `verify.sh`.** — *Enforced once installed (opt-in):
@@ -103,9 +116,20 @@ leave a rule labeled "enforced" after its check is removed.
 - **Decisions are recorded** in `docs/decisions/` when reversal is expensive. — *Documented*
 - **Docs change with the code** they describe. — *Documented*
 - **Handoffs carry artifacts**, never verbal summaries. — *Documented*
-- **Handoff slots are fixed:** the plan is the brief in `agents/prompts/`, and
-  the test report and review notes are the agent's closing message. Nothing
-  extra is committed to record a handoff.
+- **Task artifacts have one home:** `<crew_dir>/.crew/tasks/<task-id>/` holds
+  `brief.md`, `test-report.md` and `review.md`. `agents/prompts/task-brief.md`
+  is read-only input: copy it, never edit it in place. — *Documented. `.crew/`
+  is scratch: it survives context loss on one machine, not a clone, and
+  `git clean -xdf` in the crew folder deletes it. It is git-ignored, so it never
+  marks the pin dirty; only the host's `docs/` is durable, and a decision that
+  must survive goes to `docs/decisions/`.*
+- **Handoff slots are fixed:** a report carries `Verdict:` (PASS, FAIL or
+  BLOCKED), a command status (`exit=<n>`, `exit <n>` or `Exit status: <n>`), a
+  `Not run:` or `Not checked:` line, and an artifact path
+  (`.crew/tasks/<task>/<file>`). — *Enforced for the report shape by
+  `scripts/check-handoff.sh <report>`, which fails naming every missing slot;
+  run it before handing off. Whether a report was written at all stays
+  Documented.*
 - **A blocked agent stops and reports.** One message naming the blocker, two
   options, and a recommendation, then it waits. It does not take a fourth run at
   a failing approach, and it does not widen scope to get itself unblocked.
@@ -150,6 +174,13 @@ Limits, sized to stop a runaway agent rather than a legitimate one:
 - **A daily spend cap**, set by the human before the run. The figure is not
   stored here; record the value used in the task report.
 
+The **model** a role runs on is the harness's setting, not the crew's. A host
+may record a label in `guild.conf` (`model.all`, `model.<role>`) and the Captain
+copies it into the brief's Model column; the `crew` check validates the key's
+shape and that the role is enabled, never the model name. — *Documented: no
+command can read the model a harness actually ran, so the crew never calls a
+model setting Enforced.*
+
 — *Documented. The attempt and turn caps are enforced by the harness that runs
 an agent, not by `scripts/verify.sh`, which cannot police its own budget. No
 command in this repository proves them, so they stay `Documented`.*
@@ -178,6 +209,12 @@ so the caps stay `Documented` as enforcement.
 
 ## Gaps
 
+A green gate is not the same as a proven one. Three of the crew's own checks
+report `skipped` on a fresh crew checkout (`secrets`, `licenses`, `crew`), and a
+fresh host skips more; `verify.sh` prints those names under `NOT PROVEN:` so the
+verdict says what it did not check. Set `REQUIRE_SCANNERS=1` where a skip must
+fail the build.
+
 The following are accepted gaps in the crew. Each names who closes it — the
 crew, with a script or a rule here, or the host, with its pipeline and its own
 policy. Promote a gap to a rule here as its enforcement lands:
@@ -197,6 +234,9 @@ policy. Promote a gap to a rule here as its enforcement lands:
   crew cannot know a host's declared paths. The base defaults to the merge base
   with `origin/master`; a clean tree at the base now fails loudly instead of
   passing vacuously.
+- A dirty crew pin warns but does not fail by default: a host may fork the crew
+  knowingly. `CREW_CLEAN=1` closes that gap; until the host sets it, the rule is
+  `Documented`.
 
 ## Changing a guardrail
 

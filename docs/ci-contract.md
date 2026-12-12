@@ -26,7 +26,8 @@ A pipeline is compliant when it does all of the following:
 4. Writes a **human-readable summary** to stdout that names each check and its
    outcome, so a red build is diagnosable from the log alone.
 5. Requires **no secrets**. If a check needs credentials it must report
-   `skipped` explicitly — a skip is not a pass, and the log must say so.
+   `skipped` explicitly — a skip is not a pass, and the log must say so: every
+   skipped check is also printed under `NOT PROVEN:` before the summary.
 6. Assumes a **Linux x86_64 agent** with `bash` and standard POSIX tools. Windows
    agents need Git Bash or WSL; document that in the host project rather than
    rewriting the script.
@@ -53,6 +54,42 @@ A skipped optional scanner does not satisfy strict mode: a scan that reported
 requires at least one **test** check: lint and typecheck alone can be green in a
 project where nothing works. Leaving `REQUIRE_TOOLING` unset preserves the
 fresh-hire behavior (`0` with zero project checks).
+
+## Environment switches
+
+One table; these are the only switches the crew reads.
+
+| Switch | Default | Effect |
+| --- | --- | --- |
+| `REQUIRE_TOOLING=1` | unset | A run with no project check, or with no test check, fails instead of passing |
+| `REQUIRE_SCANNERS=1` | unset | A skipped `secrets` or `licenses` scanner fails, naming the check that could not run |
+| `CREW_CLEAN=1` | unset | A dirty crew pin fails the `pin` check instead of warning |
+| `SCOPE_PATHS="src/ tests/"` | unset | Runs the opt-in diff-scope check against those paths; unset means no path check at all |
+
+A green run that skipped checks prints them under `NOT PROVEN:` and still exits
+`0`. `REQUIRE_SCANNERS` is how a pipeline turns that gap into a failure;
+`REQUIRE_TOOLING` remains the switch for "nothing about the stack ran".
+
+## Extension point: `scripts/verify.d/`
+
+Built-in discovery covers npm scripts, `pyproject`/`setup.cfg`, `go.mod`,
+`Cargo.toml` and a `check:` target in `Makefile`. A host on `just`, `task`,
+`pnpm`/`bun` scripts, `uv`/`poetry` or `deno` adds its own check as
+`<host>/scripts/verify.d/<name>.sh`; nothing in the wrapper is edited.
+
+Every `*.sh` there runs in name order (`LC_ALL=C`), after the discovered tooling
+and the scanners and before the crew's own checks, with `PROJECT_ROOT` exported
+and the working directory at the host root. Each file is its own check, labelled
+`verify.d/<name>`, with the same exit contract as the rest:
+
+| Status | Meaning |
+| --- | --- |
+| `0` | The check passed |
+| `3` | Skipped: a tool it needs is absent. **Never return 0 for a missing tool** |
+| anything else | Failed; the exit status is the gate |
+
+`--list` includes the extension checks, and `--only verify.d/<name>` runs exactly
+one. A name that matches nothing still exits `2`.
 
 ## Adapters (illustrative — do not commit to the crew repository)
 

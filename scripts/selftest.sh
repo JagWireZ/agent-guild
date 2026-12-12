@@ -233,6 +233,10 @@ if [ -f "$root/scripts/hire.sh" ] && [ -f "$root/agents/templates/AGENTS.host.md
   else
     no "hire: leaves the optional overlay absent"
   fi
+  expect_not_contains "hire: model labels are written commented out" '^model\.' \
+    "$(cat "$d/guild.conf" 2>/dev/null)"
+  expect_contains "hire: the default roster carries the model labels as comments" \
+    '^# model\.all=$' "$(cat "$d/guild.conf" 2>/dev/null)"
 
   d="$work/hire-existing"
   mkdir -p "$d"
@@ -558,6 +562,24 @@ CONF
   crew_edit "$d/crew/agents/skills/add-feature.md" 's/^owner: builder$/owner: Builder!*/'
   crew_case "a malformed owner header fails" 1 "$d" 'guild\.conf:[0-9]+: .*malformed owner'
 
+  d="$work/crew-model"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'model.all=sonnet\nmodel.builder=haiku\n' >>"$d/guild.conf"
+  crew_case "model labels validate" 0 "$d" 'guild\.conf is valid'
+
+  d="$work/crew-model-role"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'model.nobody=x\n' >>"$d/guild.conf"
+  crew_case "a model label for a role that is not enabled fails" 1 "$d" 'guild\.conf:[0-9]+: .*nobody'
+
+  d="$work/crew-model-words"
+  crew_fixture "$d"
+  crew_config "$d"
+  printf 'model.all=two words\n' >>"$d/guild.conf"
+  crew_case "a model label takes one word" 1 "$d" 'guild\.conf:[0-9]+: .*one word'
+
   d="$work/crew-overlay"
   crew_fixture "$d"
   crew_config "$d"
@@ -610,6 +632,254 @@ if [ -f "$root/scripts/check-docs.sh" ] && [ -f "$root/scripts/check-crew.sh" ];
   expect_contains "layout: the failure names tests/" 'tests/' "$out"
 else
   skipped "layout enforcement (check-docs.sh or check-crew.sh absent)"
+fi
+
+# Crew pin -------------------------------------------------------------------
+if [ -f "$root/scripts/check-pin.sh" ] && [ -f "$root/scripts/check-crew.sh" ]; then
+  pin_fixture() { # host dir -- guild.conf plus a crew git repo at crew/
+    local dir="$1"
+    mkdir -p "$dir/scripts" "$dir/crew"
+    cp "$root/scripts/check-pin.sh" "$root/scripts/check-crew.sh" "$dir/scripts/"
+    printf '0.2.0\n' >"$dir/crew/.template-version"
+    printf 'crew_version=0.2.0\ncrew_dir=crew\nroles=captain\n' >"$dir/guild.conf"
+    git -C "$dir/crew" init -q -b master
+    git -C "$dir/crew" config user.email selftest@example.invalid
+    git -C "$dir/crew" config user.name selftest
+    printf 'x\n' >"$dir/crew/file.txt"
+    git -C "$dir/crew" add -A
+    git -C "$dir/crew" commit -qm base
+    git -C "$dir/crew" tag v0.2.0
+  }
+
+  d="$work/pin-tagged"
+  pin_fixture "$d"
+  out="$(cd "$d" && bash scripts/check-pin.sh 2>&1)"
+  rc=$?
+  expect_exit "pin: a clean tagged crew passes" 0 "$rc" "$out"
+  expect_contains "pin: the verdict names the tag" 'v0\.2\.0' "$out"
+
+  d="$work/pin-nottag"
+  pin_fixture "$d"
+  git -C "$d/crew" tag -d v0.2.0 >/dev/null 2>&1
+  out="$(cd "$d" && bash scripts/check-pin.sh 2>&1)"
+  rc=$?
+  expect_exit "pin: an untagged clean crew still passes" 0 "$rc" "$out"
+  expect_contains "pin: the untagged pin is reported as a warning" 'not a tag' "$out"
+
+  d="$work/pin-dirty"
+  pin_fixture "$d"
+  printf 'y\n' >>"$d/crew/file.txt"
+  out="$(cd "$d" && bash scripts/check-pin.sh 2>&1)"
+  rc=$?
+  expect_exit "pin: a dirty crew warns instead of failing" 0 "$rc" "$out"
+  expect_contains "pin: the warning names the edited path" 'file\.txt' "$out"
+  out="$(cd "$d" && CREW_CLEAN=1 bash scripts/check-pin.sh 2>&1)"
+  rc=$?
+  expect_exit "pin: CREW_CLEAN=1 fails a dirty crew" 1 "$rc" "$out"
+
+  d="$work/pin-copy"
+  mkdir -p "$d/crew" "$d/scripts"
+  cp "$root/scripts/check-pin.sh" "$root/scripts/check-crew.sh" "$d/scripts/"
+  printf 'crew_version=0.2.0\ncrew_dir=crew\nroles=captain\n' >"$d/guild.conf"
+  git -C "$d" init -q -b master
+  out="$(cd "$d" && bash scripts/check-pin.sh 2>&1)"
+  rc=$?
+  expect_exit "pin: a copied crew is skipped, not passed" 3 "$rc" "$out"
+  expect_contains "pin: the copied-crew verdict says there is no pin" 'no pin' "$out"
+else
+  skipped "crew pin (scripts/check-pin.sh absent)"
+fi
+
+# Host extension point: scripts/verify.d/ -------------------------------------
+d="$work/verifyd"
+make_fixture "$d"
+mkdir -p "$d/scripts/verify.d"
+printf 'printf "a\\n" >>verify.d.log\n' >"$d/scripts/verify.d/10-a.sh"
+printf 'printf "b\\n" >>verify.d.log\nexit 1\n' >"$d/scripts/verify.d/20-b.sh"
+printf 'exit 3\n' >"$d/scripts/verify.d/30-c.sh"
+out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+rc=$?
+expect_exit "verify.d: a failing extension check fails the run" 1 "$rc" "$out"
+expect_contains "verify.d: the run names the passing check" 'verify\.d/10-a' "$out"
+expect_contains "verify.d: the run names the failing check" 'verify\.d/20-b' "$out"
+expect_contains "verify.d: the run names the skipped check" 'verify\.d/30-c' "$out"
+if [ "$(cat "$d/verify.d.log" 2>/dev/null)" = "$(printf 'a\nb')" ]; then
+  ok "verify.d: scripts run in name order"
+else
+  no "verify.d: scripts run in name order"
+  dump "$(cat "$d/verify.d.log" 2>/dev/null)"
+fi
+out="$(cd "$d" && bash scripts/verify.sh --list 2>&1)"
+expect_contains "verify.d: --list includes an extension check" '^verify\.d/10-a$' "$out"
+out="$(cd "$d" && bash scripts/verify.sh --only verify.d/30-c 2>&1)"
+rc=$?
+expect_exit "verify.d: an extension check exiting 3 keeps the run green" 0 "$rc" "$out"
+expect_contains "verify.d: exit 3 is counted as skipped" '    skipped' "$out"
+rm -f "$d/verify.d.log"
+out="$(cd "$d" && bash scripts/verify.sh --only verify.d/10-a 2>&1)"
+rc=$?
+expect_exit "verify.d: --only runs exactly the named check" 0 "$rc" "$out"
+if [ "$(cat "$d/verify.d.log" 2>/dev/null)" = "a" ]; then
+  ok "verify.d: --only runs no sibling check"
+else
+  no "verify.d: --only runs no sibling check"
+  dump "$(cat "$d/verify.d.log" 2>/dev/null)"
+fi
+out="$(cd "$d" && bash scripts/verify.sh --only verify.d/99-x 2>&1)"
+rc=$?
+expect_exit "verify.d: an unknown extension name exits 2" 2 "$rc" "$out"
+
+# The verdict names what a green run did not prove ----------------------------
+d="$work/gaps"
+make_fixture "$d"
+gap_bin="$work/bin-no-gitleaks"
+mkdir -p "$gap_bin"
+old_ifs="$IFS"
+IFS=:
+for bin_dir in $PATH; do
+  [ -d "$bin_dir" ] || continue
+  for cmd in "$bin_dir"/*; do
+    cmd_name="$(basename -- "$cmd")"
+    [ "$cmd_name" = gitleaks ] && continue
+    [ -x "$cmd" ] && [ ! -e "$gap_bin/$cmd_name" ] && ln -s "$cmd" "$gap_bin/$cmd_name" 2>/dev/null
+  done
+done
+IFS="$old_ifs"
+out="$(cd "$d" && PATH="$gap_bin" bash scripts/verify.sh 2>&1)"
+rc=$?
+expect_exit "gaps: a green run with skipped scanners still exits 0" 0 "$rc" "$out"
+expect_contains "gaps: the verdict names the secrets scan as not proven" 'NOT PROVEN:.*secrets' "$out"
+expect_contains "gaps: the verdict names the licenses scan as not proven" 'NOT PROVEN:.*licenses' "$out"
+out="$(cd "$d" && PATH="$gap_bin" REQUIRE_SCANNERS=1 bash scripts/verify.sh 2>&1)"
+rc=$?
+expect_exit "gaps: REQUIRE_SCANNERS=1 fails a skipped scanner" 1 "$rc" "$out"
+expect_contains "gaps: the failure names the skipped scanner" 'secrets' "$out"
+
+# Handoff slots --------------------------------------------------------------
+if [ -f "$root/scripts/check-handoff.sh" ]; then
+  d="$work/handoff"
+  mkdir -p "$d"
+  cat >"$d/good.md" <<'REPORT'
+# Test report
+
+Verdict: FAIL
+
+- `bash scripts/verify.sh` -- exit=1
+- `pytest -q` -- Exit status: 0
+
+Not run: the browser check (no browser on this machine)
+
+Artifact: `.crew/tasks/login/test-report.md`
+REPORT
+  out="$(bash "$root/scripts/check-handoff.sh" "$d/good.md" 2>&1)"
+  rc=$?
+  expect_exit "handoff: a complete report passes" 0 "$rc" "$out"
+
+  grep -v 'exit=' "$d/good.md" | grep -v 'Exit status' >"$d/no-exit.md"
+  out="$(bash "$root/scripts/check-handoff.sh" "$d/no-exit.md" 2>&1)"
+  rc=$?
+  expect_exit "handoff: a report with no exit status fails" 1 "$rc" "$out"
+  expect_contains "handoff: the failure names the command-status slot" 'command status' "$out"
+
+  : >"$d/empty.md"
+  out="$(bash "$root/scripts/check-handoff.sh" "$d/empty.md" 2>&1)"
+  rc=$?
+  expect_exit "handoff: an empty file fails" 1 "$rc" "$out"
+
+  out="$(bash "$root/scripts/check-handoff.sh" 2>&1)"
+  rc=$?
+  expect_exit "handoff: no argument is a usage error" 2 "$rc" "$out"
+else
+  skipped "handoff slots (scripts/check-handoff.sh absent)"
+fi
+
+# Task scratch stays out of the pin ------------------------------------------
+if [ -f "$root/.gitignore" ]; then
+  d="$work/task-scratch"
+  mkdir -p "$d/crew"
+  cp "$root/.gitignore" "$d/crew/.gitignore"
+  git -C "$d/crew" init -q -b master
+  git -C "$d/crew" config user.email selftest@example.invalid
+  git -C "$d/crew" config user.name selftest
+  git -C "$d/crew" add -A
+  git -C "$d/crew" commit -qm base
+  mkdir -p "$d/crew/.crew/tasks/login"
+  printf 'brief\n' >"$d/crew/.crew/tasks/login/brief.md"
+  status="$(git -C "$d/crew" status --porcelain)"
+  if [ -z "$status" ]; then
+    ok "scratch: a task brief under .crew/ never dirties the crew folder"
+  else
+    no "scratch: a task brief under .crew/ never dirties the crew folder"
+    dump "$status"
+  fi
+else
+  skipped "task scratch ignore rule (.gitignore absent)"
+fi
+
+# End to end: hire into an empty repo, then add a source folder ---------------
+if [ -f "$root/scripts/hire.sh" ] && [ -f "$root/.template-version" ]; then
+  d="$work/e2e"
+  mkdir -p "$d/agent-guild"
+  for item in CREW.md README.md CHANGELOG.md LICENSE .template-version .gitignore scripts agents docs; do
+    [ -e "$root/$item" ] || continue
+    cp -R "$root/$item" "$d/agent-guild/"
+  done
+  git -C "$d" init -q -b master
+  git -C "$d" config user.email selftest@example.invalid
+  git -C "$d" config user.name selftest
+  git -C "$d" add -A
+  git -C "$d" commit -qm base
+
+  out="$(cd "$d" && bash agent-guild/scripts/hire.sh 2>&1)"
+  rc=$?
+  expect_exit "e2e: hire into an empty repository" 0 "$rc" "$out"
+  out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+  rc=$?
+  expect_exit "e2e: the hired host passes its gate" 0 "$rc" "$out"
+  # Record the host's own installed files, as a host commits them, so the only
+  # question left is whether anything inside the crew folder changed.
+  git -C "$d" add -A
+  git -C "$d" commit -qm hired
+  status="$(git -C "$d/agent-guild" status --porcelain)"
+  if [ -z "$status" ]; then
+    ok "e2e: hiring leaves the crew folder clean"
+  else
+    no "e2e: hiring leaves the crew folder clean"
+    dump "$status"
+  fi
+
+  mkdir -p "$d/src"
+  out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+  rc=$?
+  expect_exit "e2e: a new src/ still passes without layout=" 0 "$rc" "$out"
+  expect_contains "e2e: the new folder is a notice, not a failure" 'notice: top-level path src/' "$out"
+
+  printf 'layout=scripts src\n' >>"$d/guild.conf"
+  out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+  rc=$?
+  expect_exit "e2e: layout= listing every folder passes" 0 "$rc" "$out"
+
+  mkdir -p "$d/tests"
+  out="$(cd "$d" && bash scripts/verify.sh 2>&1)"
+  rc=$?
+  expect_exit "e2e: an unlisted folder fails once layout= is set" 1 "$rc" "$out"
+  expect_contains "e2e: the failure names tests/" 'tests/' "$out"
+
+  # Record the tightened config and the new folder, so the crew folder's status
+  # answers only the scratch question.
+  git -C "$d" add -A
+  git -C "$d" commit -qm layout
+  mkdir -p "$d/agent-guild/.crew/tasks/t"
+  printf 'brief\n' >"$d/agent-guild/.crew/tasks/t/brief.md"
+  status="$(git -C "$d/agent-guild" status --porcelain)"
+  if [ -z "$status" ]; then
+    ok "e2e: task scratch never dirties the pin"
+  else
+    no "e2e: task scratch never dirties the pin"
+    dump "$status"
+  fi
+else
+  skipped "end-to-end hire (scripts/hire.sh or .template-version absent)"
 fi
 
 printf '\nselftest: %d passed, %d failed, %d skipped.\n' "$pass" "$fail" "$skip"

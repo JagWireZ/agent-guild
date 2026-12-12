@@ -41,3 +41,7 @@ target/
 *.log
 tmp/
 .cache/
+
+# Crew task scratch: briefs, test reports and review notes. Scratch, never
+# committed; durable decisions belong in the host's docs/decisions/.
+.crew/

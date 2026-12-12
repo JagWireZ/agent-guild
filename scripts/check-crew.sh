@@ -118,6 +118,7 @@ crew_dir="agent-guild"
 overlay_dir="crew-local"
 layout=""
 roles=""
+model_entries=""
 stack_notes=""
 max_attempts=""
 max_turns=""
@@ -175,6 +176,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
 
   case "$key" in
     crew_version | crew_dir | overlay_dir | roles | stack_notes | max_attempts | max_turns | layout | skills.all | skills.*) ;;
+    model.all | model.*) ;;
     *)
       bad "$lineno" "unknown key '$key'" "$raw"
       continue
@@ -190,6 +192,21 @@ while IFS= read -r raw || [ -n "$raw" ]; do
           ;;
         *' '*)
           bad "$lineno" "$key takes one value, not a list" "$raw"
+          continue
+          ;;
+      esac
+      ;;
+  esac
+
+  case "$key" in
+    model.all | model.*)
+      case "$value" in
+        '')
+          bad "$lineno" "$key needs a value" "$raw"
+          continue
+          ;;
+        *' '*)
+          bad "$lineno" "$key takes one word, not a list" "$raw"
           continue
           ;;
       esac
@@ -214,6 +231,11 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   esac
 
   case "$key" in
+    model.all | model.*)
+      # A label for the harness, not a setting the crew can apply: validated as
+      # one word and a known role, never as a model name (docs/crew-config.md).
+      model_entries="${model_entries}${key#model.}"$'\x1f'"${lineno}"$'\x1f'"${raw}"$'\n'
+      ;;
     crew_version)
       crew_version="$value"
       line_crew_version="$lineno"
@@ -338,6 +360,24 @@ if [ "$crew_present" -eq 1 ] && [ -n "$roles" ]; then
       esac
       ;;
   esac
+fi
+
+# Model labels: one word, and the role must be enabled ----------------------
+if [ -n "$model_entries" ]; then
+  while IFS=$'\x1f' read -r model_role model_line model_raw; do
+    [ -n "$model_role" ] || continue
+    [ "$model_role" = "all" ] && continue
+    case "$model_role" in
+      *[!a-z0-9-]*)
+        bad "$model_line" "malformed role name in model.$model_role" "$model_raw"
+        continue
+        ;;
+    esac
+    case " $roles " in
+      *" $model_role "*) ;;
+      *) bad "$model_line" "model.$model_role names a role that 'roles' does not enable" "$model_raw" ;;
+    esac
+  done <<<"$model_entries"
 fi
 
 # Skills: existence, then the declared owner role ---------------------------

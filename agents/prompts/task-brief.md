@@ -1,8 +1,9 @@
 # Task brief — <outcome in five words>
 
-Template. Copy this file to `agents/prompts/<task>.md` and replace every angle
-bracket. Delete any section that genuinely does not apply and say why in
-**State**; do not leave a placeholder behind.
+Template. Copy this file to `<crew_dir>/.crew/tasks/<task>/brief.md` and replace
+every angle bracket. This file is read-only input: the task folder is scratch,
+git-ignored and never committed. Delete any section that genuinely does not
+apply and say why in **State**; do not leave a placeholder behind.
 
 Scope: <one sentence: what this task changes>. Not in scope: <the adjacent thing
 someone will assume is included>.
@@ -27,14 +28,16 @@ written: each enabled role's `skills.<role>` line plus `skills.all`, and the
 `stack_notes` entries, with the overlay (`overlay_dir`, default `crew-local/`)
 winning over the crew folder's copy. Load the skills named here:
 
-| Role | Skills | Stack notes |
-| --- | --- | --- |
-| `<role>` | `<skill>`, `<skill>` | `<note, or none>` |
+| Role | Skills | Stack notes | Model |
+| --- | --- | --- | --- |
+| `<role>` | `<skill>`, `<skill>` | `<note, or none>` | `<model.<role>, or model.all, or unset>` |
 
 Write the skill names only, plus the path when the overlay overrides a file
 (`crew-local/agents/skills/<skill>.md`); a reader should not have to derive them
 from the config. A role with no skills keeps its row and says `none`. Do not
-write "the appropriate skills" — that is not a handoff.
+write "the appropriate skills" — that is not a handoff. The **Model** column
+copies `model.<role>` (or `model.all`) from `guild.conf`: a label for the
+harness, not a setting the crew applies.
 
 ## Declared paths
 
@@ -95,6 +98,8 @@ owner's approval first>.
 
 - Every slice's acceptance command was run on the final state, and the handoff
   quotes the command and its exit status — including the failure path.
+- `bash <crew_dir>/scripts/check-handoff.sh <report>` exits 0 on the written
+  report: `Verdict:`, `exit=<n>`, `Not run:` and the artifact path are present.
 - Guardrail levels in `docs/guardrails.md` match reality: nothing labeled
   `Enforced` without a command that fails when it breaks.
 - `./scripts/verify.sh` exits 0, or its failure is reported as a failure.

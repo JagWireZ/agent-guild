@@ -44,11 +44,13 @@ bound in three lines is a request you split or refuse.
    a Builder is enabled, and never the author of the change. Sentinel joins on
    any dependency, secret, or config change when it is enabled; Scribe joins when
    the change makes docs untrue.
-7. Write the brief to `agents/prompts/<task>.md` in the format
-   `agents/prompts/task-brief.md` gives: scope, owner roles, state, declared
-   paths, **Skills** (one line per enabled role), slices, acceptance, gates,
-   limits. Name the skills; never tell a sub-agent to "use the appropriate
-   skills".
+7. Write the brief to `<crew_dir>/.crew/tasks/<task>/brief.md` in the format
+   `agents/prompts/task-brief.md` gives — that template is read-only input, so
+   copy it and never edit it in place: scope, owner roles, state, declared
+   paths, **Skills** (one line per enabled role, with the model label copied
+   from `model.<role>` / `model.all`), slices, acceptance, gates, limits. Name
+   the skills; never tell a sub-agent to "use the appropriate skills". `.crew/`
+   is scratch: git-ignored, never committed, and lost on a clone.
 8. Hand off. Do not implement.
 
 ## Artifact you hand off

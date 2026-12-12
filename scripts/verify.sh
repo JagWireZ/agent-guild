@@ -9,7 +9,17 @@
 #                  live in agents/skills/stacks/)
 #
 # Optional checks report exit 3 when they could not run; that is counted as
-# "skipped", never as a pass.
+# "skipped", never as a pass, and the verdict names every skip under
+# `NOT PROVEN:` so a green run cannot hide what it did not check.
+#
+# Environment switches: REQUIRE_TOOLING=1 (a run with no project check fails),
+# REQUIRE_SCANNERS=1 (a skipped secrets or licenses scan fails), CREW_CLEAN=1
+# (a dirty crew pin fails), SCOPE_PATHS (the opt-in diff-scope list). The table
+# and the contract: docs/ci-contract.md.
+#
+# Extension point: the host's own checks live in scripts/verify.d/*.sh and run
+# in name order (LC_ALL=C), each as its own check labelled `verify.d/<name>`
+# with the same exit contract (0 ok, 3 skipped, anything else failed).
 #
 # Roots: PROJECT_ROOT (the environment variable wins, otherwise the parent of
 # this script's folder) is the project the checks run against. Sibling checks
@@ -29,6 +39,9 @@ PROJECT_ROOT="$(cd -- "$requested_root" >/dev/null 2>&1 && pwd -P)" || {
   exit 1
 }
 cd "$PROJECT_ROOT" || exit 1
+# Exported so a project check, a scanner and a scripts/verify.d/ script all see
+# the same root this run resolved.
+export PROJECT_ROOT
 
 CREW_ROOT="$(cd -- "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd -P)" || exit 1
 if [ -n "${CREW_MODE:-}" ]; then
@@ -65,6 +78,7 @@ list=0
 ran=0
 failed=0
 skipped=0
+skipped_names=""
 tooling=0
 tooling_tests=0
 is_project=0
@@ -130,8 +144,21 @@ run_check() {
       ran=$((ran + 1))
       ;;
     3)
+      # A scanner that could not run is the gap a green pipeline hides. The
+      # switch turns that skip into a failure without touching the others.
+      if [ "${REQUIRE_SCANNERS:-0}" = "1" ]; then
+        case "$label" in
+          secrets | licenses)
+            printf '    FAILED (REQUIRE_SCANNERS=1: the %s scanner could not run)\n' "$label"
+            ran=$((ran + 1))
+            failed=$((failed + 1))
+            return 0
+            ;;
+        esac
+      fi
       printf '    skipped\n'
       skipped=$((skipped + 1))
+      skipped_names="${skipped_names:+$skipped_names, }$label"
       ;;
     *)
       printf '    FAILED\n'
@@ -190,6 +217,17 @@ if [ -f Makefile ] && grep -qE '^check:' Makefile; then
   run_project "make check" make check
 fi
 
+# Project extension point: the host's own checks, in name order, after the
+# discovered tooling and the scanners, before the crew's own checks. Each file
+# is its own check and keeps the 0/3/failure contract; a script that needs a
+# tool exits 3 when it is absent, never 0.
+if [ -d "$PROJECT_ROOT/scripts/verify.d" ]; then
+  while IFS= read -r script; do
+    [ -f "$script" ] || continue
+    run_check "verify.d/$(basename -- "$script" .sh)" bash "$script"
+  done < <(printf '%s\n' "$PROJECT_ROOT"/scripts/verify.d/*.sh | LC_ALL=C sort)
+fi
+
 # Secret scanning (docs/decisions/0002): preinstalled gitleaks only. A build
 # never fetches a third-party binary, and an absent binary is "skipped", never
 # "pass". The scan covers the working tree; history scanning is a separate,
@@ -219,6 +257,12 @@ run_check "licenses" bash "$SCRIPT_DIR/check-licenses.sh"
 # exported above by the wrapper or derived here, decides which config is checked.
 if [ -f "$SCRIPT_DIR/check-crew.sh" ]; then
   run_check "crew" bash "$SCRIPT_DIR/check-crew.sh"
+fi
+
+# Crew pin: is the pinned folder clean, and is HEAD a tag? A warning by
+# default; CREW_CLEAN=1 turns a dirty pin into a failure (docs/guardrails.md).
+if [ -f "$SCRIPT_DIR/check-pin.sh" ]; then
+  run_check "pin" bash "$SCRIPT_DIR/check-pin.sh"
 fi
 
 # Documentation invariants: links, ADR index, catalogs, layout, stale refs.
@@ -252,6 +296,13 @@ if [ -n "$only" ] && [ "$ran" -eq 0 ] && [ "$failed" -eq 0 ] && [ "$skipped" -eq
   exit 2
 fi
 
+# A green run with skips proves less than it looks like. Name the gaps in the
+# verdict before the summary, and keep the exit status honest.
+not_proven() {
+  [ -n "$skipped_names" ] || return 0
+  printf '\nNOT PROVEN: %s\n' "$skipped_names"
+}
+
 if [ "${REQUIRE_TOOLING:-0}" = "1" ]; then
   if [ "$tooling" -eq 0 ]; then
     printf '\nREQUIRE_TOOLING=1 but no project check ran.\n'
@@ -273,13 +324,17 @@ if [ "$tooling" -eq 0 ] && [ "$ran" -eq 0 ]; then
   if [ "$skipped" -ne 0 ]; then
     printf 'skipped: %d (not a pass)\n' "$skipped"
   fi
+  not_proven
   exit 0
 fi
 
 if [ "$failed" -ne 0 ]; then
+  not_proven
   printf '\npassed %d, skipped %d, failed %d.\n' "$((ran - failed))" "$skipped" "$failed"
   exit 1
 fi
+
+not_proven
 
 if [ "$skipped" -ne 0 ]; then
   printf '\npassed %d, skipped %d, failed 0.\n' "$ran" "$skipped"
