@@ -7,8 +7,8 @@
 
 The roster was named by craft: `orchestrator`, `implementer`, `tester`,
 `reviewer`, `security`, `docs-keeper`, `release`. Those words describe a job but
-not a teammate, and a team of seven abstract nouns is harder to staff, address
-and remember than a team of seven named roles. The craft still has to be stated
+not a teammate, and a team of abstract nouns is harder to staff, address and
+remember than a team of named roles. The craft still has to be stated
 once, in the catalog, so a new reader knows what each call sign does.
 
 ## Decision
@@ -23,6 +23,7 @@ Roles carry a call sign as their identifier and their craft as a description:
 | `inspector` | Reviewer |
 | `sentinel` | Security |
 | `scribe` | Docs keeper |
+| `scout` | User acceptance tester |
 | `dispatcher` | Release |
 
 The call sign is lowercase everywhere a machine reads it: the file is

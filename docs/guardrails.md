@@ -144,8 +144,8 @@ leave a rule labeled "enforced" after its check is removed.
 - **Skills are named** in the final report when used. — *Advisory*
 - **Roles come from the config**: `roles=` in `guild.conf` names the
   staffed roles, so the team is the roster the project asked for, not a fixed
-  seven. Sentinel sees every dependency, secret, or configuration change when it
-  is enabled; Scribe and Dispatcher are invoked per task. — *Documented for
+  list. Sentinel sees every dependency, secret, or configuration change when it
+  is enabled; Scribe, Scout and Dispatcher are invoked per task. — *Documented for
   the roster as a whole; whether an agent actually holds the role is not
   observable.*
 - **The role floor holds:** an Inspector whenever a Builder is enabled, and

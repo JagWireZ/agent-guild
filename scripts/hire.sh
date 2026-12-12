@@ -75,7 +75,7 @@ fi
 
 crew_name="$(basename -- "$CREW_ROOT")"
 project_name="$(basename -- "$PROJECT_ROOT")"
-roles="captain builder gauntlet inspector sentinel scribe dispatcher"
+roles="captain builder gauntlet inspector sentinel scribe scout dispatcher"
 
 printf 'hire: crew %s at %s\n' "$crew_version" "$CREW_ROOT"
 printf 'hire: host %s\n' "$PROJECT_ROOT"

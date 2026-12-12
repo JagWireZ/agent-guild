@@ -70,6 +70,21 @@ architecture decisions, including why the team made them.
 **Handoff** — Updated documentation and an architecture decision record when
 needed.
 
+## Scout · User Acceptance Tester
+
+![Scout following a setup guide at a clean workstation](avatars/scout.png)
+
+Scout starts with a clean environment, the release candidate, and the
+documentation users will receive. Scout finds the starting point, follows setup
+as written, completes the main workflow, and checks that the docs explain how to
+recognize success and recover from a common mistake. When a step requires
+guessing, an undocumented prerequisite, or a workaround, Scout records where the
+instructions stopped being sufficient.
+
+**Handoff** — A verdict of Ready, Blocked, or Incomplete, with the version and
+environment tested, steps attempted, expected and actual results, and suggested
+fixes, each flagged docs, product, or both.
+
 ## Dispatcher · Release
 
 ![Dispatcher using a radio console to hand off a release for approval](avatars/dispatcher.png)
@@ -85,5 +100,7 @@ rollback instructions.
 For a typical change, Captain briefs Builder, and Builder hands off the diff
 and checks. Gauntlet verifies the behavior against the brief, while Inspector
 reviews the diff independently. Sentinel and Scribe contribute where the change
-affects security or documentation. When a release is needed, Dispatcher
-packages it for the human owner, who decides whether to ship.
+affects security or documentation. When a release changes setup, onboarding, or
+a user-facing workflow, Scout walks the journey a first-time user would and adds
+its verdict. Dispatcher packages the release, including Scout's verdict, for the
+human owner, who decides whether to ship.

@@ -21,7 +21,7 @@ crew_version=0.6.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 
-roles=captain builder gauntlet inspector sentinel scribe dispatcher
+roles=captain builder gauntlet inspector sentinel scribe scout dispatcher
 
 skills.all=handoff
 skills.captain=choose-stack

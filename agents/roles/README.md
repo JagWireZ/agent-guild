@@ -27,12 +27,13 @@ do not restate its contents here.
 ## Pipeline
 
 ```
-Captain → Builder → Gauntlet → Inspector → human gate → Dispatcher
+Captain → Builder → Gauntlet → Inspector → Scout → human gate → Dispatcher
 ```
 
 A typical change goes Captain → Builder → Gauntlet → Inspector. Sentinel and
-Scribe join when the change touches their areas. If a release is needed,
-Dispatcher prepares it, and the human owner controls publishing and deployment.
+Scribe join when the change touches their areas. When a release changes setup,
+onboarding, or a user-facing workflow, Scout walks the documented journey before
+Dispatcher prepares it. The human owner controls publishing and deployment.
 
 | Call sign | Role | What they do | Hands off | Must not |
 | --- | --- | --- | --- | --- |
@@ -42,6 +43,7 @@ Dispatcher prepares it, and the human owner controls publishing and deployment.
 | [Inspector](./inspector.md) | Reviewer | Independently reviews Builder's changes for correctness, scope, and weakened guardrails, and approves or blocks with specific findings. | Review notes with explicit approve/block | Review its own work; fix code silently |
 | [Sentinel](./sentinel.md) | Security | Reviews risks involving dependencies, secrets, configuration, permissions, and data exposure, flags blockers, and proposes mitigations. | Risk list with severity | Approve a change it authored |
 | [Scribe](./scribe.md) | Docs Keeper | Updates the docs affected by a change and records significant architecture decisions and their rationale. | Doc diff + ADR when needed | Invent architecture that does not exist |
+| [Scout](./scout.md) | User Acceptance Tester | Starts from a clean environment, follows the published setup and main workflow as a first-time user, and records where the instructions stop being enough. | Ready / Blocked / Incomplete verdict with steps, expected and actual results, and suggested fixes | Approve the release; fix product or docs |
 | [Dispatcher](./dispatcher.md) | Release | Confirms release readiness, prepares release notes and a rollback plan, and hands the release to the human owner for approval. | Release notes + rollback plan | Push, deploy, or publish without a human gate |
 
 ## Staffing a task
@@ -51,8 +53,9 @@ Dispatcher prepares it, and the human owner controls publishing and deployment.
 3. Gauntlet produces the report.
 4. Inspector reads the diff cold.
 5. Sentinel and Scribe join when the change touches security or docs.
-6. Human approves anything irreversible.
-7. Dispatcher prepares the release when one is needed.
+6. Scout walks the documented journey when a release changes setup, onboarding, or a user-facing workflow.
+7. Human approves anything irreversible.
+8. Dispatcher prepares the release when one is needed.
 
 ## Hiring bar
 

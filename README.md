@@ -75,7 +75,7 @@ Stated plainly, because each of these gets assumed:
 ## How the team is structured
 
 ```
-Captain → Builder → Gauntlet → Inspector → human gate → Dispatcher
+Captain → Builder → Gauntlet → Inspector → Scout → human gate → Dispatcher
 ```
 
 Roles are staffed, not assumed. The catalog in [`agents/roles/`](./agents/roles/)

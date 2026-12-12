@@ -68,7 +68,7 @@ task brief. An `inspector` is required whenever a `builder` is enabled, and the
 Inspector is never the author of the change under review.
 
 ```
-Captain → Builder → Gauntlet → Inspector → (human gate) → Dispatcher
+Captain → Builder → Gauntlet → Inspector → Scout → (human gate) → Dispatcher
 ```
 
 Each handoff carries an artifact: plan, diff, test report, or review notes. No

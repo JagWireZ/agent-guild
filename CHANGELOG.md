@@ -8,6 +8,20 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
+## [Unreleased]
+
+### Added
+
+- `scout`, the eighth role: a user acceptance tester that starts from a clean
+  environment, follows the published setup as a first-time user, and returns a
+  Ready / Blocked / Incomplete verdict before Dispatcher hands the release to the
+  human owner. The installer's default roster includes it.
+
+### Upgrade notes
+
+- Nothing is required: an existing roster without `scout` stays valid. Add
+  `scout` to `roles=` in `guild.conf` to staff the new role.
+
 ## [0.6.0] — 2026-12-12
 
 The documentation and evidence gap: how a harness loads the crew, how much each

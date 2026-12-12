@@ -173,11 +173,13 @@ and never the author of the change. The sequence below is the default path
 through the enabled roles:
 
 ```
-Captain → Builder → Gauntlet → Inspector → (human gate) → Dispatcher
+Captain → Builder → Gauntlet → Inspector → Scout → (human gate) → Dispatcher
 ```
 
-Sentinel and Scribe join when the change touches security or docs; a release is
-prepared by Dispatcher and the human owner controls publishing.
+Sentinel and Scribe join when the change touches security or docs; for a release
+that changes setup, onboarding, or a user-facing workflow, Scout walks the
+documented journey before Dispatcher prepares the release. The human owner
+controls publishing.
 
 - The **Inspector** must not be the agent that wrote the change.
 - The **Captain** owns scope: it says what is in and out of the task.
