@@ -17,7 +17,7 @@ the `crew` check. A host with no config gets exit `3` from that check, which
 
 ```ini
 # guild.conf: the agent team only. No project facts.
-crew_version=0.6.0
+crew_version=0.7.0
 crew_dir=agent-guild
 overlay_dir=crew-local
 

@@ -27,7 +27,7 @@ moving it is the upgrade.
 ```bash
 cd my-project
 git submodule add <repo-url> agent-guild
-git -C agent-guild checkout v0.6.0
+git -C agent-guild checkout v0.7.0
 bash agent-guild/scripts/hire.sh
 bash scripts/verify.sh
 ```
@@ -186,11 +186,11 @@ version a host acts on. `agents/templates/` is installer input — the scaffold
 
 ```bash
 git -C agent-guild fetch --tags
-git -C agent-guild checkout v0.7.0
+git -C agent-guild checkout v0.8.0
 $EDITOR guild.conf                # crew_version must match the new pin
 bash scripts/verify.sh
 git add .gitmodules agent-guild guild.conf
-git commit -m "chore: move the crew pin to v0.7.0"
+git commit -m "chore: move the crew pin to v0.8.0"
 ```
 
 `bash agent-guild/scripts/check-pin.sh` answers the other question: whether the

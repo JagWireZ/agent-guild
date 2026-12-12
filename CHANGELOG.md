@@ -8,7 +8,7 @@ Entries up to `0.3.0` describe the copy era and are kept as history. Read "a cop
 of the template" in them as "a pinned crew folder"; the hire story is
 [`docs/hiring.md`](./docs/hiring.md).
 
-## [Unreleased]
+## [0.7.0] — 2026-12-12
 
 ### Added
 

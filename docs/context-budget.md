@@ -13,13 +13,13 @@ budget the task needs.
 
 ## Measured always-loaded set
 
-Line counts at `0.6.0`, from `wc -l` on this tree. A host's `AGENTS.md` starts as
+Line counts at `0.7.0`, from `wc -l` on this tree. A host's `AGENTS.md` starts as
 the scaffold below, filled in by `hire.sh`; its `guild.conf` is the installer's
 default roster.
 
 | Role | Files | Lines |
 | --- | --- | --- |
-| Captain | `AGENTS.md` (104) + `guild.conf` (30) + `CREW.md` (237) + `docs/guardrails.md` (246) | 617 |
+| Captain | `AGENTS.md` (104) + `guild.conf` (30) + `CREW.md` (239) + `docs/guardrails.md` (246) | 619 |
 | Builder | `AGENTS.md` + the brief + its one skill + `docs/guardrails.md` §2/§8 | ~300 |
 | Inspector | `AGENTS.md` + the brief + `agents/skills/review-diff.md` (64) + `docs/guardrails.md` §2 | ~280 |
 
@@ -32,7 +32,7 @@ Captain named in the brief. The Inspector reads the diff, not the tree.
 | Budget | Ceiling | Today | Restoring headroom |
 | --- | --- | --- | --- |
 | `agents/templates/AGENTS.host.md` | 200 lines | 104 | Move host detail to `docs/hiring.md` and link it |
-| Captain's set | 800 lines | 617 | Split `docs/guardrails.md` before adding to it; link the rest |
+| Captain's set | 800 lines | 619 | Split `docs/guardrails.md` before adding to it; link the rest |
 
 The Captain's set is the scaffold, the installer's default `guild.conf` (30
 lines), `CREW.md` and `docs/guardrails.md`. Forty of the 800 are reserved for
